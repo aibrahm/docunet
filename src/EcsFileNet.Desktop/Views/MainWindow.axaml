@@ -3,18 +3,82 @@
         xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1024" d:DesignHeight="768"
         x:Class="EcsFileNet.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="EcsFileNet.Desktop">
+        Title="ECS FileNet"
+        MinWidth="800"
+        MinHeight="600">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel/>
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Grid ColumnDefinitions="200,*">
+        <!-- Sidebar Navigation -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- App Title -->
+                <Border DockPanel.Dock="Top" Padding="16"
+                        Background="{DynamicResource SystemAccentColor}">
+                    <TextBlock Text="ECS FileNet"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="White"/>
+                </Border>
+
+                <!-- Navigation Items -->
+                <StackPanel Margin="8,16">
+                    <Button Content="Dashboard"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Dashboard"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Padding="12,10"
+                            Margin="0,4"
+                            Classes.selected="{Binding IsDashboardSelected}"/>
+
+                    <Button Content="Documents"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Documents"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Padding="12,10"
+                            Margin="0,4"
+                            Classes.selected="{Binding IsDocumentsSelected}"/>
+
+                    <Button Content="Search"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Search"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Padding="12,10"
+                            Margin="0,4"
+                            Classes.selected="{Binding IsSearchSelected}"/>
+
+                    <Separator Margin="0,16"/>
+
+                    <Button Content="Settings"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Settings"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Padding="12,10"
+                            Margin="0,4"
+                            IsEnabled="False"
+                            ToolTip.Tip="Coming soon"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Border Grid.Column="1" Padding="24">
+            <ContentControl Content="{Binding CurrentView}"/>
+        </Border>
+    </Grid>
 
 </Window>
