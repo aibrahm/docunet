@@ -1,11 +1,18 @@
+using System;
+using System.IO;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
-using System.Linq;
 using Avalonia.Markup.Xaml;
+using EcsFileNet.Desktop.Data;
+using EcsFileNet.Desktop.Services;
 using EcsFileNet.Desktop.ViewModels;
 using EcsFileNet.Desktop.Views;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EcsFileNet.Desktop;
 
@@ -18,9 +25,12 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // Configure services
+        ConfigureServices();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            // Avoid duplicate validations from both Avalonia and the CommunityToolkit. 
+            // Avoid duplicate validations from both Avalonia and the CommunityToolkit.
             // More info: https://docs.avaloniaui.net/docs/guides/development-guides/data-validation#manage-validationplugins
             DisableAvaloniaDataAnnotationValidation();
             desktop.MainWindow = new MainWindow
@@ -30,6 +40,38 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void ConfigureServices()
+    {
+        // Build configuration
+        var configuration = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: true)
+            .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production"}.json", optional: true)
+            .AddEnvironmentVariables()
+            .Build();
+
+        // Create service collection
+        var services = new ServiceCollection();
+
+        // Register configuration
+        services.AddSingleton<IConfiguration>(configuration);
+
+        // Register DbContext
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        if (!string.IsNullOrEmpty(connectionString))
+        {
+            services.AddDbContext<EcsFileNetDbContext>(options =>
+                options.UseSqlServer(connectionString));
+        }
+
+        // Register storage options and service
+        services.Configure<StorageOptions>(configuration.GetSection("Storage"));
+        services.AddSingleton<IFileStorageService, FileStorageService>();
+
+        // Build service provider and set in ServiceLocator
+        ServiceLocator.ServiceProvider = services.BuildServiceProvider();
     }
 
     private void DisableAvaloniaDataAnnotationValidation()
