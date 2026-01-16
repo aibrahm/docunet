@@ -1,0 +1,121 @@
+# Roadmap: ECS FileNet
+
+## Overview
+
+Build a modern document management system for the Egyptian Commercial Service. Starting with foundation and database, then adding authentication, document management, Arabic OCR search, document linking, workflow routing, scanner integration, document viewer, analytics dashboard, bilingual UI, and system operations. Development on Mac with Avalonia UI, deployment to Windows with SQL Server.
+
+## Domain Expertise
+
+None (no matching expertise files available)
+
+## Phases
+
+- [ ] **Phase 1: Foundation** - Project structure, Avalonia UI, Docker SQL Server, basic app shell
+- [ ] **Phase 2: Database & Storage** - SQL Server schema, EF Core, document file storage, version history
+- [ ] **Phase 3: Authentication** - Windows auth, role-based permissions, dev bypass for Mac
+- [ ] **Phase 4: Document Core** - CRUD, metadata, reference numbers, attachments, categories
+- [ ] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search
+- [ ] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions
+- [ ] **Phase 7: Workflow Engine** - Ad-hoc routing, approve/reject/comment, status tracking
+- [ ] **Phase 8: Scanner Integration** - TWAIN/WIA, drag-drop import, file picker fallback
+- [ ] **Phase 9: Document Viewer** - In-app viewer, annotations, QR codes
+- [ ] **Phase 10: Dashboard & Analytics** - Pending counts, charts, flow analytics
+- [ ] **Phase 11: Bilingual UI** - RTL support, Arabic/English switching
+- [ ] **Phase 12: System Operations** - Audit trail, backups, server packaging, deployment
+
+## Phase Details
+
+### Phase 1: Foundation
+**Goal**: Project structure and development environment that runs on Mac and Windows
+**Depends on**: Nothing (first phase)
+**Research**: Unlikely (established .NET/Avalonia patterns)
+**Plans**: TBD
+
+### Phase 2: Database & Storage
+**Goal**: Core data persistence with SQL Server and file storage
+**Depends on**: Phase 1
+**Research**: Unlikely (standard EF Core patterns)
+**Plans**: TBD
+
+### Phase 3: Authentication
+**Goal**: Windows authentication with role-based permissions
+**Depends on**: Phase 2
+**Research**: Likely (Windows auth in cross-platform context)
+**Research topics**: Windows auth from Avalonia, dev bypass patterns, role claim handling
+**Plans**: TBD
+
+### Phase 4: Document Core
+**Goal**: Basic document CRUD with metadata and attachments
+**Depends on**: Phase 3
+**Research**: Unlikely (standard CRUD patterns)
+**Plans**: TBD
+
+### Phase 5: Arabic OCR & Search
+**Goal**: Full-text search in Arabic and English via OCR
+**Depends on**: Phase 4
+**Research**: Likely (Arabic OCR integration)
+**Research topics**: Tesseract Arabic support in .NET, SQL Server FTS with Arabic, OCR accuracy tuning
+**Plans**: TBD
+
+### Phase 6: Document Linking
+**Goal**: Parent-child relationships and semantic document suggestions
+**Depends on**: Phase 5
+**Research**: Likely (topic extraction)
+**Research topics**: Arabic NLP for topic extraction, similarity algorithms, linking UX patterns
+**Plans**: TBD
+
+### Phase 7: Workflow Engine
+**Goal**: Ad-hoc routing with approval actions
+**Depends on**: Phase 4
+**Research**: Unlikely (internal workflow patterns)
+**Plans**: TBD
+
+### Phase 8: Scanner Integration
+**Goal**: Direct scanner capture and drag-drop import
+**Depends on**: Phase 4
+**Research**: Likely (TWAIN/WIA)
+**Research topics**: TWAIN libraries for .NET, WIA COM interop, cross-platform scanner abstraction
+**Plans**: TBD
+
+### Phase 9: Document Viewer
+**Goal**: In-app viewer with annotations and QR codes
+**Depends on**: Phase 4
+**Research**: Likely (document rendering)
+**Research topics**: PDF/TIF viewer for Avalonia, annotation overlay approach, QR generation
+**Plans**: TBD
+
+### Phase 10: Dashboard & Analytics
+**Goal**: At-a-glance status and visual analytics
+**Depends on**: Phase 7
+**Research**: Unlikely (standard charting)
+**Plans**: TBD
+
+### Phase 11: Bilingual UI
+**Goal**: Full Arabic RTL support with language switching
+**Depends on**: Phase 1
+**Research**: Likely (RTL in Avalonia)
+**Research topics**: Avalonia RTL support, localization patterns, bidirectional text handling
+**Plans**: TBD
+
+### Phase 12: System Operations
+**Goal**: Production-ready deployment with audit and backups
+**Depends on**: Phases 1-11
+**Research**: Unlikely (standard deployment patterns)
+**Plans**: TBD
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation | 0/TBD | Not started | - |
+| 2. Database & Storage | 0/TBD | Not started | - |
+| 3. Authentication | 0/TBD | Not started | - |
+| 4. Document Core | 0/TBD | Not started | - |
+| 5. Arabic OCR & Search | 0/TBD | Not started | - |
+| 6. Document Linking | 0/TBD | Not started | - |
+| 7. Workflow Engine | 0/TBD | Not started | - |
+| 8. Scanner Integration | 0/TBD | Not started | - |
+| 9. Document Viewer | 0/TBD | Not started | - |
+| 10. Dashboard & Analytics | 0/TBD | Not started | - |
+| 11. Bilingual UI | 0/TBD | Not started | - |
+| 12. System Operations | 0/TBD | Not started | - |
