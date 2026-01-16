@@ -38,8 +38,9 @@ Desktop.ini
 *.trx
 TestResults/
 
-# Docker SQL Server data
-data/
+# Docker SQL Server data (not EF Core Data folder)
+/data/
+!/src/**/Data/
 
 # Local development configuration
 appsettings.Development.json
