@@ -11,7 +11,7 @@ None (no matching expertise files available)
 ## Phases
 
 - [x] **Phase 1: Foundation** - Project structure, Avalonia UI, Docker SQL Server, basic app shell ✓
-- [ ] **Phase 2: Database & Storage** - SQL Server schema, EF Core, document file storage, version history
+- [x] **Phase 2: Database & Storage** - SQL Server schema, EF Core, document file storage, version history ✓
 - [ ] **Phase 3: Authentication** - Windows auth, role-based permissions, dev bypass for Mac
 - [ ] **Phase 4: Document Core** - CRUD, metadata, reference numbers, attachments, categories
 - [ ] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search
@@ -34,11 +34,14 @@ None (no matching expertise files available)
 - 01-02: App shell UI with navigation ✓
 **Completed**: 2026-01-16
 
-### Phase 2: Database & Storage
+### Phase 2: Database & Storage ✓ COMPLETE
 **Goal**: Core data persistence with SQL Server and file storage
 **Depends on**: Phase 1
 **Research**: Unlikely (standard EF Core patterns)
-**Plans**: TBD
+**Plans**: 2/2 complete
+- 02-01: EF Core setup and domain models ✓
+- 02-02: Migrations, file storage, and DI ✓
+**Completed**: 2026-01-16
 
 ### Phase 3: Authentication
 **Goal**: Windows authentication with role-based permissions
@@ -111,7 +114,7 @@ None (no matching expertise files available)
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 2/2 | Complete ✓ | 2026-01-16 |
-| 2. Database & Storage | 0/TBD | Not started | - |
+| 2. Database & Storage | 2/2 | Complete ✓ | 2026-01-16 |
 | 3. Authentication | 0/TBD | Not started | - |
 | 4. Document Core | 0/TBD | Not started | - |
 | 5. Arabic OCR & Search | 0/TBD | Not started | - |
