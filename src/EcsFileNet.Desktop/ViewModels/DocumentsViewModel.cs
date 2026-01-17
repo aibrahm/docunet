@@ -11,11 +11,13 @@ public partial class DocumentsViewModel : ViewModelBase
 {
     private readonly IDocumentService _documentService;
     private readonly ICategoryService _categoryService;
+    private readonly ISearchService _searchService;
 
     public DocumentsViewModel()
     {
         _documentService = ServiceLocator.GetService<IDocumentService>();
         _categoryService = ServiceLocator.GetService<ICategoryService>();
+        _searchService = ServiceLocator.GetService<ISearchService>();
 
         LoadDocumentsCommand = new AsyncRelayCommand(LoadDocumentsAsync);
         SearchCommand = new AsyncRelayCommand(SearchAsync);
@@ -44,6 +46,12 @@ public partial class DocumentsViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isLoading;
 
+    [ObservableProperty]
+    private bool _isSearching;
+
+    [ObservableProperty]
+    private int? _searchResultCount;
+
     // Commands
     public IAsyncRelayCommand LoadDocumentsCommand { get; }
     public IAsyncRelayCommand SearchCommand { get; }
@@ -52,6 +60,7 @@ public partial class DocumentsViewModel : ViewModelBase
     private async Task LoadDocumentsAsync()
     {
         IsLoading = true;
+        SearchResultCount = null; // Clear search result count when loading all
         try
         {
             var docs = await _documentService.GetAllAsync();
@@ -72,6 +81,7 @@ public partial class DocumentsViewModel : ViewModelBase
     private async Task SearchAsync()
     {
         IsLoading = true;
+        IsSearching = true;
         try
         {
             var docs = await _documentService.SearchAsync(
@@ -79,10 +89,21 @@ public partial class DocumentsViewModel : ViewModelBase
                 SelectedCategory?.Id,
                 null);
             Documents = new ObservableCollection<Document>(docs);
+
+            // Update search result count when performing a search
+            if (!string.IsNullOrWhiteSpace(SearchQuery))
+            {
+                SearchResultCount = docs.Count;
+            }
+            else
+            {
+                SearchResultCount = null;
+            }
         }
         finally
         {
             IsLoading = false;
+            IsSearching = false;
         }
     }
 
