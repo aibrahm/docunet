@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 4 — Document Core ✓ COMPLETE
+**Current focus:** Phase 6 — Document Linking (not yet planned)
 
 ## Current Position
 
-Phase: 4 of 12 (Document Core) ✓ COMPLETE
-Plan: 3 of 3 in current phase
-Status: Phase complete
-Last activity: 2026-01-17 — Completed Phase 4 (parallel execution)
+Phase: 6 of 12 (Document Linking)
+Plan: 0 of TBD in current phase
+Status: Phase 5 complete, Phase 6 needs planning
+Last activity: 2026-01-17 — Phase 5 execution complete
 
-Progress: ████░░░░░░ 33%
+Progress: █████░░░░░ 42%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
-- Average duration: 8 min
-- Total execution time: 73 min
+- Total plans completed: 12
+- Average duration: 7 min
+- Total execution time: 88 min
 
 **By Phase:**
 
@@ -31,10 +31,11 @@ Progress: ████░░░░░░ 33%
 | 2. Database & Storage | 2 | 23 min | 11.5 min |
 | 3. Authentication | 2 | 15 min | 7.5 min |
 | 4. Document Core | 3 | 15 min | 5 min |
+| 5. Arabic OCR & Search | 3 | 15 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 03-01 (8m), 03-02 (7m), 04-01 (5m), 04-02 (5m), 04-03 (5m)
-- Trend: Improving (parallel execution with subagents)
+- Last 5 plans: 04-02 (5m), 04-03 (5m), 05-01 (5m), 05-02 (5m), 05-03 (5m)
+- Trend: Stable (efficient subagent execution)
 
 ## Accumulated Context
 
@@ -55,6 +56,11 @@ Recent decisions affecting current work:
 - IAuthenticationService abstraction for cross-platform auth
 - Platform-aware DI: WindowsAuth on Windows, DevAuth on Mac/Linux
 - Config-driven UseDevAuth flag for testing on Windows
+- TesseractOCR 5.5.1 (Sicos1977 fork) for Arabic/English OCR
+- Magick.NET for image preprocessing (deskew, threshold, despeckle)
+- PdfPig for native PDF text extraction with OCR fallback
+- SQL Server Full-Text Search with FREETEXT and Arabic LCID 1025
+- Fire-and-forget background extraction pattern (non-blocking UI)
 
 ### Deferred Issues
 
@@ -67,6 +73,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-17
-Stopped at: Phase 4 complete (parallel subagent execution)
+Stopped at: Phase 5 execution complete
 Resume file: None
-Next up: Phase 5 (Arabic OCR & Search)
+Next up: Plan Phase 6 (Document Linking)

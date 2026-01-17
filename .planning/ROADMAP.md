@@ -14,7 +14,7 @@ None (no matching expertise files available)
 - [x] **Phase 2: Database & Storage** - SQL Server schema, EF Core, document file storage, version history ✓
 - [x] **Phase 3: Authentication** - Windows auth, role-based permissions, dev bypass for Mac ✓
 - [x] **Phase 4: Document Core** - CRUD, metadata, reference numbers, attachments, categories ✓
-- [ ] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search
+- [x] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search ✓
 - [ ] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions
 - [ ] **Phase 7: Workflow Engine** - Ad-hoc routing, approve/reject/comment, status tracking
 - [ ] **Phase 8: Scanner Integration** - TWAIN/WIA, drag-drop import, file picker fallback
@@ -62,12 +62,15 @@ None (no matching expertise files available)
 - 04-03: Documents UI (DataGrid, search, detail panel) ✓
 **Completed**: 2026-01-17
 
-### Phase 5: Arabic OCR & Search
+### Phase 5: Arabic OCR & Search ✓ COMPLETE
 **Goal**: Full-text search in Arabic and English via OCR
 **Depends on**: Phase 4
-**Research**: Likely (Arabic OCR integration)
-**Research topics**: Tesseract Arabic support in .NET, SQL Server FTS with Arabic, OCR accuracy tuning
-**Plans**: TBD
+**Research**: Complete ✓
+**Plans**: 3/3 complete
+- 05-01: OCR Service Infrastructure (Tesseract, Magick.NET, preprocessing) ✓
+- 05-02: Text Extraction Pipeline (PdfPig, extraction coordinator, background processing) ✓
+- 05-03: SQL Server Full-Text Search (FTS catalog, search service, UI integration) ✓
+**Completed**: 2026-01-17
 
 ### Phase 6: Document Linking
 **Goal**: Parent-child relationships and semantic document suggestions
@@ -123,7 +126,7 @@ None (no matching expertise files available)
 | 2. Database & Storage | 2/2 | Complete ✓ | 2026-01-16 |
 | 3. Authentication | 2/2 | Complete ✓ | 2026-01-17 |
 | 4. Document Core | 3/3 | Complete ✓ | 2026-01-17 |
-| 5. Arabic OCR & Search | 0/TBD | Not started | - |
+| 5. Arabic OCR & Search | 3/3 | Complete ✓ | 2026-01-17 |
 | 6. Document Linking | 0/TBD | Not started | - |
 | 7. Workflow Engine | 0/TBD | Not started | - |
 | 8. Scanner Integration | 0/TBD | Not started | - |
