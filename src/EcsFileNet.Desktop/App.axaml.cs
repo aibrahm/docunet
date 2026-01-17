@@ -108,6 +108,9 @@ public partial class App : Application
         // Register document text extractor for background extraction
         services.AddScoped<DocumentTextExtractor>();
 
+        // Register search service for full-text search (scoped for database access)
+        services.AddScoped<ISearchService, SearchService>();
+
         // Build service provider and set in ServiceLocator
         var serviceProvider = services.BuildServiceProvider();
         ServiceLocator.ServiceProvider = serviceProvider;
