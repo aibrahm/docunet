@@ -20,6 +20,7 @@ public class DocumentService : IDocumentService
     private readonly IFileStorageService _fileStorage;
     private readonly IAuthenticationService _authService;
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly ISearchService _searchService;
     private readonly ILogger<DocumentService> _logger;
 
     public DocumentService(
@@ -27,12 +28,14 @@ public class DocumentService : IDocumentService
         IFileStorageService fileStorage,
         IAuthenticationService authService,
         IServiceScopeFactory scopeFactory,
+        ISearchService searchService,
         ILogger<DocumentService> logger)
     {
         _dbContext = dbContext;
         _fileStorage = fileStorage;
         _authService = authService;
         _scopeFactory = scopeFactory;
+        _searchService = searchService;
         _logger = logger;
     }
 
@@ -49,15 +52,20 @@ public class DocumentService : IDocumentService
     /// <inheritdoc />
     public async Task<IReadOnlyList<Document>> SearchAsync(string? query, int? categoryId, DocumentStatus? status)
     {
+        // Use full-text search service for queries
+        // The SearchService handles FTS availability check and fallback to LIKE
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            return await _searchService.SearchAsync(query, categoryId, status);
+        }
+
+        // No query provided - return all documents with optional filters
         var queryable = _dbContext.Documents
             .AsNoTracking()
             .Include(d => d.Category)
+            .Include(d => d.Versions)
+            .Include(d => d.Attachments)
             .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(query))
-        {
-            queryable = queryable.Where(d => d.Subject.Contains(query));
-        }
 
         if (categoryId.HasValue)
         {
