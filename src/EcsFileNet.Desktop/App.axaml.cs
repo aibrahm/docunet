@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core;
@@ -69,6 +70,22 @@ public partial class App : Application
         // Register storage options and service
         services.Configure<StorageOptions>(configuration.GetSection("Storage"));
         services.AddSingleton<IFileStorageService, FileStorageService>();
+
+        // Register auth options
+        services.Configure<AuthOptions>(configuration.GetSection("Auth"));
+
+        // Register auth service based on platform and config
+        var authConfig = configuration.GetSection("Auth");
+        var useDevAuth = authConfig.GetValue<bool>("UseDevAuth");
+
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && !useDevAuth)
+        {
+            services.AddSingleton<IAuthenticationService, WindowsAuthenticationService>();
+        }
+        else
+        {
+            services.AddSingleton<IAuthenticationService, DevAuthenticationService>();
+        }
 
         // Build service provider and set in ServiceLocator
         ServiceLocator.ServiceProvider = services.BuildServiceProvider();
