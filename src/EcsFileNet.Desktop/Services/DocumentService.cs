@@ -257,7 +257,35 @@ public class DocumentService : IDocumentService
         _dbContext.DocumentVersions.Add(version);
         await _dbContext.SaveChangesAsync();
 
+        // Trigger background text extraction (fire-and-forget)
+        TriggerBackgroundTextExtraction(documentId);
+
         return version;
+    }
+
+    /// <summary>
+    /// Triggers background text extraction for a document.
+    /// Uses fire-and-forget pattern to avoid blocking the UI.
+    /// </summary>
+    private void TriggerBackgroundTextExtraction(Guid documentId)
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var extractor = scope.ServiceProvider.GetRequiredService<DocumentTextExtractor>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<EcsFileNetDbContext>();
+                var doc = await dbContext.Documents
+                    .Include(d => d.Versions)
+                    .FirstAsync(d => d.Id == documentId);
+                await extractor.ExtractAndUpdateAsync(doc, dbContext);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Background text extraction failed for document {DocumentId}", documentId);
+            }
+        });
     }
 
     /// <inheritdoc />
