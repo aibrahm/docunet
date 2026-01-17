@@ -127,6 +127,9 @@ namespace EcsFileNet.Desktop.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("OcrStatus")
+                        .HasColumnType("int");
+
                     b.Property<Guid?>("ParentDocumentId")
                         .HasColumnType("uniqueidentifier");
 
