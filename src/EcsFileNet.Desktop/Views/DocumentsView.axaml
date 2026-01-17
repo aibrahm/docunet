@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
+             xmlns:models="using:EcsFileNet.Desktop.Models"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
@@ -9,7 +10,7 @@
 
     <Grid RowDefinitions="Auto,*">
         <!-- Search Bar -->
-        <Border Grid.Row="0" Padding="16" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}">
+        <Border Grid.Row="0" Padding="16" Background="#F0F0F0">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox Text="{Binding SearchQuery}"
                          Watermark="Search documents..."
@@ -19,7 +20,7 @@
                           PlaceholderText="All Categories"
                           Width="180">
                     <ComboBox.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="models:Category">
                             <TextBlock Text="{Binding Name}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
@@ -93,7 +94,7 @@
                             <TextBlock Text="Versions" FontWeight="SemiBold"/>
                             <ItemsControl ItemsSource="{Binding SelectedDocument.Versions}">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
+                                    <DataTemplate x:DataType="models:DocumentVersion">
                                         <TextBlock>
                                             <Run Text="v"/>
                                             <Run Text="{Binding VersionNumber}"/>
@@ -110,7 +111,7 @@
                             <TextBlock Text="Attachments" FontWeight="SemiBold"/>
                             <ItemsControl ItemsSource="{Binding SelectedDocument.Attachments}">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
+                                    <DataTemplate x:DataType="models:Attachment">
                                         <TextBlock Text="{Binding OriginalFileName}"/>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
