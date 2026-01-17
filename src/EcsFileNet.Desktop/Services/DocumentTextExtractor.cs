@@ -30,6 +30,7 @@ public class DocumentTextExtractor
 
     /// <summary>
     /// Extracts text from the document's latest version and updates the Content field.
+    /// Also updates OcrStatus to track extraction progress.
     /// </summary>
     /// <param name="document">The document to extract text from.</param>
     /// <param name="dbContext">Database context for saving changes.</param>
@@ -54,34 +55,66 @@ public class DocumentTextExtractor
             _logger.LogDebug(
                 "File type not supported for extraction: {FileName}",
                 latestVersion.OriginalFileName);
+            document.OcrStatus = OcrStatus.NotApplicable;
+            document.UpdatedAt = DateTime.UtcNow;
+            await dbContext.SaveChangesAsync(cancellationToken);
             return;
         }
 
         var filePath = _fileStorage.GetFullPath(latestVersion.FilePath);
+
+        // Set status to Processing
+        document.OcrStatus = OcrStatus.Processing;
+        document.UpdatedAt = DateTime.UtcNow;
+        await dbContext.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(
             "Starting text extraction for document {DocumentId}, file: {FileName}",
             document.Id,
             latestVersion.OriginalFileName);
 
-        var extractedText = await _textExtraction.ExtractTextAsync(filePath, cancellationToken);
-
-        if (!string.IsNullOrWhiteSpace(extractedText))
+        try
         {
-            document.Content = extractedText;
-            document.UpdatedAt = DateTime.UtcNow;
-            await dbContext.SaveChangesAsync(cancellationToken);
+            var extractedText = await _textExtraction.ExtractTextAsync(filePath, cancellationToken);
 
-            _logger.LogInformation(
-                "Text extraction completed for document {DocumentId}: {Length} characters",
-                document.Id,
-                extractedText.Length);
+            if (!string.IsNullOrWhiteSpace(extractedText))
+            {
+                document.Content = extractedText;
+                document.OcrStatus = OcrStatus.Completed;
+                document.UpdatedAt = DateTime.UtcNow;
+                await dbContext.SaveChangesAsync(cancellationToken);
+
+                _logger.LogInformation(
+                    "Text extraction completed for document {DocumentId}: {Length} characters",
+                    document.Id,
+                    extractedText.Length);
+            }
+            else
+            {
+                document.OcrStatus = OcrStatus.Completed;
+                document.UpdatedAt = DateTime.UtcNow;
+                await dbContext.SaveChangesAsync(cancellationToken);
+
+                _logger.LogWarning(
+                    "Text extraction returned empty for document {DocumentId}",
+                    document.Id);
+            }
         }
-        else
+        catch (OperationCanceledException)
         {
-            _logger.LogWarning(
-                "Text extraction returned empty for document {DocumentId}",
-                document.Id);
+            // Reset status to Pending on cancellation
+            document.OcrStatus = OcrStatus.Pending;
+            document.UpdatedAt = DateTime.UtcNow;
+            await dbContext.SaveChangesAsync(CancellationToken.None);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            document.OcrStatus = OcrStatus.Failed;
+            document.UpdatedAt = DateTime.UtcNow;
+            await dbContext.SaveChangesAsync(CancellationToken.None);
+
+            _logger.LogError(ex, "Text extraction failed for document {DocumentId}", document.Id);
         }
     }
 }

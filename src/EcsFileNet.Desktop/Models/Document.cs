@@ -4,6 +4,37 @@ using System.Collections.Generic;
 namespace EcsFileNet.Desktop.Models;
 
 /// <summary>
+/// Status of OCR/text extraction for a document.
+/// </summary>
+public enum OcrStatus
+{
+    /// <summary>
+    /// Text extraction has not started.
+    /// </summary>
+    Pending = 0,
+
+    /// <summary>
+    /// Text extraction is currently in progress.
+    /// </summary>
+    Processing = 1,
+
+    /// <summary>
+    /// Text extraction completed successfully.
+    /// </summary>
+    Completed = 2,
+
+    /// <summary>
+    /// Text extraction failed.
+    /// </summary>
+    Failed = 3,
+
+    /// <summary>
+    /// File type is not supported for text extraction.
+    /// </summary>
+    NotApplicable = 4
+}
+
+/// <summary>
 /// Represents a document in the correspondence management system.
 /// </summary>
 public class Document
@@ -47,6 +78,11 @@ public class Document
     /// Current status in the workflow lifecycle.
     /// </summary>
     public DocumentStatus Status { get; set; } = DocumentStatus.Draft;
+
+    /// <summary>
+    /// Status of OCR/text extraction for this document.
+    /// </summary>
+    public OcrStatus OcrStatus { get; set; } = OcrStatus.Pending;
 
     /// <summary>
     /// When the document was created in the system.
