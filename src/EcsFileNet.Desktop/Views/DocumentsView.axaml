@@ -3,23 +3,133 @@
              xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="EcsFileNet.Desktop.Views.DocumentsView"
              x:DataType="vm:DocumentsViewModel">
 
-    <Design.DataContext>
-        <vm:DocumentsViewModel/>
-    </Design.DataContext>
+    <Grid RowDefinitions="Auto,*">
+        <!-- Search Bar -->
+        <Border Grid.Row="0" Padding="16" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox Text="{Binding SearchQuery}"
+                         Watermark="Search documents..."
+                         Width="250"/>
+                <ComboBox ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding SelectedCategory}"
+                          PlaceholderText="All Categories"
+                          Width="180">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Content="Search" Command="{Binding SearchCommand}"/>
+                <Button Content="Refresh" Command="{Binding LoadDocumentsCommand}"/>
+            </StackPanel>
+        </Border>
 
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
-        <TextBlock Text="{Binding Title}"
-                   FontSize="32"
-                   FontWeight="Bold"
-                   HorizontalAlignment="Center"/>
-        <TextBlock Text="{Binding Description}"
-                   FontSize="16"
-                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                   HorizontalAlignment="Center"/>
-    </StackPanel>
+        <!-- Master-Detail -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,350">
+            <!-- Document List -->
+            <DataGrid Grid.Column="0"
+                      ItemsSource="{Binding Documents}"
+                      SelectedItem="{Binding SelectedDocument}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserResizeColumns="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Reference" Binding="{Binding ReferenceNumber}" Width="100"/>
+                    <DataGridTextColumn Header="Subject" Binding="{Binding Subject}" Width="*"/>
+                    <DataGridTextColumn Header="Sender" Binding="{Binding Sender}" Width="150"/>
+                    <DataGridTextColumn Header="Category" Binding="{Binding Category.Name}" Width="120"/>
+                    <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="80"/>
+                    <DataGridTextColumn Header="Date" Binding="{Binding ReceivedDate, StringFormat=\{0:yyyy-MM-dd\}}" Width="100"/>
+                </DataGrid.Columns>
+            </DataGrid>
 
+            <GridSplitter Grid.Column="1" Width="4"/>
+
+            <!-- Detail Panel -->
+            <Border Grid.Column="2" Padding="16"
+                    Background="{DynamicResource SystemControlBackgroundAltMediumBrush}"
+                    IsVisible="{Binding SelectedDocument, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ScrollViewer>
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Document Details" FontSize="18" FontWeight="Bold"/>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Reference" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedDocument.ReferenceNumber}"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Subject" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedDocument.Subject}" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Sender" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedDocument.Sender}"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Category" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedDocument.Category.Name}"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Status" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedDocument.Status}"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Received" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SelectedDocument.ReceivedDate, StringFormat=\{0:yyyy-MM-dd\}}"/>
+                        </StackPanel>
+
+                        <!-- Versions -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Versions" FontWeight="SemiBold"/>
+                            <ItemsControl ItemsSource="{Binding SelectedDocument.Versions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="v"/>
+                                            <Run Text="{Binding VersionNumber}"/>
+                                            <Run Text=" - "/>
+                                            <Run Text="{Binding OriginalFileName}"/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Attachments -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Attachments" FontWeight="SemiBold"/>
+                            <ItemsControl ItemsSource="{Binding SelectedDocument.Attachments}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding OriginalFileName}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Loading Overlay -->
+        <Border Grid.RowSpan="2"
+                Background="#80000000"
+                IsVisible="{Binding IsLoading}">
+            <TextBlock Text="Loading..."
+                       Foreground="White"
+                       FontSize="24"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+        </Border>
+    </Grid>
 </UserControl>
