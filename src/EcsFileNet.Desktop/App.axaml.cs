@@ -90,8 +90,20 @@ public partial class App : Application
         // Register document service (scoped because it depends on scoped DbContext)
         services.AddScoped<IDocumentService, DocumentService>();
 
+        // Register category service (scoped because it depends on scoped DbContext)
+        services.AddScoped<ICategoryService, CategoryService>();
+
         // Build service provider and set in ServiceLocator
-        ServiceLocator.ServiceProvider = services.BuildServiceProvider();
+        var serviceProvider = services.BuildServiceProvider();
+        ServiceLocator.ServiceProvider = serviceProvider;
+
+        // Seed categories on startup
+        System.Threading.Tasks.Task.Run(async () =>
+        {
+            using var scope = serviceProvider.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<EcsFileNetDbContext>();
+            await CategorySeeder.SeedAsync(dbContext);
+        }).Wait();
     }
 
     private void DisableAvaloniaDataAnnotationValidation()
