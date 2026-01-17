@@ -127,6 +127,28 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
+
+                        <!-- Extracted Text (OCR Content) -->
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Extracted Text" FontWeight="SemiBold"/>
+                            <Border Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
+                                    Padding="8"
+                                    CornerRadius="4"
+                                    IsVisible="{Binding SelectedDocument.Content, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{Binding SelectedDocument.Content}"
+                                           TextWrapping="Wrap"
+                                           MaxLines="10"
+                                           TextTrimming="CharacterEllipsis"
+                                           FontSize="12"/>
+                            </Border>
+                            <TextBlock Text="No text extracted"
+                                       FontStyle="Italic"
+                                       Foreground="Gray"
+                                       IsVisible="{Binding SelectedDocument.Content, Converter={x:Static ObjectConverters.IsNull}}"/>
+                            <TextBlock Text="{Binding SelectedDocument.OcrStatus, StringFormat='OCR Status: {0}'}"
+                                       FontSize="11"
+                                       Foreground="Gray"/>
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
