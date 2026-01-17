@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 2 — Database & Storage ✓ COMPLETE
+**Current focus:** Phase 3 — Authentication ✓ COMPLETE
 
 ## Current Position
 
-Phase: 2 of 12 (Database & Storage) ✓ COMPLETE
+Phase: 3 of 12 (Authentication) ✓ COMPLETE
 Plan: 2 of 2 in current phase
 Status: Phase complete
-Last activity: 2026-01-16 — Completed Phase 2 (sequential execution)
+Last activity: 2026-01-17 — Completed Phase 3 (sequential wave execution)
 
-Progress: ██░░░░░░░░ 17%
+Progress: ███░░░░░░░ 25%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 11 min
-- Total execution time: 43 min
+- Total plans completed: 6
+- Average duration: 10 min
+- Total execution time: 58 min
 
 **By Phase:**
 
@@ -29,10 +29,11 @@ Progress: ██░░░░░░░░ 17%
 |-------|-------|-------|----------|
 | 1. Foundation | 2 | 20 min | 10 min |
 | 2. Database & Storage | 2 | 23 min | 11.5 min |
+| 3. Authentication | 2 | 15 min | 7.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (12m), 01-02 (8m), 02-01 (8m), 02-02 (15m)
-- Trend: Stable
+- Last 5 plans: 01-02 (8m), 02-01 (8m), 02-02 (15m), 03-01 (8m), 03-02 (7m)
+- Trend: Improving (parallel execution)
 
 ## Accumulated Context
 
@@ -50,6 +51,9 @@ Recent decisions affecting current work:
 - EF Core 8.0.11 for database access
 - ServiceLocator pattern for ViewModel DI access
 - File storage with configurable BasePath for production network shares
+- IAuthenticationService abstraction for cross-platform auth
+- Platform-aware DI: WindowsAuth on Windows, DevAuth on Mac/Linux
+- Config-driven UseDevAuth flag for testing on Windows
 
 ### Deferred Issues
 
@@ -61,7 +65,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-16
-Stopped at: Phase 2 complete (sequential wave execution)
+Last session: 2026-01-17
+Stopped at: Phase 3 complete (sequential wave execution)
 Resume file: None
-Next up: Phase 3 (Authentication)
+Next up: Phase 4 (Document Core)
