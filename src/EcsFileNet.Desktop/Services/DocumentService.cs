@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using EcsFileNet.Desktop.Data;
 using EcsFileNet.Desktop.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace EcsFileNet.Desktop.Services;
 
@@ -17,15 +19,21 @@ public class DocumentService : IDocumentService
     private readonly EcsFileNetDbContext _dbContext;
     private readonly IFileStorageService _fileStorage;
     private readonly IAuthenticationService _authService;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly ILogger<DocumentService> _logger;
 
     public DocumentService(
         EcsFileNetDbContext dbContext,
         IFileStorageService fileStorage,
-        IAuthenticationService authService)
+        IAuthenticationService authService,
+        IServiceScopeFactory scopeFactory,
+        ILogger<DocumentService> logger)
     {
         _dbContext = dbContext;
         _fileStorage = fileStorage;
         _authService = authService;
+        _scopeFactory = scopeFactory;
+        _logger = logger;
     }
 
     /// <inheritdoc />
