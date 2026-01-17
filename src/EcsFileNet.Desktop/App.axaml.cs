@@ -87,6 +87,9 @@ public partial class App : Application
             services.AddSingleton<IAuthenticationService, DevAuthenticationService>();
         }
 
+        // Register document service (scoped because it depends on scoped DbContext)
+        services.AddScoped<IDocumentService, DocumentService>();
+
         // Build service provider and set in ServiceLocator
         ServiceLocator.ServiceProvider = services.BuildServiceProvider();
     }
