@@ -105,6 +105,9 @@ public partial class App : Application
         // Register text extraction service (scoped for database access)
         services.AddScoped<ITextExtractionService, TextExtractionService>();
 
+        // Register document text extractor for background extraction
+        services.AddScoped<DocumentTextExtractor>();
+
         // Build service provider and set in ServiceLocator
         var serviceProvider = services.BuildServiceProvider();
         ServiceLocator.ServiceProvider = serviceProvider;
