@@ -7,6 +7,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
+using EcsFileNet.Desktop.Configuration;
 using EcsFileNet.Desktop.Data;
 using EcsFileNet.Desktop.Services;
 using EcsFileNet.Desktop.ViewModels;
@@ -14,6 +15,7 @@ using EcsFileNet.Desktop.Views;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace EcsFileNet.Desktop;
 
@@ -92,6 +94,16 @@ public partial class App : Application
 
         // Register category service (scoped because it depends on scoped DbContext)
         services.AddScoped<ICategoryService, CategoryService>();
+
+        // Register logging
+        services.AddLogging(builder => builder.AddDebug());
+
+        // Register OCR options and service
+        services.Configure<OcrSettings>(configuration.GetSection("Ocr"));
+        services.AddSingleton<IOcrService, OcrService>();
+
+        // Register text extraction service (scoped for database access)
+        services.AddScoped<ITextExtractionService, TextExtractionService>();
 
         // Build service provider and set in ServiceLocator
         var serviceProvider = services.BuildServiceProvider();
