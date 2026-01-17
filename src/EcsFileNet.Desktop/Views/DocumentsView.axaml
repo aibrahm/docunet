@@ -13,8 +13,12 @@
         <Border Grid.Row="0" Padding="16" Background="#F0F0F0">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox Text="{Binding SearchQuery}"
-                         Watermark="Search documents..."
-                         Width="250"/>
+                         Watermark="Search documents (Arabic/English)..."
+                         Width="300">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/>
+                    </TextBox.KeyBindings>
+                </TextBox>
                 <ComboBox ItemsSource="{Binding Categories}"
                           SelectedItem="{Binding SelectedCategory}"
                           PlaceholderText="All Categories"
@@ -25,8 +29,14 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <Button Content="Search" Command="{Binding SearchCommand}"/>
+                <Button Content="Search"
+                        Command="{Binding SearchCommand}"
+                        IsEnabled="{Binding !IsSearching}"/>
                 <Button Content="Refresh" Command="{Binding LoadDocumentsCommand}"/>
+                <TextBlock Text="{Binding SearchResultCount, StringFormat='Found {0} documents'}"
+                           VerticalAlignment="Center"
+                           Margin="8,0,0,0"
+                           IsVisible="{Binding SearchResultCount, Converter={x:Static ObjectConverters.IsNotNull}}"/>
             </StackPanel>
         </Border>
 
