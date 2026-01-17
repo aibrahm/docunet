@@ -1,7 +1,94 @@
+using System.Collections.ObjectModel;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EcsFileNet.Desktop.Models;
+using EcsFileNet.Desktop.Services;
+
 namespace EcsFileNet.Desktop.ViewModels;
 
 public partial class DocumentsViewModel : ViewModelBase
 {
-    public string Title => "Documents";
-    public string Description => "Document list will appear here";
+    private readonly IDocumentService _documentService;
+    private readonly ICategoryService _categoryService;
+
+    public DocumentsViewModel()
+    {
+        _documentService = ServiceLocator.GetService<IDocumentService>();
+        _categoryService = ServiceLocator.GetService<ICategoryService>();
+
+        LoadDocumentsCommand = new AsyncRelayCommand(LoadDocumentsAsync);
+        SearchCommand = new AsyncRelayCommand(SearchAsync);
+
+        // Load on construction
+        _ = LoadDocumentsAsync();
+        _ = LoadCategoriesAsync();
+    }
+
+    // Observable properties
+    [ObservableProperty]
+    private ObservableCollection<Document> _documents = new();
+
+    [ObservableProperty]
+    private ObservableCollection<Category> _categories = new();
+
+    [ObservableProperty]
+    private Document? _selectedDocument;
+
+    [ObservableProperty]
+    private string _searchQuery = string.Empty;
+
+    [ObservableProperty]
+    private Category? _selectedCategory;
+
+    [ObservableProperty]
+    private bool _isLoading;
+
+    // Commands
+    public IAsyncRelayCommand LoadDocumentsCommand { get; }
+    public IAsyncRelayCommand SearchCommand { get; }
+
+    // Methods
+    private async Task LoadDocumentsAsync()
+    {
+        IsLoading = true;
+        try
+        {
+            var docs = await _documentService.GetAllAsync();
+            Documents = new ObservableCollection<Document>(docs);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task LoadCategoriesAsync()
+    {
+        var cats = await _categoryService.GetActiveAsync();
+        Categories = new ObservableCollection<Category>(cats);
+    }
+
+    private async Task SearchAsync()
+    {
+        IsLoading = true;
+        try
+        {
+            var docs = await _documentService.SearchAsync(
+                string.IsNullOrWhiteSpace(SearchQuery) ? null : SearchQuery,
+                SelectedCategory?.Id,
+                null);
+            Documents = new ObservableCollection<Document>(docs);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    // When selected document changes, could load full details
+    partial void OnSelectedDocumentChanged(Document? value)
+    {
+        // Detail panel will bind to SelectedDocument
+    }
 }
