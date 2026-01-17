@@ -50,7 +50,10 @@ public partial class DocumentsViewModel : ViewModelBase
     private bool _isSearching;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSearchResults))]
     private int? _searchResultCount;
+
+    public bool HasSearchResults => SearchResultCount.HasValue;
 
     // Commands
     public IAsyncRelayCommand LoadDocumentsCommand { get; }

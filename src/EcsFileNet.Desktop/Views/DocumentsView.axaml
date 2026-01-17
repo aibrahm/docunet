@@ -36,7 +36,7 @@
                 <TextBlock Text="{Binding SearchResultCount, StringFormat='Found {0} documents'}"
                            VerticalAlignment="Center"
                            Margin="8,0,0,0"
-                           IsVisible="{Binding SearchResultCount, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                           IsVisible="{Binding HasSearchResults}"/>
             </StackPanel>
         </Border>
 
