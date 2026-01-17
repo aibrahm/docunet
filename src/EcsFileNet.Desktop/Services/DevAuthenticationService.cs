@@ -17,12 +17,12 @@ public class DevAuthenticationService : IAuthenticationService
 
     /// <summary>
     /// Initializes a new instance of the DevAuthenticationService.
-    /// Reads mock user configuration from the "DevUser" section of appsettings.
+    /// Reads mock user configuration from the "Auth:DevUser" section of appsettings.
     /// </summary>
     /// <param name="configuration">The application configuration.</param>
     public DevAuthenticationService(IConfiguration configuration)
     {
-        var devUserSection = configuration.GetSection("DevUser");
+        var devUserSection = configuration.GetSection("Auth:DevUser");
 
         // Read configuration values with defaults
         var username = devUserSection["Username"] ?? "dev@ecs.local";
