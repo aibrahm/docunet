@@ -45,3 +45,6 @@ TestResults/
 # Local development configuration
 appsettings.Development.json
 appsettings.Local.json
+
+# Tesseract data files (large binary files - download separately)
+*.traineddata
