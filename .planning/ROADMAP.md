@@ -13,7 +13,7 @@ None (no matching expertise files available)
 - [x] **Phase 1: Foundation** - Project structure, Avalonia UI, Docker SQL Server, basic app shell ✓
 - [x] **Phase 2: Database & Storage** - SQL Server schema, EF Core, document file storage, version history ✓
 - [x] **Phase 3: Authentication** - Windows auth, role-based permissions, dev bypass for Mac ✓
-- [ ] **Phase 4: Document Core** - CRUD, metadata, reference numbers, attachments, categories
+- [x] **Phase 4: Document Core** - CRUD, metadata, reference numbers, attachments, categories ✓
 - [ ] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search
 - [ ] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions
 - [ ] **Phase 7: Workflow Engine** - Ad-hoc routing, approve/reject/comment, status tracking
@@ -52,11 +52,15 @@ None (no matching expertise files available)
 - 03-02: DI integration with platform detection ✓
 **Completed**: 2026-01-17
 
-### Phase 4: Document Core
+### Phase 4: Document Core ✓ COMPLETE
 **Goal**: Basic document CRUD with metadata and attachments
 **Depends on**: Phase 3
 **Research**: Unlikely (standard CRUD patterns)
-**Plans**: TBD
+**Plans**: 3/3 complete
+- 04-01: DocumentService (interface, CRUD, version/attachment management) ✓
+- 04-02: CategoryService (CRUD, seeder, soft-delete) ✓
+- 04-03: Documents UI (DataGrid, search, detail panel) ✓
+**Completed**: 2026-01-17
 
 ### Phase 5: Arabic OCR & Search
 **Goal**: Full-text search in Arabic and English via OCR
@@ -118,7 +122,7 @@ None (no matching expertise files available)
 | 1. Foundation | 2/2 | Complete ✓ | 2026-01-16 |
 | 2. Database & Storage | 2/2 | Complete ✓ | 2026-01-16 |
 | 3. Authentication | 2/2 | Complete ✓ | 2026-01-17 |
-| 4. Document Core | 0/TBD | Not started | - |
+| 4. Document Core | 3/3 | Complete ✓ | 2026-01-17 |
 | 5. Arabic OCR & Search | 0/TBD | Not started | - |
 | 6. Document Linking | 0/TBD | Not started | - |
 | 7. Workflow Engine | 0/TBD | Not started | - |
