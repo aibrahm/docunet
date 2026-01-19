@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using EcsFileNet.Desktop.Models;
@@ -16,6 +17,7 @@ public partial class DocumentsView : UserControl
             if (DataContext is DocumentsViewModel vm)
             {
                 vm.ShowNewDocumentDialog = ShowNewDocumentDialogAsync;
+                vm.ShowLinkDocumentDialog = ShowLinkDocumentDialogAsync;
             }
         };
     }
@@ -36,5 +38,24 @@ public partial class DocumentsView : UserControl
         }
 
         return viewModel.DialogResult ? viewModel.CreatedDocument : null;
+    }
+
+    private async Task<(Guid?, LinkType?)> ShowLinkDocumentDialogAsync(Guid sourceDocumentId)
+    {
+        var dialog = new LinkDocumentDialog(sourceDocumentId);
+
+        // Find the parent window
+        var parentWindow = TopLevel.GetTopLevel(this) as Window;
+        if (parentWindow != null)
+        {
+            await dialog.ShowDialog(parentWindow);
+        }
+
+        if (dialog.ViewModel.DialogResult)
+        {
+            return (dialog.ViewModel.ResultDocumentId, dialog.ViewModel.ResultLinkType);
+        }
+
+        return (null, null);
     }
 }
