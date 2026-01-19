@@ -53,4 +53,8 @@
   <ItemGroup>
     <None Include="tessdata\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\arabic-stopwords.txt" />
+  </ItemGroup>
 </Project>
