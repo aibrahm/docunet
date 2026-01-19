@@ -96,7 +96,12 @@ public partial class App : Application
         services.AddScoped<ICategoryService, CategoryService>();
 
         // Register logging
-        services.AddLogging(builder => builder.AddDebug());
+        services.AddLogging(builder =>
+        {
+            builder.AddDebug();
+            builder.AddConsole();
+            builder.SetMinimumLevel(LogLevel.Information);
+        });
 
         // Register OCR options and service
         services.Configure<OcrSettings>(configuration.GetSection("Ocr"));

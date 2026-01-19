@@ -1,0 +1,97 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
+        xmlns:models="using:EcsFileNet.Desktop.Models"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="400"
+        x:Class="EcsFileNet.Desktop.Views.NewDocumentDialog"
+        x:DataType="vm:NewDocumentDialogViewModel"
+        Title="New Document"
+        Width="450"
+        Height="500"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <Grid Margin="20" RowDefinitions="*,Auto">
+        <!-- Form Fields -->
+        <ScrollViewer Grid.Row="0">
+        <StackPanel Spacing="16">
+            <TextBlock Text="Create New Document" FontSize="18" FontWeight="Bold"/>
+
+            <!-- Subject -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Subject *" FontWeight="SemiBold"/>
+                <TextBox Text="{Binding Subject}" Watermark="Enter document subject"/>
+            </StackPanel>
+
+            <!-- Sender -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Sender" FontWeight="SemiBold"/>
+                <TextBox Text="{Binding Sender}" Watermark="Enter sender (optional)"/>
+            </StackPanel>
+
+            <!-- Category -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Category *" FontWeight="SemiBold"/>
+                <ComboBox ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding SelectedCategory}"
+                          HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:Category">
+                            <TextBlock Text="{Binding Name}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Received Date -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Received Date" FontWeight="SemiBold"/>
+                <DatePicker SelectedDate="{Binding ReceivedDate}"/>
+            </StackPanel>
+
+            <!-- File -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="Document File *" FontWeight="SemiBold"/>
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Grid.Column="0"
+                             Text="{Binding FileName}"
+                             IsReadOnly="True"
+                             Watermark="Select a PDF or image file"/>
+                    <Button Grid.Column="1"
+                            Content="Browse..."
+                            Command="{Binding BrowseCommand}"
+                            Margin="8,0,0,0"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Error Message -->
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="Red"
+                       TextWrapping="Wrap"
+                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+        </StackPanel>
+        </ScrollViewer>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+            <Button Content="Cancel" Click="OnCancel" Width="80"/>
+            <Button Content="Create"
+                    Command="{Binding CreateCommand}"
+                    IsEnabled="{Binding !IsCreating}"
+                    Width="80"
+                    Classes="accent"/>
+        </StackPanel>
+
+        <!-- Loading Overlay -->
+        <Border Grid.RowSpan="2"
+                Background="#80000000"
+                IsVisible="{Binding IsCreating}">
+            <TextBlock Text="Creating document..."
+                       Foreground="White"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+        </Border>
+    </Grid>
+</Window>

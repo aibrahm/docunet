@@ -33,6 +33,7 @@
                         Command="{Binding SearchCommand}"
                         IsEnabled="{Binding !IsSearching}"/>
                 <Button Content="Refresh" Command="{Binding LoadDocumentsCommand}"/>
+                <Button Content="New" Command="{Binding NewDocumentCommand}"/>
                 <TextBlock Text="{Binding SearchResultCount, StringFormat='Found {0} documents'}"
                            VerticalAlignment="Center"
                            Margin="8,0,0,0"

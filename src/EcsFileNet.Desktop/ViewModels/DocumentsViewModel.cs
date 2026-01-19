@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -21,11 +22,15 @@ public partial class DocumentsViewModel : ViewModelBase
 
         LoadDocumentsCommand = new AsyncRelayCommand(LoadDocumentsAsync);
         SearchCommand = new AsyncRelayCommand(SearchAsync);
+        NewDocumentCommand = new RelayCommand(NewDocument);
 
         // Load on construction
         _ = LoadDocumentsAsync();
         _ = LoadCategoriesAsync();
     }
+
+    // Action to show new document dialog (set by view)
+    public Func<Task<Document?>>? ShowNewDocumentDialog { get; set; }
 
     // Observable properties
     [ObservableProperty]
@@ -58,6 +63,7 @@ public partial class DocumentsViewModel : ViewModelBase
     // Commands
     public IAsyncRelayCommand LoadDocumentsCommand { get; }
     public IAsyncRelayCommand SearchCommand { get; }
+    public IRelayCommand NewDocumentCommand { get; }
 
     // Methods
     private async Task LoadDocumentsAsync()
@@ -107,6 +113,24 @@ public partial class DocumentsViewModel : ViewModelBase
         {
             IsLoading = false;
             IsSearching = false;
+        }
+    }
+
+    private void NewDocument()
+    {
+        _ = NewDocumentAsync();
+    }
+
+    private async Task NewDocumentAsync()
+    {
+        if (ShowNewDocumentDialog == null) return;
+
+        var createdDoc = await ShowNewDocumentDialog();
+        if (createdDoc != null)
+        {
+            // Refresh the list to show the new document
+            await LoadDocumentsAsync();
+            SelectedDocument = createdDoc;
         }
     }
 

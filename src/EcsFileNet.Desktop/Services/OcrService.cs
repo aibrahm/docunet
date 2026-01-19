@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -8,52 +9,47 @@ using EcsFileNet.Desktop.Configuration;
 using ImageMagick;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using TesseractOCR;
-using TesseractOCR.Enums;
 
 namespace EcsFileNet.Desktop.Services;
 
 /// <summary>
-/// OCR service implementation using Tesseract and Magick.NET for image preprocessing.
+/// OCR service implementation using EasyOCR via Python subprocess.
 /// </summary>
 public class OcrService : IOcrService
 {
     private readonly ILogger<OcrService> _logger;
-    private readonly string _tessDataPath;
-    private readonly string _languages;
+    private readonly string _pythonPath;
+    private readonly string _scriptPath;
 
     public OcrService(ILogger<OcrService> logger, IOptions<OcrSettings> options)
     {
         _logger = logger;
-        var settings = options.Value;
 
-        // Resolve tessdata path relative to application base directory
-        _tessDataPath = Path.IsPathRooted(settings.TessDataPath)
-            ? settings.TessDataPath
-            : Path.Combine(AppContext.BaseDirectory, settings.TessDataPath);
+        // Resolve Python virtual environment path relative to application base directory
+        var venvPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".venv"));
+        _pythonPath = Path.Combine(venvPath, "bin", "python");
+        _scriptPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "ocr_extract.py"));
 
-        _languages = settings.Languages;
-
-        _logger.LogInformation("OcrService initialized. TessDataPath: {TessDataPath}, Languages: {Languages}",
-            _tessDataPath, _languages);
+        _logger.LogInformation("OcrService initialized. Python: {PythonPath}, Script: {ScriptPath}",
+            _pythonPath, _scriptPath);
     }
 
     /// <inheritdoc />
     public bool IsConfigured()
     {
-        var araPath = Path.Combine(_tessDataPath, "ara.traineddata");
-        var engPath = Path.Combine(_tessDataPath, "eng.traineddata");
-
-        var araExists = File.Exists(araPath);
-        var engExists = File.Exists(engPath);
-
-        if (!araExists || !engExists)
+        if (!File.Exists(_pythonPath))
         {
-            _logger.LogWarning("OCR not configured. ara.traineddata: {AraExists}, eng.traineddata: {EngExists}",
-                araExists, engExists);
+            _logger.LogWarning("Python venv not found at: {PythonPath}. Run: python3 -m venv .venv && pip install easyocr", _pythonPath);
             return false;
         }
 
+        if (!File.Exists(_scriptPath))
+        {
+            _logger.LogWarning("OCR script not found at: {ScriptPath}", _scriptPath);
+            return false;
+        }
+
+        _logger.LogInformation("OCR configured. Python: {PythonPath}, Script: {ScriptPath}", _pythonPath, _scriptPath);
         return true;
     }
 
@@ -74,15 +70,9 @@ public class OcrService : IOcrService
 
         _logger.LogInformation("Starting OCR extraction for image: {ImagePath}", imagePath);
 
-        string? preprocessedPath = null;
-
         try
         {
-            // Preprocess image
-            preprocessedPath = await PreprocessImageAsync(imagePath, cancellationToken);
-
-            // Run OCR
-            var text = await RunTesseractAsync(preprocessedPath, cancellationToken);
+            var text = await RunEasyOcrAsync(imagePath, cancellationToken);
 
             _logger.LogInformation("OCR extraction completed. Image: {ImagePath}, Text length: {TextLength}",
                 imagePath, text.Length);
@@ -98,21 +88,6 @@ public class OcrService : IOcrService
         {
             _logger.LogError(ex, "Error during OCR extraction for image: {ImagePath}", imagePath);
             return string.Empty;
-        }
-        finally
-        {
-            // Clean up temp file
-            if (preprocessedPath != null && File.Exists(preprocessedPath))
-            {
-                try
-                {
-                    File.Delete(preprocessedPath);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Failed to delete temp file: {TempPath}", preprocessedPath);
-                }
-            }
         }
     }
 
@@ -142,7 +117,7 @@ public class OcrService : IOcrService
             // Read PDF pages as images using Magick.NET
             var settings = new MagickReadSettings
             {
-                Density = new Density(300, 300) // 300 DPI for better OCR accuracy
+                Density = new Density(300, 300)
             };
 
             using var images = new MagickImageCollection();
@@ -157,13 +132,11 @@ public class OcrService : IOcrService
                 var pageImage = images[i];
                 var pageNumber = i + 1;
 
-                // Save page to temp file
                 var tempPagePath = Path.Combine(Path.GetTempPath(), $"ocr_pdf_page_{Guid.NewGuid()}.png");
                 tempFiles.Add(tempPagePath);
 
                 await Task.Run(() => pageImage.Write(tempPagePath), cancellationToken);
 
-                // Extract text from page
                 var pageText = await ExtractTextFromImageAsync(tempPagePath, cancellationToken);
 
                 if (!string.IsNullOrWhiteSpace(pageText))
@@ -199,69 +172,62 @@ public class OcrService : IOcrService
         }
         finally
         {
-            // Clean up temp files
             foreach (var tempFile in tempFiles)
             {
                 if (File.Exists(tempFile))
                 {
-                    try
-                    {
-                        File.Delete(tempFile);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogWarning(ex, "Failed to delete temp file: {TempPath}", tempFile);
-                    }
+                    try { File.Delete(tempFile); }
+                    catch { }
                 }
             }
         }
     }
 
     /// <summary>
-    /// Preprocesses an image for better OCR accuracy.
+    /// Runs EasyOCR via Python subprocess.
     /// </summary>
-    private async Task<string> PreprocessImageAsync(string imagePath, CancellationToken cancellationToken)
+    private async Task<string> RunEasyOcrAsync(string imagePath, CancellationToken cancellationToken)
     {
-        var preprocessedPath = Path.Combine(Path.GetTempPath(), $"ocr_preprocessed_{Guid.NewGuid()}.png");
+        _logger.LogInformation("Running EasyOCR subprocess for: {ImagePath}", imagePath);
 
-        await Task.Run(() =>
+        var startInfo = new ProcessStartInfo
         {
-            using var image = new MagickImage(imagePath);
+            FileName = _pythonPath,
+            Arguments = $"\"{_scriptPath}\" \"{imagePath}\"",
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
 
-            // Deskew (straighten rotated scans)
-            image.Deskew(new Percentage(40));
-
-            // Convert to grayscale
-            image.Grayscale();
-
-            // Adaptive threshold for varied lighting
-            image.AdaptiveThreshold(15, 15, new Percentage(10));
-
-            // Despeckle (remove noise)
-            image.Despeckle();
-
-            // Sharpen
-            image.Sharpen(0, 1);
-
-            // Save preprocessed image
-            image.Write(preprocessedPath);
-        }, cancellationToken);
-
-        return preprocessedPath;
-    }
-
-    /// <summary>
-    /// Runs Tesseract OCR on the specified image.
-    /// </summary>
-    private async Task<string> RunTesseractAsync(string imagePath, CancellationToken cancellationToken)
-    {
-        return await Task.Run(() =>
+        try
         {
-            using var engine = new Engine(_tessDataPath, _languages, EngineMode.Default);
-            using var image = TesseractOCR.Pix.Image.LoadFromFile(imagePath);
-            using var page = engine.Process(image, PageSegMode.Auto);
+            using var process = new Process { StartInfo = startInfo };
 
-            return page.Text ?? string.Empty;
-        }, cancellationToken);
+            _logger.LogInformation("Starting: {Python} {Args}", _pythonPath, startInfo.Arguments);
+            process.Start();
+
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            var errorTask = process.StandardError.ReadToEndAsync();
+
+            await process.WaitForExitAsync(cancellationToken);
+
+            var output = await outputTask;
+            var error = await errorTask;
+
+            if (process.ExitCode != 0)
+            {
+                _logger.LogError("EasyOCR exited with code {ExitCode}. Error: {Error}", process.ExitCode, error);
+                return string.Empty;
+            }
+
+            _logger.LogInformation("EasyOCR returned text of length: {Length}", output.Trim().Length);
+            return output.Trim();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "RunEasyOcrAsync failed");
+            throw;
+        }
     }
 }
