@@ -135,4 +135,19 @@ public class Document
     /// File attachments for this document.
     /// </summary>
     public ICollection<Attachment> Attachments { get; set; } = new List<Attachment>();
+
+    /// <summary>
+    /// Links where this document is the source (outgoing links).
+    /// </summary>
+    public ICollection<DocumentLink> OutgoingLinks { get; set; } = new List<DocumentLink>();
+
+    /// <summary>
+    /// Links where this document is the target (incoming links).
+    /// </summary>
+    public ICollection<DocumentLink> IncomingLinks { get; set; } = new List<DocumentLink>();
+
+    /// <summary>
+    /// Extracted keywords for this document.
+    /// </summary>
+    public ICollection<DocumentKeyword> Keywords { get; set; } = new List<DocumentKeyword>();
 }
