@@ -10,21 +10,25 @@ namespace EcsFileNet.Desktop.Services;
 
 /// <summary>
 /// Coordinates text extraction for documents, updating the Content field.
+/// Also extracts keywords after text extraction for similarity suggestions.
 /// Designed to run in background tasks.
 /// </summary>
 public class DocumentTextExtractor
 {
     private readonly ITextExtractionService _textExtraction;
     private readonly IFileStorageService _fileStorage;
+    private readonly IDocumentLinkingService _linkingService;
     private readonly ILogger<DocumentTextExtractor> _logger;
 
     public DocumentTextExtractor(
         ITextExtractionService textExtraction,
         IFileStorageService fileStorage,
+        IDocumentLinkingService linkingService,
         ILogger<DocumentTextExtractor> logger)
     {
         _textExtraction = textExtraction;
         _fileStorage = fileStorage;
+        _linkingService = linkingService;
         _logger = logger;
     }
 
@@ -88,6 +92,22 @@ public class DocumentTextExtractor
                     "Text extraction completed for document {DocumentId}: {Length} characters",
                     document.Id,
                     extractedText.Length);
+
+                // Extract keywords for similarity suggestions
+                try
+                {
+                    await _linkingService.UpdateKeywordsAsync(document.Id, extractedText);
+                    _logger.LogDebug(
+                        "Keywords extracted for document {DocumentId}",
+                        document.Id);
+                }
+                catch (Exception kwEx)
+                {
+                    // Log but don't fail the whole extraction
+                    _logger.LogWarning(kwEx,
+                        "Keyword extraction failed for document {DocumentId}",
+                        document.Id);
+                }
             }
             else
             {

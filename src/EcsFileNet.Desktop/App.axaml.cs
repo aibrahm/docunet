@@ -116,6 +116,12 @@ public partial class App : Application
         // Register search service for full-text search (scoped for database access)
         services.AddScoped<ISearchService, SearchService>();
 
+        // Register keyword extraction service (singleton - stateless, stop words loaded once)
+        services.AddSingleton<IKeywordExtractionService, KeywordExtractionService>();
+
+        // Register document linking service (scoped - uses DbContext)
+        services.AddScoped<IDocumentLinkingService, DocumentLinkingService>();
+
         // Build service provider and set in ServiceLocator
         var serviceProvider = services.BuildServiceProvider();
         ServiceLocator.ServiceProvider = serviceProvider;
