@@ -18,6 +18,8 @@ public class EcsFileNetDbContext : DbContext
     public DbSet<DocumentVersion> DocumentVersions => Set<DocumentVersion>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<DocumentLink> DocumentLinks => Set<DocumentLink>();
+    public DbSet<DocumentKeyword> DocumentKeywords => Set<DocumentKeyword>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -97,6 +99,24 @@ public class EcsFileNetDbContext : DbContext
                 .WithMany(d => d.ChildDocuments)
                 .HasForeignKey(e => e.ParentDocumentId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Document links (outgoing)
+            entity.HasMany(e => e.OutgoingLinks)
+                .WithOne(l => l.SourceDocument)
+                .HasForeignKey(l => l.SourceDocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Document links (incoming)
+            entity.HasMany(e => e.IncomingLinks)
+                .WithOne(l => l.TargetDocument)
+                .HasForeignKey(l => l.TargetDocumentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Document keywords
+            entity.HasMany(e => e.Keywords)
+                .WithOne(k => k.Document)
+                .HasForeignKey(k => k.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         // Configure DocumentVersion entity
@@ -166,6 +186,51 @@ public class EcsFileNetDbContext : DbContext
                 .WithMany(d => d.Attachments)
                 .HasForeignKey(e => e.DocumentId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Configure DocumentLink entity
+        modelBuilder.Entity<DocumentLink>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            // Unique index on (SourceDocumentId, TargetDocumentId) to prevent duplicate links
+            entity.HasIndex(e => new { e.SourceDocumentId, e.TargetDocumentId })
+                .IsUnique();
+
+            // Index on TargetDocumentId for reverse lookups
+            entity.HasIndex(e => e.TargetDocumentId);
+
+            entity.Property(e => e.SimilarityScore);
+
+            entity.Property(e => e.CreatedBy)
+                .HasMaxLength(100);
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("GETUTCDATE()");
+        });
+
+        // Configure DocumentKeyword entity
+        modelBuilder.Entity<DocumentKeyword>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            // Identity column for Id
+            entity.Property(e => e.Id)
+                .UseIdentityColumn();
+
+            // Unique index on (DocumentId, Keyword) to prevent duplicate keywords per doc
+            entity.HasIndex(e => new { e.DocumentId, e.Keyword })
+                .IsUnique();
+
+            // Index on Keyword for similarity queries
+            entity.HasIndex(e => e.Keyword);
+
+            entity.Property(e => e.Keyword)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("GETUTCDATE()");
         });
     }
 }
