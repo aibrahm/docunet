@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 6 — Document Linking (not yet planned)
+**Current focus:** Phase 7 — Workflow Engine (not yet planned)
 
 ## Current Position
 
-Phase: 6 of 12 (Document Linking)
-Plan: 0 of 3 in current phase
-Status: Phase 6 planned, ready for execution
-Last activity: 2026-01-19 — Phase 6 planning complete
+Phase: 7 of 12 (Workflow Engine)
+Plan: 0 of TBD in current phase
+Status: Phase 6 complete, Phase 7 not yet planned
+Last activity: 2026-01-19 — Phase 6 execution complete
 
-Progress: █████░░░░░ 42%
+Progress: ██████░░░░ 50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 12
+- Total plans completed: 15
 - Average duration: 7 min
-- Total execution time: 88 min
+- Total execution time: 103 min
 
 **By Phase:**
 
@@ -32,9 +32,10 @@ Progress: █████░░░░░ 42%
 | 3. Authentication | 2 | 15 min | 7.5 min |
 | 4. Document Core | 3 | 15 min | 5 min |
 | 5. Arabic OCR & Search | 3 | 15 min | 5 min |
+| 6. Document Linking | 3 | 15 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 04-02 (5m), 04-03 (5m), 05-01 (5m), 05-02 (5m), 05-03 (5m)
+- Last 5 plans: 05-01 (5m), 05-02 (5m), 05-03 (5m), 06-01 (5m), 06-02 (5m), 06-03 (5m)
 - Trend: Stable (efficient subagent execution)
 
 ## Accumulated Context
@@ -61,6 +62,10 @@ Recent decisions affecting current work:
 - PdfPig for native PDF text extraction with OCR fallback
 - SQL Server Full-Text Search with FREETEXT and Arabic LCID 1025
 - Fire-and-forget background extraction pattern (non-blocking UI)
+- TF-based keyword extraction (simpler than TF-IDF, sufficient for v1)
+- Jaccard similarity with 0.1 threshold for document suggestions
+- Arabic stop words from mohataher/arabic-stop-words (~800 words)
+- Self-referencing DocumentLink entity for many-to-many document relationships
 
 ### Deferred Issues
 
@@ -72,7 +77,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-17
-Stopped at: Phase 5 execution complete
+Last session: 2026-01-19
+Stopped at: Phase 6 execution complete
 Resume file: None
-Next up: Plan Phase 6 (Document Linking)
+Next up: Plan Phase 7 (Workflow Engine)

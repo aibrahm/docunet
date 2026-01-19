@@ -15,7 +15,7 @@ None (no matching expertise files available)
 - [x] **Phase 3: Authentication** - Windows auth, role-based permissions, dev bypass for Mac ✓
 - [x] **Phase 4: Document Core** - CRUD, metadata, reference numbers, attachments, categories ✓
 - [x] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search ✓
-- [ ] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions
+- [x] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions ✓
 - [ ] **Phase 7: Workflow Engine** - Ad-hoc routing, approve/reject/comment, status tracking
 - [ ] **Phase 8: Scanner Integration** - TWAIN/WIA, drag-drop import, file picker fallback
 - [ ] **Phase 9: Document Viewer** - In-app viewer, annotations, QR codes
@@ -72,12 +72,15 @@ None (no matching expertise files available)
 - 05-03: SQL Server Full-Text Search (FTS catalog, search service, UI integration) ✓
 **Completed**: 2026-01-17
 
-### Phase 6: Document Linking
+### Phase 6: Document Linking ✓ COMPLETE
 **Goal**: Parent-child relationships and semantic document suggestions
 **Depends on**: Phase 5
-**Research**: Likely (topic extraction)
-**Research topics**: Arabic NLP for topic extraction, similarity algorithms, linking UX patterns
-**Plans**: TBD
+**Research**: Complete ✓
+**Plans**: 3/3 complete
+- 06-01: Data Infrastructure (DocumentLink, DocumentKeyword entities, migrations, ArabicTextNormalizer) ✓
+- 06-02: Keyword Extraction Service (Arabic stop words, TF scoring, DocumentLinkingService) ✓
+- 06-03: Document Linking UI (Related Documents panel, LinkDocumentDialog, suggestions) ✓
+**Completed**: 2026-01-19
 
 ### Phase 7: Workflow Engine
 **Goal**: Ad-hoc routing with approval actions
@@ -127,7 +130,7 @@ None (no matching expertise files available)
 | 3. Authentication | 2/2 | Complete ✓ | 2026-01-17 |
 | 4. Document Core | 3/3 | Complete ✓ | 2026-01-17 |
 | 5. Arabic OCR & Search | 3/3 | Complete ✓ | 2026-01-17 |
-| 6. Document Linking | 0/TBD | Not started | - |
+| 6. Document Linking | 3/3 | Complete ✓ | 2026-01-19 |
 | 7. Workflow Engine | 0/TBD | Not started | - |
 | 8. Scanner Integration | 0/TBD | Not started | - |
 | 9. Document Viewer | 0/TBD | Not started | - |
