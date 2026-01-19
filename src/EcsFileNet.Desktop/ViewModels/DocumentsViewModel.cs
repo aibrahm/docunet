@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,6 +8,26 @@ using EcsFileNet.Desktop.Models;
 using EcsFileNet.Desktop.Services;
 
 namespace EcsFileNet.Desktop.ViewModels;
+
+/// <summary>
+/// Represents a related document item for display in the UI.
+/// </summary>
+/// <param name="DocumentId">The document's unique identifier.</param>
+/// <param name="ReferenceNumber">The document's reference number.</param>
+/// <param name="Subject">The document's subject.</param>
+/// <param name="LinkType">The type of link relationship.</param>
+/// <param name="LinkId">The link's ID (null for suggestions).</param>
+/// <param name="IsManual">Whether this was a manually created link.</param>
+/// <param name="Score">Similarity score for suggestions.</param>
+public record RelatedDocumentItem(
+    Guid DocumentId,
+    string ReferenceNumber,
+    string Subject,
+    LinkType LinkType,
+    Guid? LinkId,
+    bool IsManual,
+    double? Score = null
+);
 
 public partial class DocumentsViewModel : ViewModelBase
 {
@@ -59,6 +80,19 @@ public partial class DocumentsViewModel : ViewModelBase
     private int? _searchResultCount;
 
     public bool HasSearchResults => SearchResultCount.HasValue;
+
+    // Related documents properties
+    [ObservableProperty]
+    private ObservableCollection<RelatedDocumentItem> _relatedDocuments = new();
+
+    [ObservableProperty]
+    private ObservableCollection<RelatedDocumentItem> _suggestedDocuments = new();
+
+    [ObservableProperty]
+    private ObservableCollection<DocumentKeyword> _documentKeywords = new();
+
+    [ObservableProperty]
+    private bool _isLoadingRelated;
 
     // Commands
     public IAsyncRelayCommand LoadDocumentsCommand { get; }
@@ -134,9 +168,112 @@ public partial class DocumentsViewModel : ViewModelBase
         }
     }
 
-    // When selected document changes, could load full details
+    // When selected document changes, load related documents
     partial void OnSelectedDocumentChanged(Document? value)
     {
         // Detail panel will bind to SelectedDocument
+        // Load related documents asynchronously
+        _ = LoadRelatedDocumentsAsync();
+    }
+
+    private async Task LoadRelatedDocumentsAsync()
+    {
+        if (SelectedDocument == null)
+        {
+            RelatedDocuments.Clear();
+            SuggestedDocuments.Clear();
+            DocumentKeywords.Clear();
+            return;
+        }
+
+        IsLoadingRelated = true;
+        try
+        {
+            var linkingService = ServiceLocator.GetService<IDocumentLinkingService>();
+
+            // Load existing links
+            var links = await linkingService.GetLinksForDocumentAsync(SelectedDocument.Id);
+            RelatedDocuments.Clear();
+            foreach (var link in links)
+            {
+                var otherDoc = link.SourceDocumentId == SelectedDocument.Id
+                    ? link.TargetDocument
+                    : link.SourceDocument;
+                RelatedDocuments.Add(new RelatedDocumentItem(
+                    otherDoc.Id,
+                    otherDoc.ReferenceNumber,
+                    otherDoc.Subject,
+                    link.LinkType,
+                    link.Id,
+                    !link.IsAutoSuggested
+                ));
+            }
+
+            // Load suggestions
+            var suggestions = await linkingService.GetSuggestionsAsync(SelectedDocument.Id);
+            SuggestedDocuments.Clear();
+            foreach (var s in suggestions)
+            {
+                SuggestedDocuments.Add(new RelatedDocumentItem(
+                    s.DocumentId,
+                    s.ReferenceNumber,
+                    s.Subject,
+                    LinkType.Related,
+                    null,
+                    false,
+                    s.Score
+                ));
+            }
+
+            // Load keywords
+            var keywords = await linkingService.GetKeywordsAsync(SelectedDocument.Id);
+            DocumentKeywords.Clear();
+            foreach (var k in keywords)
+                DocumentKeywords.Add(k);
+        }
+        finally
+        {
+            IsLoadingRelated = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task AcceptSuggestion(RelatedDocumentItem item)
+    {
+        if (SelectedDocument == null) return;
+        var linkingService = ServiceLocator.GetService<IDocumentLinkingService>();
+        await linkingService.CreateLinkAsync(SelectedDocument.Id, item.DocumentId, LinkType.Related);
+        await LoadRelatedDocumentsAsync();
+    }
+
+    [RelayCommand]
+    private async Task RemoveLink(RelatedDocumentItem item)
+    {
+        if (item.LinkId == null) return;
+        var linkingService = ServiceLocator.GetService<IDocumentLinkingService>();
+        await linkingService.DeleteLinkAsync(item.LinkId.Value);
+        await LoadRelatedDocumentsAsync();
+    }
+
+    // Action to show link document dialog (set by view)
+    public Func<Guid, Task<(Guid?, LinkType?)>>? ShowLinkDocumentDialog { get; set; }
+
+    [RelayCommand]
+    private async Task AddManualLink()
+    {
+        if (SelectedDocument == null || ShowLinkDocumentDialog == null) return;
+
+        var result = await ShowLinkDocumentDialog(SelectedDocument.Id);
+
+        if (result.Item1.HasValue)
+        {
+            var linkingService = ServiceLocator.GetService<IDocumentLinkingService>();
+            await linkingService.CreateLinkAsync(
+                SelectedDocument.Id,
+                result.Item1.Value,
+                result.Item2 ?? LinkType.Related
+            );
+            await LoadRelatedDocumentsAsync();
+        }
     }
 }
