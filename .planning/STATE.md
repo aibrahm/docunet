@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 7 — Workflow Engine (not yet planned)
+**Current focus:** Phase 7 — Extended Metadata (not yet planned)
 
 ## Current Position
 
-Phase: 7 of 12 (Workflow Engine)
+Phase: 7 of 16 (Extended Metadata)
 Plan: 0 of TBD in current phase
-Status: Phase 6 complete, Phase 7 not yet planned
-Last activity: 2026-01-19 — Phase 6 execution complete
+Status: Phase 6 complete, roadmap expanded per PRD requirements
+Last activity: 2026-01-21 — Roadmap updated with PRD requirements (16 phases)
 
-Progress: ██████░░░░ 50%
+Progress: ████░░░░░░ 38%
 
 ## Performance Metrics
 
@@ -77,7 +77,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-19
-Stopped at: Phase 6 execution complete
+Last session: 2026-01-21
+Stopped at: Roadmap expanded with PRD requirements
 Resume file: None
-Next up: Plan Phase 7 (Workflow Engine)
+Next up: Plan Phase 7 (Extended Metadata)

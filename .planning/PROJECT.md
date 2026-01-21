@@ -16,54 +16,109 @@ Enable staff to find any document instantly, route correspondence reliably, and 
 
 ### Active
 
-**Document Management**
+**Document Types & Classification**
+- [ ] Support document types: Incoming, Outgoing, Internal correspondence
+- [ ] Sub-types: Ministerial letters, general authority letters, departmental correspondence, internal circulars, signed decisions, notes/instructions
+- [ ] Classification by source entity (Ministry, Authority, Department)
+- [ ] Urgency levels: Normal, Urgent, Immediate
+- [ ] Confidentiality levels: Public, Internal, Confidential, Top Secret
+
+**Document Metadata**
 - [ ] Store documents with metadata in SQL Server database
+- [ ] Core fields: Subject/title, description, document type, source entity
+- [ ] Registration: Internal number, external number, barcode (auto-generated)
+- [ ] Dates: Receipt date, registration date, expected completion, actual completion, follow-up date
+- [ ] Responsible person: Name, phone, email per document
 - [ ] Support multiple file attachments per document entry
 - [ ] Full version history with ability to view/restore previous versions
 - [ ] Auto-generated reference numbers (format: XXXX/و or XXXX/ع)
-- [ ] Admin-editable document categories (ministries, Prime Minister, government entities, external mail, etc.)
+- [ ] Admin-editable document categories
+
+**Barcode System**
+- [ ] Generate unique barcode for each document upon registration
+- [ ] Barcode corresponds to internal document number
+- [ ] Print barcode labels for physical documents
+- [ ] Scan barcodes via dedicated scanners or mobile cameras
+- [ ] Instant document retrieval by barcode scan
 
 **Search & Discovery**
 - [ ] Full-text OCR search in Arabic and English
 - [ ] Metadata search (reference number, subject, sender, date, category)
+- [ ] Search by barcode
+- [ ] Search by urgency, confidentiality, responsible person
 - [ ] Automatic topic extraction from OCR text for semantic linking
 - [ ] Parent-child document linking (replies to originals)
+- [ ] Link related documents in same case/topic thread
 
-**Workflow & Routing**
+**Workflow Engine**
+- [ ] Structured workflow stages: Draft → Review → Approval → Instructions → Execution → Archived
+- [ ] Stage assignment to responsible users
+- [ ] Role-based actions per stage
+- [ ] Explicit transition approval required
+- [ ] Timestamp and actor recording for all transitions
 - [ ] Ad-hoc routing — users manually route documents to reviewers
 - [ ] Reviewer actions: Approve, Reject, Route to someone else, Add comments
-- [ ] Dashboard showing pending document count on login
 - [ ] Track document status through approval chain
+- [ ] Deadline tracking with overdue flags
+- [ ] Follow-up reminders
+
+**Electronic Signatures**
+- [ ] Define signature requirement per document
+- [ ] Signature roles: Minister, Director General, Department Head, Officer
+- [ ] Signature placement: First page only or all pages
+- [ ] Signature metadata: Name, email, phone, notes/instructions
+- [ ] Signature routing workflow
+
+**Digitization & OCR**
+- [ ] Direct scanner integration (TWAIN/WIA)
+- [ ] Mobile phone camera scanning
+- [ ] Multi-page and batch scanning
+- [ ] Quality presets (low/medium/high)
+- [ ] Language selection for OCR (Arabic/English)
+- [ ] Auto OCR extraction for search and indexing
+- [ ] Drag-and-drop file import
 
 **User Interface**
 - [ ] Windows desktop application
-- [ ] Bilingual UI (Arabic/English switchable)
-- [ ] Direct scanner integration (TWAIN/WIA)
-- [ ] Drag-and-drop file import
+- [ ] Bilingual UI (Arabic/English switchable) with full RTL support
 - [ ] Document viewer with annotations
 - [ ] QR code generation for printed documents (links back to system)
+- [ ] Dashboard showing pending document count on login
 
 **Users & Permissions**
 - [ ] Windows authentication (use Windows login credentials)
-- [ ] Role-based permissions (Admin, Manager, Clerk)
+- [ ] Roles: Registrar, Reviewer, Approver, Instruction Issuer, Executor, Administrator
+- [ ] Permissions per role: Edit metadata, move workflow stages, sign, archive, view confidential
 - [ ] User roles determine what actions they can perform
 
 **Analytics & Reporting**
 - [ ] Dashboard with visual charts (pending, approved, response times)
 - [ ] Document flow analytics
+- [ ] Overdue document alerts
+
+**Archiving**
+- [ ] Closed documents sent to electronic archive
+- [ ] Archive preserves: All metadata, attachments, OCR text, signature logs, workflow history
 
 **System Operations**
-- [ ] Full audit trail (every view, edit, approval, routing action logged)
+- [ ] Full audit trail (every view, edit, approval, routing, signature, archive action logged)
 - [ ] Automated backups (database and document files)
 - [ ] Server component running on designated Windows machine
 - [ ] Client apps connect to server over local network
 
-### Out of Scope
+### Phase 2 (Future)
 
-- Mobile access — Windows desktop only for v1
+- [ ] Email integration — auto-register incoming emails as documents
+- [ ] Automatic SLA rules per urgency level
+- [ ] Decision-tree automation for routing
+- [ ] Mobile workflow support
+
+### Out of Scope (v1)
+
+- Mobile-only workflow — Windows desktop primary for v1
 - Data migration from element.csv — can import later but starting fresh
 - Cloud deployment — purely local network, no internet dependency
-- Email integration — no auto-importing from email
+- External portal for third parties
 
 ## Context
 

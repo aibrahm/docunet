@@ -2,7 +2,9 @@
 
 ## Overview
 
-Build a modern document management system for the Egyptian Commercial Service. Starting with foundation and database, then adding authentication, document management, Arabic OCR search, document linking, workflow routing, scanner integration, document viewer, analytics dashboard, bilingual UI, and system operations. Development on Mac with Avalonia UI, deployment to Windows with SQL Server.
+Build a comprehensive correspondence and document management system for the Egyptian Commercial Service. The system digitizes, tracks, classifies, routes, archives, and signs official correspondence. Development on Mac with Avalonia UI, deployment to Windows with SQL Server.
+
+**Core capabilities:** Document registration, barcode tracking, structured workflows, electronic signatures, Arabic OCR search, deadline management, and full audit trail.
 
 ## Domain Expertise
 
@@ -16,12 +18,16 @@ None (no matching expertise files available)
 - [x] **Phase 4: Document Core** - CRUD, metadata, reference numbers, attachments, categories ✓
 - [x] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search ✓
 - [x] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions ✓
-- [ ] **Phase 7: Workflow Engine** - Ad-hoc routing, approve/reject/comment, status tracking
-- [ ] **Phase 8: Scanner Integration** - TWAIN/WIA, drag-drop import, file picker fallback
-- [ ] **Phase 9: Document Viewer** - In-app viewer, annotations, QR codes
-- [ ] **Phase 10: Dashboard & Analytics** - Pending counts, charts, flow analytics
-- [ ] **Phase 11: Bilingual UI** - RTL support, Arabic/English switching
-- [ ] **Phase 12: System Operations** - Audit trail, backups, server packaging, deployment
+- [ ] **Phase 7: Extended Metadata** - Document types, urgency, confidentiality, responsible persons, deadlines
+- [ ] **Phase 8: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking
+- [ ] **Phase 9: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop
+- [ ] **Phase 10: Barcode System** - Generation, printing, scanning, instant retrieval
+- [ ] **Phase 11: Document Viewer** - In-app viewer, annotations, QR codes
+- [ ] **Phase 12: Electronic Signatures** - Signature roles, placement, routing, verification
+- [ ] **Phase 13: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics
+- [ ] **Phase 14: Bilingual UI** - RTL support, Arabic/English switching
+- [ ] **Phase 15: Archiving** - Archive module, preservation, retrieval
+- [ ] **Phase 16: System Operations** - Audit trail, backups, server packaging, deployment
 
 ## Phase Details
 
@@ -82,44 +88,137 @@ None (no matching expertise files available)
 - 06-03: Document Linking UI (Related Documents panel, LinkDocumentDialog, suggestions) ✓
 **Completed**: 2026-01-19
 
-### Phase 7: Workflow Engine
-**Goal**: Ad-hoc routing with approval actions
+### Phase 7: Extended Metadata
+**Goal**: Add document classification, urgency, confidentiality, responsible persons, and deadline fields
 **Depends on**: Phase 4
-**Research**: Unlikely (internal workflow patterns)
+**Research**: Unlikely (schema extension)
 **Plans**: TBD
+**Key features**:
+- Document types: Incoming, Outgoing, Internal
+- Sub-types: Ministerial, Authority, Departmental, Circulars, Decisions
+- Source entity field with lookup
+- Urgency levels: Normal, Urgent, Immediate
+- Confidentiality: Public, Internal, Confidential, Top Secret
+- Responsible person: Name, phone, email
+- Date fields: Receipt, registration, expected completion, actual completion, follow-up
 
-### Phase 8: Scanner Integration
-**Goal**: Direct scanner capture and drag-drop import
+### Phase 8: Workflow Engine
+**Goal**: Structured workflow stages with assignments and deadline tracking
+**Depends on**: Phase 7
+**Research**: Likely (workflow state machine patterns)
+**Research topics**: State machine libraries for .NET, workflow persistence, deadline scheduling
+**Plans**: TBD
+**Key features**:
+- Stages: Draft → Review → Approval → Instructions → Execution → Archived
+- Stage assignment to users
+- Role-based actions per stage
+- Transition approval with timestamps
+- Deadline tracking with overdue flags
+- Follow-up reminders
+- Ad-hoc routing within stages
+- Comments and rejection handling
+
+### Phase 9: Scanner Integration
+**Goal**: Direct scanner capture with batch scanning and quality options
 **Depends on**: Phase 4
 **Research**: Likely (TWAIN/WIA)
-**Research topics**: TWAIN libraries for .NET, WIA COM interop, cross-platform scanner abstraction
+**Research topics**: TWAIN libraries for .NET, WIA COM interop, batch scanning patterns
 **Plans**: TBD
+**Key features**:
+- TWAIN/WIA scanner integration
+- Multi-page scanning
+- Batch scanning mode
+- Quality presets (low/medium/high)
+- Drag-and-drop file import
+- File picker fallback
 
-### Phase 9: Document Viewer
+### Phase 10: Barcode System
+**Goal**: Barcode generation, printing, and scanning for document tracking
+**Depends on**: Phase 4
+**Research**: Likely (barcode libraries)
+**Research topics**: Barcode generation libraries (.NET), barcode scanning, label printing
+**Plans**: TBD
+**Key features**:
+- Auto-generate unique barcode on registration
+- Barcode = internal document number
+- Print barcode labels
+- Scan via dedicated scanners
+- Scan via mobile camera
+- Instant document retrieval by barcode
+
+### Phase 11: Document Viewer
 **Goal**: In-app viewer with annotations and QR codes
 **Depends on**: Phase 4
 **Research**: Likely (document rendering)
 **Research topics**: PDF/TIF viewer for Avalonia, annotation overlay approach, QR generation
 **Plans**: TBD
+**Key features**:
+- View PDF, TIF, images in-app
+- Annotation overlay (highlights, notes)
+- QR code generation for printed documents
+- QR links back to system record
 
-### Phase 10: Dashboard & Analytics
-**Goal**: At-a-glance status and visual analytics
-**Depends on**: Phase 7
+### Phase 12: Electronic Signatures
+**Goal**: Digital signature workflow with role-based signing
+**Depends on**: Phase 8
+**Research**: Likely (e-signature standards)
+**Research topics**: Digital signature libraries, PDF signing, signature verification
+**Plans**: TBD
+**Key features**:
+- Define signature requirement per document
+- Signature roles: Minister, Director General, Department Head, Officer
+- Signature placement: First page or all pages
+- Signature metadata: Name, email, phone, notes
+- Signature routing workflow
+- Verification and audit
+
+### Phase 13: Dashboard & Analytics
+**Goal**: At-a-glance status, visual analytics, and alerts
+**Depends on**: Phase 8
 **Research**: Unlikely (standard charting)
 **Plans**: TBD
+**Key features**:
+- Pending document count on login
+- Visual charts (pending, approved, response times)
+- Document flow analytics
+- Overdue document alerts
+- Department-level statistics
 
-### Phase 11: Bilingual UI
+### Phase 14: Bilingual UI
 **Goal**: Full Arabic RTL support with language switching
 **Depends on**: Phase 1
 **Research**: Likely (RTL in Avalonia)
 **Research topics**: Avalonia RTL support, localization patterns, bidirectional text handling
 **Plans**: TBD
+**Key features**:
+- Arabic/English language toggle
+- Full RTL layout support
+- Localized strings and resources
+- Bidirectional text handling
 
-### Phase 12: System Operations
+### Phase 15: Archiving
+**Goal**: Formal archive module for closed documents
+**Depends on**: Phase 8
+**Research**: Unlikely (standard patterns)
+**Plans**: TBD
+**Key features**:
+- Archive closed documents
+- Preserve all metadata, attachments, OCR text
+- Preserve signature logs and workflow history
+- Archive search and retrieval
+- Retention policies
+
+### Phase 16: System Operations
 **Goal**: Production-ready deployment with audit and backups
-**Depends on**: Phases 1-11
+**Depends on**: Phases 1-15
 **Research**: Unlikely (standard deployment patterns)
 **Plans**: TBD
+**Key features**:
+- Full audit trail (view, edit, approval, routing, signature, archive)
+- Automated backups (database and files)
+- Server component packaging
+- Client deployment
+- Network configuration
 
 ## Progress
 
@@ -131,9 +230,13 @@ None (no matching expertise files available)
 | 4. Document Core | 3/3 | Complete ✓ | 2026-01-17 |
 | 5. Arabic OCR & Search | 3/3 | Complete ✓ | 2026-01-17 |
 | 6. Document Linking | 3/3 | Complete ✓ | 2026-01-19 |
-| 7. Workflow Engine | 0/TBD | Not started | - |
-| 8. Scanner Integration | 0/TBD | Not started | - |
-| 9. Document Viewer | 0/TBD | Not started | - |
-| 10. Dashboard & Analytics | 0/TBD | Not started | - |
-| 11. Bilingual UI | 0/TBD | Not started | - |
-| 12. System Operations | 0/TBD | Not started | - |
+| 7. Extended Metadata | 0/TBD | Not started | - |
+| 8. Workflow Engine | 0/TBD | Not started | - |
+| 9. Scanner Integration | 0/TBD | Not started | - |
+| 10. Barcode System | 0/TBD | Not started | - |
+| 11. Document Viewer | 0/TBD | Not started | - |
+| 12. Electronic Signatures | 0/TBD | Not started | - |
+| 13. Dashboard & Analytics | 0/TBD | Not started | - |
+| 14. Bilingual UI | 0/TBD | Not started | - |
+| 15. Archiving | 0/TBD | Not started | - |
+| 16. System Operations | 0/TBD | Not started | - |
