@@ -18,16 +18,17 @@ None (no matching expertise files available)
 - [x] **Phase 4: Document Core** - CRUD, metadata, reference numbers, attachments, categories ✓
 - [x] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search ✓
 - [x] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions ✓
-- [ ] **Phase 7: Extended Metadata** - Document types, urgency, confidentiality, responsible persons, deadlines
-- [ ] **Phase 8: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking
-- [ ] **Phase 9: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop
-- [ ] **Phase 10: Barcode System** - Generation, printing, scanning, instant retrieval
-- [ ] **Phase 11: Document Viewer** - In-app viewer, annotations, QR codes
-- [ ] **Phase 12: Electronic Signatures** - Signature roles, placement, routing, verification
-- [ ] **Phase 13: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics
-- [ ] **Phase 14: Bilingual UI** - RTL support, Arabic/English switching
-- [ ] **Phase 15: Archiving** - Archive module, preservation, retrieval
-- [ ] **Phase 16: System Operations** - Audit trail, backups, server packaging, deployment
+- [ ] **Phase 7: Server API** - ASP.NET Core Web API, secure file access, JWT auth, Cloudflare Tunnel ready
+- [ ] **Phase 8: Extended Metadata** - Document types, urgency, confidentiality, responsible persons, deadlines
+- [ ] **Phase 9: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking
+- [ ] **Phase 10: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop
+- [ ] **Phase 11: Barcode System** - Generation, printing, scanning, instant retrieval
+- [ ] **Phase 12: Document Viewer** - In-app viewer, annotations, QR codes
+- [ ] **Phase 13: Electronic Signatures** - Signature roles, placement, routing, verification
+- [ ] **Phase 14: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics
+- [ ] **Phase 15: Bilingual UI** - RTL support, Arabic/English switching
+- [ ] **Phase 16: Archiving** - Archive module, preservation, retrieval
+- [ ] **Phase 17: System Operations** - Audit trail, backups, server packaging, deployment
 
 ## Phase Details
 
@@ -88,9 +89,25 @@ None (no matching expertise files available)
 - 06-03: Document Linking UI (Related Documents panel, LinkDocumentDialog, suggestions) ✓
 **Completed**: 2026-01-19
 
-### Phase 7: Extended Metadata
-**Goal**: Add document classification, urgency, confidentiality, responsible persons, and deadline fields
+### Phase 7: Server API
+**Goal**: Secure API layer for file access, authentication, and remote connectivity
 **Depends on**: Phase 4
+**Research**: Unlikely (standard ASP.NET Core patterns)
+**Plans**: TBD
+**Key features**:
+- ASP.NET Core Web API project (EcsFileNet.Server)
+- Move all database/file operations behind API endpoints
+- JWT authentication with Windows identity
+- Secure file storage (local folder, not network share)
+- API endpoints: /api/documents, /api/search, /api/workflow, /api/files
+- Desktop client refactored to use HTTP API
+- Cloudflare Tunnel ready (no special ports needed)
+- Swagger/OpenAPI documentation
+- CORS configuration for web/mobile clients
+
+### Phase 8: Extended Metadata
+**Goal**: Add document classification, urgency, confidentiality, responsible persons, and deadline fields
+**Depends on**: Phase 7
 **Research**: Unlikely (schema extension)
 **Plans**: TBD
 **Key features**:
@@ -102,9 +119,9 @@ None (no matching expertise files available)
 - Responsible person: Name, phone, email
 - Date fields: Receipt, registration, expected completion, actual completion, follow-up
 
-### Phase 8: Workflow Engine
+### Phase 9: Workflow Engine
 **Goal**: Structured workflow stages with assignments and deadline tracking
-**Depends on**: Phase 7
+**Depends on**: Phase 8
 **Research**: Likely (workflow state machine patterns)
 **Research topics**: State machine libraries for .NET, workflow persistence, deadline scheduling
 **Plans**: TBD
@@ -118,9 +135,9 @@ None (no matching expertise files available)
 - Ad-hoc routing within stages
 - Comments and rejection handling
 
-### Phase 9: Scanner Integration
+### Phase 10: Scanner Integration
 **Goal**: Direct scanner capture with batch scanning and quality options
-**Depends on**: Phase 4
+**Depends on**: Phase 7
 **Research**: Likely (TWAIN/WIA)
 **Research topics**: TWAIN libraries for .NET, WIA COM interop, batch scanning patterns
 **Plans**: TBD
@@ -132,9 +149,9 @@ None (no matching expertise files available)
 - Drag-and-drop file import
 - File picker fallback
 
-### Phase 10: Barcode System
+### Phase 11: Barcode System
 **Goal**: Barcode generation, printing, and scanning for document tracking
-**Depends on**: Phase 4
+**Depends on**: Phase 7
 **Research**: Likely (barcode libraries)
 **Research topics**: Barcode generation libraries (.NET), barcode scanning, label printing
 **Plans**: TBD
@@ -146,9 +163,9 @@ None (no matching expertise files available)
 - Scan via mobile camera
 - Instant document retrieval by barcode
 
-### Phase 11: Document Viewer
+### Phase 12: Document Viewer
 **Goal**: In-app viewer with annotations and QR codes
-**Depends on**: Phase 4
+**Depends on**: Phase 7
 **Research**: Likely (document rendering)
 **Research topics**: PDF/TIF viewer for Avalonia, annotation overlay approach, QR generation
 **Plans**: TBD
@@ -158,9 +175,9 @@ None (no matching expertise files available)
 - QR code generation for printed documents
 - QR links back to system record
 
-### Phase 12: Electronic Signatures
+### Phase 13: Electronic Signatures
 **Goal**: Digital signature workflow with role-based signing
-**Depends on**: Phase 8
+**Depends on**: Phase 9
 **Research**: Likely (e-signature standards)
 **Research topics**: Digital signature libraries, PDF signing, signature verification
 **Plans**: TBD
@@ -172,9 +189,9 @@ None (no matching expertise files available)
 - Signature routing workflow
 - Verification and audit
 
-### Phase 13: Dashboard & Analytics
+### Phase 14: Dashboard & Analytics
 **Goal**: At-a-glance status, visual analytics, and alerts
-**Depends on**: Phase 8
+**Depends on**: Phase 9
 **Research**: Unlikely (standard charting)
 **Plans**: TBD
 **Key features**:
@@ -184,9 +201,9 @@ None (no matching expertise files available)
 - Overdue document alerts
 - Department-level statistics
 
-### Phase 14: Bilingual UI
+### Phase 15: Bilingual UI
 **Goal**: Full Arabic RTL support with language switching
-**Depends on**: Phase 1
+**Depends on**: Phase 7
 **Research**: Likely (RTL in Avalonia)
 **Research topics**: Avalonia RTL support, localization patterns, bidirectional text handling
 **Plans**: TBD
@@ -196,9 +213,9 @@ None (no matching expertise files available)
 - Localized strings and resources
 - Bidirectional text handling
 
-### Phase 15: Archiving
+### Phase 16: Archiving
 **Goal**: Formal archive module for closed documents
-**Depends on**: Phase 8
+**Depends on**: Phase 9
 **Research**: Unlikely (standard patterns)
 **Plans**: TBD
 **Key features**:
@@ -208,7 +225,7 @@ None (no matching expertise files available)
 - Archive search and retrieval
 - Retention policies
 
-### Phase 16: System Operations
+### Phase 17: System Operations
 **Goal**: Production-ready deployment with audit and backups
 **Depends on**: Phases 1-15
 **Research**: Unlikely (standard deployment patterns)
@@ -230,13 +247,14 @@ None (no matching expertise files available)
 | 4. Document Core | 3/3 | Complete ✓ | 2026-01-17 |
 | 5. Arabic OCR & Search | 3/3 | Complete ✓ | 2026-01-17 |
 | 6. Document Linking | 3/3 | Complete ✓ | 2026-01-19 |
-| 7. Extended Metadata | 0/TBD | Not started | - |
-| 8. Workflow Engine | 0/TBD | Not started | - |
-| 9. Scanner Integration | 0/TBD | Not started | - |
-| 10. Barcode System | 0/TBD | Not started | - |
-| 11. Document Viewer | 0/TBD | Not started | - |
-| 12. Electronic Signatures | 0/TBD | Not started | - |
-| 13. Dashboard & Analytics | 0/TBD | Not started | - |
-| 14. Bilingual UI | 0/TBD | Not started | - |
-| 15. Archiving | 0/TBD | Not started | - |
-| 16. System Operations | 0/TBD | Not started | - |
+| 7. Server API | 0/TBD | Not started | - |
+| 8. Extended Metadata | 0/TBD | Not started | - |
+| 9. Workflow Engine | 0/TBD | Not started | - |
+| 10. Scanner Integration | 0/TBD | Not started | - |
+| 11. Barcode System | 0/TBD | Not started | - |
+| 12. Document Viewer | 0/TBD | Not started | - |
+| 13. Electronic Signatures | 0/TBD | Not started | - |
+| 14. Dashboard & Analytics | 0/TBD | Not started | - |
+| 15. Bilingual UI | 0/TBD | Not started | - |
+| 16. Archiving | 0/TBD | Not started | - |
+| 17. System Operations | 0/TBD | Not started | - |

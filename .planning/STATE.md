@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 7 — Extended Metadata (not yet planned)
+**Current focus:** Phase 7 — Server API (not yet planned)
 
 ## Current Position
 
-Phase: 7 of 16 (Extended Metadata)
+Phase: 7 of 17 (Server API)
 Plan: 0 of TBD in current phase
-Status: Phase 6 complete, roadmap expanded per PRD requirements
-Last activity: 2026-01-21 — Roadmap updated with PRD requirements (16 phases)
+Status: Phase 6 complete, Server API phase added for secure architecture
+Last activity: 2026-01-25 — Added Server API phase (enables security + mobile)
 
-Progress: ████░░░░░░ 38%
+Progress: ████░░░░░░ 35%
 
 ## Performance Metrics
 
@@ -47,7 +47,7 @@ Recent decisions affecting current work:
 
 - Cross-platform development with Avalonia UI (Mac dev, Windows deploy)
 - SQL Server in Docker for Mac development
-- 12-phase comprehensive roadmap
+- 17-phase comprehensive roadmap (expanded with PRD + Server API)
 - .NET 8 (LTS) instead of .NET 10 (template default)
 - CommunityToolkit.Mvvm for MVVM pattern
 - Grid-based sidebar navigation with ContentControl view switching
@@ -66,6 +66,8 @@ Recent decisions affecting current work:
 - Jaccard similarity with 0.1 threshold for document suggestions
 - Arabic stop words from mohataher/arabic-stop-words (~800 words)
 - Self-referencing DocumentLink entity for many-to-many document relationships
+- API-based architecture for security (files not on network share)
+- Cloudflare Tunnel for remote/mobile access without exposing ports
 
 ### Deferred Issues
 
@@ -77,7 +79,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-21
-Stopped at: Roadmap expanded with PRD requirements
+Last session: 2026-01-25
+Stopped at: Added Server API phase to roadmap
 Resume file: None
-Next up: Plan Phase 7 (Extended Metadata)
+Next up: Plan Phase 7 (Server API)
