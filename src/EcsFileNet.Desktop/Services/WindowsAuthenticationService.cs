@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Security.Claims;
 using System.Security.Principal;
 using EcsFileNet.Desktop.Models;
+using EcsFileNet.Shared.Models;
 
 namespace EcsFileNet.Desktop.Services;
 

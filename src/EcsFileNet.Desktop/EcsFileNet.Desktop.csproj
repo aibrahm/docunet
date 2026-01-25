@@ -8,8 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Models\" />
     <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EcsFileNet.Shared\EcsFileNet.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

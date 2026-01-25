@@ -3,6 +3,7 @@ using System.Linq;
 using System.Security.Claims;
 using Microsoft.Extensions.Configuration;
 using EcsFileNet.Desktop.Models;
+using EcsFileNet.Shared.Models;
 
 namespace EcsFileNet.Desktop.Services;
 

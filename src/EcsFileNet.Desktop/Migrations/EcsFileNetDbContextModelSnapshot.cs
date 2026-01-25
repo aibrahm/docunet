@@ -174,6 +174,80 @@ namespace EcsFileNet.Desktop.Migrations
                     b.ToTable("Documents");
                 });
 
+            modelBuilder.Entity("EcsFileNet.Desktop.Models.DocumentKeyword", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Keyword")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<double>("Score")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Keyword");
+
+                    b.HasIndex("DocumentId", "Keyword")
+                        .IsUnique();
+
+                    b.ToTable("DocumentKeywords");
+                });
+
+            modelBuilder.Entity("EcsFileNet.Desktop.Models.DocumentLink", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsAutoSuggested")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LinkType")
+                        .HasColumnType("int");
+
+                    b.Property<double?>("SimilarityScore")
+                        .HasColumnType("float");
+
+                    b.Property<Guid>("SourceDocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TargetDocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TargetDocumentId");
+
+                    b.HasIndex("SourceDocumentId", "TargetDocumentId")
+                        .IsUnique();
+
+                    b.ToTable("DocumentLinks");
+                });
+
             modelBuilder.Entity("EcsFileNet.Desktop.Models.DocumentVersion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -249,6 +323,36 @@ namespace EcsFileNet.Desktop.Migrations
                     b.Navigation("ParentDocument");
                 });
 
+            modelBuilder.Entity("EcsFileNet.Desktop.Models.DocumentKeyword", b =>
+                {
+                    b.HasOne("EcsFileNet.Desktop.Models.Document", "Document")
+                        .WithMany("Keywords")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+                });
+
+            modelBuilder.Entity("EcsFileNet.Desktop.Models.DocumentLink", b =>
+                {
+                    b.HasOne("EcsFileNet.Desktop.Models.Document", "SourceDocument")
+                        .WithMany("OutgoingLinks")
+                        .HasForeignKey("SourceDocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EcsFileNet.Desktop.Models.Document", "TargetDocument")
+                        .WithMany("IncomingLinks")
+                        .HasForeignKey("TargetDocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SourceDocument");
+
+                    b.Navigation("TargetDocument");
+                });
+
             modelBuilder.Entity("EcsFileNet.Desktop.Models.DocumentVersion", b =>
                 {
                     b.HasOne("EcsFileNet.Desktop.Models.Document", "Document")
@@ -270,6 +374,12 @@ namespace EcsFileNet.Desktop.Migrations
                     b.Navigation("Attachments");
 
                     b.Navigation("ChildDocuments");
+
+                    b.Navigation("IncomingLinks");
+
+                    b.Navigation("Keywords");
+
+                    b.Navigation("OutgoingLinks");
 
                     b.Navigation("Versions");
                 });

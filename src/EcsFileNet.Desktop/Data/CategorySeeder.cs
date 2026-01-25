@@ -1,5 +1,5 @@
 using System.Threading.Tasks;
-using EcsFileNet.Desktop.Models;
+using EcsFileNet.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace EcsFileNet.Desktop.Data;

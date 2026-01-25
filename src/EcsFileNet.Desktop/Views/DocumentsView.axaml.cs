@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using EcsFileNet.Desktop.Models;
+using EcsFileNet.Shared.Models;
 using EcsFileNet.Desktop.ViewModels;
 
 namespace EcsFileNet.Desktop.Views;
