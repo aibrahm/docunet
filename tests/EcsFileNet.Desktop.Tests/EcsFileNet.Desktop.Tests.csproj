@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\EcsFileNet.Desktop\EcsFileNet.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\EcsFileNet.Shared\EcsFileNet.Shared.csproj" />
   </ItemGroup>
 
 </Project>

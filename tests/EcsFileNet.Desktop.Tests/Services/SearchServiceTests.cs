@@ -1,6 +1,6 @@
 using EcsFileNet.Desktop.Data;
-using EcsFileNet.Desktop.Models;
 using EcsFileNet.Desktop.Services;
+using EcsFileNet.Shared.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Moq;
