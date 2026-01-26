@@ -94,6 +94,21 @@ public partial class DocumentsViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isLoadingRelated;
 
+    // Extended metadata computed properties (Phase 8)
+    /// <summary>
+    /// True if the document is overdue (expected completion date has passed and not completed).
+    /// </summary>
+    public bool IsOverdue => SelectedDocument?.ExpectedCompletionDate.HasValue == true
+        && SelectedDocument.ExpectedCompletionDate.Value < DateTime.Today
+        && !SelectedDocument.ActualCompletionDate.HasValue;
+
+    /// <summary>
+    /// True if the document has an upcoming follow-up within 7 days.
+    /// </summary>
+    public bool HasFollowUp => SelectedDocument?.FollowUpDate.HasValue == true
+        && SelectedDocument.FollowUpDate.Value <= DateTime.Today.AddDays(7)
+        && SelectedDocument.FollowUpDate.Value >= DateTime.Today;
+
     // Commands
     public IAsyncRelayCommand LoadDocumentsCommand { get; }
     public IAsyncRelayCommand SearchCommand { get; }
@@ -172,6 +187,10 @@ public partial class DocumentsViewModel : ViewModelBase
     partial void OnSelectedDocumentChanged(Document? value)
     {
         // Detail panel will bind to SelectedDocument
+        // Notify extended metadata computed properties
+        OnPropertyChanged(nameof(IsOverdue));
+        OnPropertyChanged(nameof(HasFollowUp));
+
         // Load related documents asynchronously
         _ = LoadRelatedDocumentsAsync();
     }
