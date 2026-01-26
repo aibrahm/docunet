@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using Avalonia;
@@ -61,6 +60,92 @@ public partial class App : Application
         // Register configuration
         services.AddSingleton<IConfiguration>(configuration);
 
+        // Check if API mode is enabled (default: true when Api:BaseUrl is configured)
+        var apiConfig = configuration.GetSection("Api");
+        var useApiMode = !string.IsNullOrEmpty(apiConfig["BaseUrl"]);
+
+        // Register logging
+        services.AddLogging(builder =>
+        {
+            builder.AddDebug();
+            builder.AddConsole();
+            builder.SetMinimumLevel(LogLevel.Information);
+        });
+
+        if (useApiMode)
+        {
+            // === API MODE ===
+            // Services communicate with the Server via HTTP API
+            ConfigureApiModeServices(services, configuration);
+        }
+        else
+        {
+            // === DIRECT DB MODE ===
+            // Services access the database directly
+            ConfigureDirectDbModeServices(services, configuration);
+        }
+
+        // Build service provider and set in ServiceLocator
+        var serviceProvider = services.BuildServiceProvider();
+        ServiceLocator.ServiceProvider = serviceProvider;
+
+        // Seed categories on startup (only in direct DB mode)
+        if (!useApiMode)
+        {
+            System.Threading.Tasks.Task.Run(async () =>
+            {
+                using var scope = serviceProvider.CreateScope();
+                var dbContext = scope.ServiceProvider.GetRequiredService<EcsFileNetDbContext>();
+                await CategorySeeder.SeedAsync(dbContext);
+            }).Wait();
+        }
+    }
+
+    /// <summary>
+    /// Configures services for API mode where the desktop client communicates
+    /// with the EcsFileNet.Server via HTTP API.
+    /// </summary>
+    private void ConfigureApiModeServices(IServiceCollection services, IConfiguration configuration)
+    {
+        // API Configuration
+        services.Configure<ApiOptions>(configuration.GetSection("Api"));
+
+        // HttpClient and ApiClient (singleton for connection pooling)
+        services.AddHttpClient<ApiClient>();
+
+        // Auth options for UI config
+        services.Configure<AuthOptions>(configuration.GetSection("Auth"));
+
+        // API-based authentication service (uses JWT)
+        services.AddSingleton<ApiAuthenticationService>();
+        services.AddSingleton<IAuthenticationService>(sp => sp.GetRequiredService<ApiAuthenticationService>());
+
+        // API-based services (replace direct DB services)
+        services.AddSingleton<ApiDocumentService>();
+        services.AddSingleton<IDocumentService>(sp => sp.GetRequiredService<ApiDocumentService>());
+
+        services.AddSingleton<ApiCategoryService>();
+        services.AddSingleton<ICategoryService>(sp => sp.GetRequiredService<ApiCategoryService>());
+
+        services.AddSingleton<ApiSearchService>();
+        services.AddSingleton<ISearchService>(sp => sp.GetRequiredService<ApiSearchService>());
+
+        services.AddSingleton<ApiDocumentLinkingService>();
+        services.AddSingleton<IDocumentLinkingService>(sp => sp.GetRequiredService<ApiDocumentLinkingService>());
+
+        // File download service for versions and attachments
+        services.AddSingleton<ApiFileService>();
+
+        // Note: OCR, text extraction, and keyword services are server-side in API mode
+        // They are not needed in the desktop client
+    }
+
+    /// <summary>
+    /// Configures services for direct database mode where the desktop client
+    /// accesses the database directly (for development or standalone use).
+    /// </summary>
+    private void ConfigureDirectDbModeServices(IServiceCollection services, IConfiguration configuration)
+    {
         // Register DbContext
         var connectionString = configuration.GetConnectionString("DefaultConnection");
         if (!string.IsNullOrEmpty(connectionString))
@@ -95,14 +180,6 @@ public partial class App : Application
         // Register category service (scoped because it depends on scoped DbContext)
         services.AddScoped<ICategoryService, CategoryService>();
 
-        // Register logging
-        services.AddLogging(builder =>
-        {
-            builder.AddDebug();
-            builder.AddConsole();
-            builder.SetMinimumLevel(LogLevel.Information);
-        });
-
         // Register OCR options and service
         services.Configure<OcrSettings>(configuration.GetSection("Ocr"));
         services.AddSingleton<IOcrService, OcrService>();
@@ -121,18 +198,6 @@ public partial class App : Application
 
         // Register document linking service (scoped - uses DbContext)
         services.AddScoped<IDocumentLinkingService, DocumentLinkingService>();
-
-        // Build service provider and set in ServiceLocator
-        var serviceProvider = services.BuildServiceProvider();
-        ServiceLocator.ServiceProvider = serviceProvider;
-
-        // Seed categories on startup
-        System.Threading.Tasks.Task.Run(async () =>
-        {
-            using var scope = serviceProvider.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<EcsFileNetDbContext>();
-            await CategorySeeder.SeedAsync(dbContext);
-        }).Wait();
     }
 
     private void DisableAvaloniaDataAnnotationValidation()
