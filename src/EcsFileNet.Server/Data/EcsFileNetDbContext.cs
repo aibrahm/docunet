@@ -20,6 +20,7 @@ public class EcsFileNetDbContext : DbContext
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<DocumentLink> DocumentLinks => Set<DocumentLink>();
     public DbSet<DocumentKeyword> DocumentKeywords => Set<DocumentKeyword>();
+    public DbSet<SourceEntity> SourceEntities => Set<SourceEntity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -117,6 +118,30 @@ public class EcsFileNetDbContext : DbContext
                 .WithOne(k => k.Document)
                 .HasForeignKey(k => k.DocumentId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Extended metadata fields
+            entity.Property(e => e.ResponsiblePersonName)
+                .HasMaxLength(200);
+
+            entity.Property(e => e.ResponsiblePersonPhone)
+                .HasMaxLength(50);
+
+            entity.Property(e => e.ResponsiblePersonEmail)
+                .HasMaxLength(200);
+
+            entity.Property(e => e.Notes)
+                .HasColumnType("nvarchar(max)");
+
+            // Document -> SourceEntity relationship
+            entity.HasOne(e => e.SourceEntity)
+                .WithMany()
+                .HasForeignKey(e => e.SourceEntityId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Indexes for extended metadata
+            entity.HasIndex(e => e.DocumentType);
+            entity.HasIndex(e => e.Urgency);
+            entity.HasIndex(e => e.ExpectedCompletionDate);
         });
 
         // Configure DocumentVersion entity
@@ -230,6 +255,35 @@ public class EcsFileNetDbContext : DbContext
                 .HasMaxLength(100);
 
             entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("GETUTCDATE()");
+        });
+
+        // Configure SourceEntity entity
+        modelBuilder.Entity<SourceEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Name)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            entity.Property(e => e.NameEn)
+                .HasMaxLength(200);
+
+            entity.Property(e => e.Code)
+                .HasMaxLength(20);
+
+            entity.HasIndex(e => e.Code)
+                .IsUnique()
+                .HasFilter("[Code] IS NOT NULL");
+
+            entity.Property(e => e.IsActive)
+                .HasDefaultValue(true);
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("GETUTCDATE()");
+
+            entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("GETUTCDATE()");
         });
     }
