@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace EcsFileNet.Desktop.Services;
 
@@ -9,6 +10,24 @@ namespace EcsFileNet.Desktop.Services;
 /// </summary>
 public interface IAuthenticationService
 {
+    /// <summary>
+    /// Attempts to authenticate the user with the provided credentials.
+    /// </summary>
+    /// <param name="username">The username.</param>
+    /// <param name="password">The password.</param>
+    /// <param name="domain">Optional domain for Windows authentication.</param>
+    /// <returns>True if authentication succeeded; otherwise, false.</returns>
+    Task<bool> LoginAsync(string username, string password, string? domain = null);
+
+    /// <summary>
+    /// Logs out the current user and clears authentication state.
+    /// </summary>
+    void Logout();
+
+    /// <summary>
+    /// Gets whether a user is currently logged in.
+    /// </summary>
+    bool IsLoggedIn { get; }
     /// <summary>
     /// Gets the current authenticated user as a ClaimsPrincipal.
     /// </summary>

@@ -22,6 +22,16 @@ public class ApiAuthenticationService : IAuthenticationService
         _apiClient = apiClient;
     }
 
+    /// <summary>
+    /// Attempts automatic login for development mode.
+    /// Call this during app startup to enable seamless dev experience.
+    /// </summary>
+    public async Task<bool> TryAutoLoginAsync()
+    {
+        // Auto-login with dev credentials
+        return await LoginAsync("devuser", "devpass");
+    }
+
     /// <inheritdoc />
     public async Task<bool> LoginAsync(string username, string password, string? domain = null)
     {

@@ -89,9 +89,22 @@ public partial class App : Application
         var serviceProvider = services.BuildServiceProvider();
         ServiceLocator.ServiceProvider = serviceProvider;
 
-        // Seed categories on startup (only in direct DB mode)
-        if (!useApiMode)
+        if (useApiMode)
         {
+            // Auto-login for development mode
+            System.Threading.Tasks.Task.Run(async () =>
+            {
+                var authService = serviceProvider.GetRequiredService<ApiAuthenticationService>();
+                var success = await authService.TryAutoLoginAsync();
+                if (!success)
+                {
+                    Console.WriteLine("Warning: Auto-login failed. API calls may fail without authentication.");
+                }
+            }).Wait();
+        }
+        else
+        {
+            // Seed categories on startup (only in direct DB mode)
             System.Threading.Tasks.Task.Run(async () =>
             {
                 using var scope = serviceProvider.CreateScope();

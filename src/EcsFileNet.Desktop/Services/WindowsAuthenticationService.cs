@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Claims;
 using System.Security.Principal;
+using System.Threading.Tasks;
 using EcsFileNet.Desktop.Models;
 using EcsFileNet.Shared.Models;
 
@@ -37,6 +38,26 @@ public class WindowsAuthenticationService : IAuthenticationService
         var windowsIdentity = WindowsIdentity.GetCurrent();
         _currentUser = new WindowsPrincipal(windowsIdentity);
     }
+
+    /// <inheritdoc />
+    /// <remarks>Windows authentication uses the current Windows identity, login is always true.</remarks>
+    public Task<bool> LoginAsync(string username, string password, string? domain = null)
+    {
+        // Windows authentication uses the current Windows identity automatically
+        // This method is provided for interface compatibility
+        return Task.FromResult(true);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Windows authentication cannot be logged out within the application.</remarks>
+    public void Logout()
+    {
+        // Windows authentication cannot be "logged out" - the user is always the Windows user
+        // This method is provided for interface compatibility
+    }
+
+    /// <inheritdoc />
+    public bool IsLoggedIn => _currentUser.Identity?.IsAuthenticated ?? false;
 
     /// <inheritdoc />
     public ClaimsPrincipal GetCurrentUser() => _currentUser;
