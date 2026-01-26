@@ -26,6 +26,22 @@ public record DocumentDto
     public int VersionCount { get; init; }
     public int AttachmentCount { get; init; }
 
+    // Extended metadata fields (Phase 8)
+    public DocumentType DocumentType { get; init; }
+    public DocumentSubType SubType { get; init; }
+    public int? SourceEntityId { get; init; }
+    public string? SourceEntityName { get; init; }
+    public UrgencyLevel Urgency { get; init; }
+    public ConfidentialityLevel Confidentiality { get; init; }
+    public string? ResponsiblePersonName { get; init; }
+    public string? ResponsiblePersonPhone { get; init; }
+    public string? ResponsiblePersonEmail { get; init; }
+    public DateTime? RegistrationDate { get; init; }
+    public DateTime? ExpectedCompletionDate { get; init; }
+    public DateTime? ActualCompletionDate { get; init; }
+    public DateTime? FollowUpDate { get; init; }
+    public string? Notes { get; init; }
+
     /// <summary>
     /// Maps a Document entity to a DocumentDto.
     /// </summary>
@@ -49,7 +65,22 @@ public record DocumentDto
             UpdatedBy = document.UpdatedBy,
             ParentDocumentId = document.ParentDocumentId,
             VersionCount = document.Versions?.Count ?? 0,
-            AttachmentCount = document.Attachments?.Count ?? 0
+            AttachmentCount = document.Attachments?.Count ?? 0,
+            // Extended metadata
+            DocumentType = document.DocumentType,
+            SubType = document.SubType,
+            SourceEntityId = document.SourceEntityId,
+            SourceEntityName = document.SourceEntity?.Name,
+            Urgency = document.Urgency,
+            Confidentiality = document.Confidentiality,
+            ResponsiblePersonName = document.ResponsiblePersonName,
+            ResponsiblePersonPhone = document.ResponsiblePersonPhone,
+            ResponsiblePersonEmail = document.ResponsiblePersonEmail,
+            RegistrationDate = document.RegistrationDate,
+            ExpectedCompletionDate = document.ExpectedCompletionDate,
+            ActualCompletionDate = document.ActualCompletionDate,
+            FollowUpDate = document.FollowUpDate,
+            Notes = document.Notes
         };
     }
 }
