@@ -75,7 +75,20 @@ public class ApiDocumentService : IDocumentService
             Sender = request.Sender,
             ReceivedDate = request.ReceivedDate,
             IsOutgoing = request.IsOutgoing,
-            ParentDocumentId = request.ParentDocumentId
+            ParentDocumentId = request.ParentDocumentId,
+            // Extended metadata (Phase 8)
+            DocumentType = request.DocumentType,
+            SubType = request.SubType,
+            SourceEntityId = request.SourceEntityId,
+            Urgency = request.Urgency,
+            Confidentiality = request.Confidentiality,
+            ResponsiblePersonName = request.ResponsiblePersonName,
+            ResponsiblePersonPhone = request.ResponsiblePersonPhone,
+            ResponsiblePersonEmail = request.ResponsiblePersonEmail,
+            RegistrationDate = request.RegistrationDate,
+            ExpectedCompletionDate = request.ExpectedCompletionDate,
+            FollowUpDate = request.FollowUpDate,
+            Notes = request.Notes
         };
 
         var dto = await _apiClient.PostAsync<DocumentDto>("api/documents", apiRequest);

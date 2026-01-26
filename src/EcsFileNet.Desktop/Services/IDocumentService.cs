@@ -112,6 +112,18 @@ public interface IDocumentService
 /// <param name="ParentDocumentId">Parent document ID for replies (optional).</param>
 /// <param name="InitialFileContent">Initial file content stream (optional).</param>
 /// <param name="InitialFileName">Initial file name (required if InitialFileContent is provided).</param>
+/// <param name="DocumentType">Document type classification.</param>
+/// <param name="SubType">Document sub-type classification.</param>
+/// <param name="SourceEntityId">Source organization ID.</param>
+/// <param name="Urgency">Urgency level.</param>
+/// <param name="Confidentiality">Confidentiality level.</param>
+/// <param name="ResponsiblePersonName">Responsible person name.</param>
+/// <param name="ResponsiblePersonPhone">Responsible person phone.</param>
+/// <param name="ResponsiblePersonEmail">Responsible person email.</param>
+/// <param name="RegistrationDate">Official registration date.</param>
+/// <param name="ExpectedCompletionDate">Expected completion deadline.</param>
+/// <param name="FollowUpDate">Follow-up reminder date.</param>
+/// <param name="Notes">Additional notes.</param>
 public record CreateDocumentRequest(
     string Subject,
     int CategoryId,
@@ -120,7 +132,20 @@ public record CreateDocumentRequest(
     bool IsOutgoing,
     Guid? ParentDocumentId = null,
     Stream? InitialFileContent = null,
-    string? InitialFileName = null
+    string? InitialFileName = null,
+    // Extended metadata (Phase 8)
+    DocumentType? DocumentType = null,
+    DocumentSubType? SubType = null,
+    int? SourceEntityId = null,
+    UrgencyLevel? Urgency = null,
+    ConfidentialityLevel? Confidentiality = null,
+    string? ResponsiblePersonName = null,
+    string? ResponsiblePersonPhone = null,
+    string? ResponsiblePersonEmail = null,
+    DateTime? RegistrationDate = null,
+    DateTime? ExpectedCompletionDate = null,
+    DateTime? FollowUpDate = null,
+    string? Notes = null
 );
 
 /// <summary>
