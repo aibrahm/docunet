@@ -19,7 +19,7 @@ None (no matching expertise files available)
 - [x] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search ✓
 - [x] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions ✓
 - [x] **Phase 7: Server API** - ASP.NET Core Web API, secure file access, JWT auth, Cloudflare Tunnel ready ✓
-- [ ] **Phase 8: Extended Metadata** - Document types, urgency, confidentiality, responsible persons, deadlines
+- [x] **Phase 8: Extended Metadata** - Document types, urgency, confidentiality, responsible persons, deadlines ✓
 - [ ] **Phase 9: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking
 - [ ] **Phase 10: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop
 - [ ] **Phase 11: Barcode System** - Generation, printing, scanning, instant retrieval
@@ -110,14 +110,15 @@ None (no matching expertise files available)
 - Swagger/OpenAPI documentation
 - CORS configuration for web/mobile clients
 
-### Phase 8: Extended Metadata
+### Phase 8: Extended Metadata ✓ COMPLETE
 **Goal**: Add document classification, urgency, confidentiality, responsible persons, and deadline fields
 **Depends on**: Phase 7
 **Research**: Unlikely (schema extension)
-**Plans**: 3 planned
-- 08-01: Database schema (enums, SourceEntity table, Document fields, migration)
-- 08-02: Server API (DTOs, SourceEntitiesController, DocumentService updates)
-- 08-03: Desktop UI (forms, detail view, badges, indicators)
+**Plans**: 3/3 complete
+- 08-01: Database schema (enums, SourceEntity table, Document fields, migration) ✓
+- 08-02: Server API (DTOs, SourceEntitiesController, DocumentService updates) ✓
+- 08-03: Desktop UI (forms, detail view, badges, indicators) ✓
+**Completed**: 2026-01-26
 **Key features**:
 - Document types: Incoming, Outgoing, Internal
 - Sub-types: Ministerial, Authority, Departmental, Circulars, Decisions
@@ -256,7 +257,7 @@ None (no matching expertise files available)
 | 5. Arabic OCR & Search | 3/3 | Complete ✓ | 2026-01-17 |
 | 6. Document Linking | 3/3 | Complete ✓ | 2026-01-19 |
 | 7. Server API | 4/4 | Complete ✓ | 2026-01-26 |
-| 8. Extended Metadata | 2/3 | In progress | - |
+| 8. Extended Metadata | 3/3 | Complete ✓ | 2026-01-26 |
 | 9. Workflow Engine | 0/TBD | Not started | - |
 | 10. Scanner Integration | 0/TBD | Not started | - |
 | 11. Barcode System | 0/TBD | Not started | - |

@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 8 — Extended Metadata (planned, ready for execution)
+**Current focus:** Phase 8 complete — Ready for Phase 9 (Workflow Engine)
 
 ## Current Position
 
-Phase: 8 of 17 (Extended Metadata)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-01-26 — Completed 08-02-PLAN.md (Server API extended metadata)
+Phase: 8 of 17 (Extended Metadata - COMPLETE)
+Plan: 3 of 3 in current phase
+Status: Complete
+Last activity: 2026-01-26 — Completed 08-03-PLAN.md (Desktop UI extended metadata)
 
-Progress: █████░░░░░ 45%
+Progress: █████░░░░░ 47%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 19
+- Total plans completed: 20
 - Average duration: 7 min
-- Total execution time: 131 min
+- Total execution time: 143 min
 
 **By Phase:**
 
@@ -34,10 +34,11 @@ Progress: █████░░░░░ 45%
 | 5. Arabic OCR & Search | 3 | 15 min | 5 min |
 | 6. Document Linking | 3 | 15 min | 5 min |
 | 7. Server API | 4 | 28 min | 7 min |
+| 8. Extended Metadata | 3 | 32 min | 11 min |
 
 **Recent Trend:**
-- Last 5 plans: 06-03 (5m), 07-01 (7m), 07-02 (7m), 07-03 (7m), 07-04 (7m)
-- Trend: Stable (sequential subagent execution)
+- Last 5 plans: 07-03 (7m), 07-04 (7m), 08-01 (10m), 08-02 (10m), 08-03 (12m)
+- Trend: Slight increase due to more UI work
 
 ## Accumulated Context
 
@@ -69,6 +70,9 @@ Recent decisions affecting current work:
 - Self-referencing DocumentLink entity for many-to-many document relationships
 - API-based architecture for security (files not on network share)
 - Cloudflare Tunnel for remote/mobile access without exposing ports
+- Expander UI pattern for optional form sections (Classification, Dates, etc.)
+- Badge row for quick classification visibility (DocumentType, Urgency, Confidentiality)
+- Computed ViewModel properties for IsOverdue/HasFollowUp warnings
 
 ### Deferred Issues
 
@@ -81,6 +85,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-26
-Stopped at: Completed 08-02-PLAN.md (Server API extended metadata)
+Stopped at: Completed 08-03-PLAN.md (Desktop UI extended metadata)
 Resume file: None
-Next up: Execute 08-03-PLAN.md (Desktop UI for extended metadata)
+Next up: Plan Phase 9 (Workflow Engine) - requires research on state machine patterns
