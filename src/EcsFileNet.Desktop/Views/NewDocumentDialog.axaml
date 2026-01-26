@@ -4,21 +4,24 @@
         xmlns:models="using:EcsFileNet.Shared.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="450" d:DesignHeight="400"
+        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="700"
         x:Class="EcsFileNet.Desktop.Views.NewDocumentDialog"
         x:DataType="vm:NewDocumentDialogViewModel"
         Title="New Document"
-        Width="450"
-        Height="500"
+        Width="500"
+        Height="700"
         WindowStartupLocation="CenterOwner"
-        CanResize="False">
+        CanResize="True"
+        MinWidth="450"
+        MinHeight="500">
 
     <Grid Margin="20" RowDefinitions="*,Auto">
         <!-- Form Fields -->
         <ScrollViewer Grid.Row="0">
-        <StackPanel Spacing="16">
+        <StackPanel Spacing="12">
             <TextBlock Text="Create New Document" FontSize="18" FontWeight="Bold"/>
 
+            <!-- Basic Information -->
             <!-- Subject -->
             <StackPanel Spacing="4">
                 <TextBlock Text="Subject *" FontWeight="SemiBold"/>
@@ -65,6 +68,112 @@
                             Margin="8,0,0,0"/>
                 </Grid>
             </StackPanel>
+
+            <!-- Classification Section -->
+            <Expander Header="Classification" IsExpanded="True" Margin="0,8,0,0">
+                <StackPanel Spacing="8" Margin="0,8,0,0">
+                    <!-- Document Type -->
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                        <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
+                            <TextBlock Text="Document Type" FontWeight="SemiBold" FontSize="12"/>
+                            <ComboBox ItemsSource="{Binding DocumentTypes}"
+                                      SelectedItem="{Binding DocumentType}"
+                                      HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Sub-Type" FontWeight="SemiBold" FontSize="12"/>
+                            <ComboBox ItemsSource="{Binding SubTypes}"
+                                      SelectedItem="{Binding SubType}"
+                                      HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Source Entity -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Source Organization" FontWeight="SemiBold" FontSize="12"/>
+                        <ComboBox ItemsSource="{Binding SourceEntities}"
+                                  SelectedItem="{Binding SelectedSourceEntity}"
+                                  HorizontalAlignment="Stretch"
+                                  PlaceholderText="Select organization (optional)">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:SourceEntity">
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Urgency and Confidentiality -->
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
+                            <TextBlock Text="Urgency" FontWeight="SemiBold" FontSize="12"/>
+                            <ComboBox ItemsSource="{Binding UrgencyLevels}"
+                                      SelectedItem="{Binding Urgency}"
+                                      HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Confidentiality" FontWeight="SemiBold" FontSize="12"/>
+                            <ComboBox ItemsSource="{Binding ConfidentialityLevels}"
+                                      SelectedItem="{Binding Confidentiality}"
+                                      HorizontalAlignment="Stretch"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Expander>
+
+            <!-- Responsible Person Section -->
+            <Expander Header="Responsible Person" IsExpanded="False">
+                <StackPanel Spacing="8" Margin="0,8,0,0">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Name" FontWeight="SemiBold" FontSize="12"/>
+                        <TextBox Text="{Binding ResponsiblePersonName}"
+                                 Watermark="Contact person name"/>
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,*">
+                        <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
+                            <TextBlock Text="Phone" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBox Text="{Binding ResponsiblePersonPhone}"
+                                     Watermark="Phone number"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="Email" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBox Text="{Binding ResponsiblePersonEmail}"
+                                     Watermark="Email address"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Expander>
+
+            <!-- Dates Section -->
+            <Expander Header="Dates" IsExpanded="False">
+                <StackPanel Spacing="8" Margin="0,8,0,0">
+                    <Grid ColumnDefinitions="*,*,*">
+                        <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,4,0">
+                            <TextBlock Text="Registration" FontWeight="SemiBold" FontSize="12"/>
+                            <DatePicker SelectedDate="{Binding RegistrationDate}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4" Margin="4,0,4,0">
+                            <TextBlock Text="Expected Completion" FontWeight="SemiBold" FontSize="12"/>
+                            <DatePicker SelectedDate="{Binding ExpectedCompletionDate}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4" Margin="4,0,0,0">
+                            <TextBlock Text="Follow-up" FontWeight="SemiBold" FontSize="12"/>
+                            <DatePicker SelectedDate="{Binding FollowUpDate}"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Expander>
+
+            <!-- Notes Section -->
+            <Expander Header="Notes" IsExpanded="False">
+                <StackPanel Spacing="4" Margin="0,8,0,0">
+                    <TextBox Text="{Binding Notes}"
+                             Watermark="Additional notes or instructions..."
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             Height="80"/>
+                </StackPanel>
+            </Expander>
 
             <!-- Error Message -->
             <TextBlock Text="{Binding ErrorMessage}"
