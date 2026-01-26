@@ -141,6 +141,7 @@ WHERE FREETEXT((d.Content, d.Subject), {0})";
             .Include(d => d.Category)
             .Include(d => d.Versions)
             .Include(d => d.Attachments)
+            .Include(d => d.SourceEntity)
             .ToListAsync(cancellationToken);
 
         _logger.LogDebug("FTS search returned {Count} results", results.Count);
@@ -163,6 +164,7 @@ WHERE FREETEXT((d.Content, d.Subject), {0})";
             .Include(d => d.Category)
             .Include(d => d.Versions)
             .Include(d => d.Attachments)
+            .Include(d => d.SourceEntity)
             .Where(d => d.Subject.Contains(query) ||
                        (d.Content != null && d.Content.Contains(query)));
 
@@ -197,6 +199,7 @@ WHERE FREETEXT((d.Content, d.Subject), {0})";
             .Include(d => d.Category)
             .Include(d => d.Versions)
             .Include(d => d.Attachments)
+            .Include(d => d.SourceEntity)
             .AsQueryable();
 
         if (categoryId.HasValue)
