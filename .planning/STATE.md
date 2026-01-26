@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 8 — Extended Metadata (not yet planned)
+**Current focus:** Phase 8 — Extended Metadata (planned, ready for execution)
 
 ## Current Position
 
 Phase: 8 of 17 (Extended Metadata)
-Plan: 0 of TBD in current phase
-Status: Phase 7 complete, ready for Phase 8 planning
-Last activity: 2026-01-26 — Completed Phase 7 Server API (4 plans)
+Plan: 2 of 3 in current phase
+Status: In progress
+Last activity: 2026-01-26 — Completed 08-02-PLAN.md (Server API extended metadata)
 
-Progress: █████░░░░░ 41%
+Progress: █████░░░░░ 45%
 
 ## Performance Metrics
 
@@ -81,6 +81,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-26
-Stopped at: Completed Phase 7 (Server API)
+Stopped at: Completed 08-02-PLAN.md (Server API extended metadata)
 Resume file: None
-Next up: Plan Phase 8 (Extended Metadata) or UAT testing of Server API
+Next up: Execute 08-03-PLAN.md (Desktop UI for extended metadata)

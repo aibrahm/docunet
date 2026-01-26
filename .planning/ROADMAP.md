@@ -114,7 +114,10 @@ None (no matching expertise files available)
 **Goal**: Add document classification, urgency, confidentiality, responsible persons, and deadline fields
 **Depends on**: Phase 7
 **Research**: Unlikely (schema extension)
-**Plans**: TBD
+**Plans**: 3 planned
+- 08-01: Database schema (enums, SourceEntity table, Document fields, migration)
+- 08-02: Server API (DTOs, SourceEntitiesController, DocumentService updates)
+- 08-03: Desktop UI (forms, detail view, badges, indicators)
 **Key features**:
 - Document types: Incoming, Outgoing, Internal
 - Sub-types: Ministerial, Authority, Departmental, Circulars, Decisions
@@ -253,7 +256,7 @@ None (no matching expertise files available)
 | 5. Arabic OCR & Search | 3/3 | Complete ✓ | 2026-01-17 |
 | 6. Document Linking | 3/3 | Complete ✓ | 2026-01-19 |
 | 7. Server API | 4/4 | Complete ✓ | 2026-01-26 |
-| 8. Extended Metadata | 0/TBD | Not started | - |
+| 8. Extended Metadata | 2/3 | In progress | - |
 | 9. Workflow Engine | 0/TBD | Not started | - |
 | 10. Scanner Integration | 0/TBD | Not started | - |
 | 11. Barcode System | 0/TBD | Not started | - |
