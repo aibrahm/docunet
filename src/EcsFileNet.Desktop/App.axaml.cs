@@ -14,7 +14,10 @@ using EcsFileNet.Desktop.Views;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using System.Net.Http;
 
 namespace EcsFileNet.Desktop;
 
@@ -123,8 +126,14 @@ public partial class App : Application
         // API Configuration
         services.Configure<ApiOptions>(configuration.GetSection("Api"));
 
-        // HttpClient and ApiClient (singleton for connection pooling)
-        services.AddHttpClient<ApiClient>();
+        // HttpClient factory and ApiClient (singleton so all services share the same auth token)
+        services.AddHttpClient();
+        services.AddSingleton<ApiClient>(sp =>
+        {
+            var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
+            var options = sp.GetRequiredService<IOptions<ApiOptions>>();
+            return new ApiClient(httpClientFactory.CreateClient(), options);
+        });
 
         // Auth options for UI config
         services.Configure<AuthOptions>(configuration.GetSection("Auth"));
