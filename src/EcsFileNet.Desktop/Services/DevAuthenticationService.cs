@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using EcsFileNet.Desktop.Models;
 using EcsFileNet.Shared.Models;
@@ -15,6 +16,7 @@ public class DevAuthenticationService : IAuthenticationService
 {
     private readonly ClaimsPrincipal _mockUser;
     private readonly List<string> _roles;
+    private bool _isLoggedIn;
 
     /// <summary>
     /// Initializes a new instance of the DevAuthenticationService.
@@ -49,7 +51,28 @@ public class DevAuthenticationService : IAuthenticationService
         // CRITICAL: Must pass authenticationType for IsAuthenticated to return true
         var identity = new ClaimsIdentity(claims, authenticationType: "DevAuth");
         _mockUser = new ClaimsPrincipal(identity);
+
+        // Auto-login in dev mode
+        _isLoggedIn = true;
     }
+
+    /// <inheritdoc />
+    /// <remarks>DevAuth always returns true since it uses a mock user.</remarks>
+    public Task<bool> LoginAsync(string username, string password, string? domain = null)
+    {
+        _isLoggedIn = true;
+        return Task.FromResult(true);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>DevAuth logout clears the logged-in state.</remarks>
+    public void Logout()
+    {
+        _isLoggedIn = false;
+    }
+
+    /// <inheritdoc />
+    public bool IsLoggedIn => _isLoggedIn;
 
     /// <inheritdoc />
     public ClaimsPrincipal GetCurrentUser() => _mockUser;
