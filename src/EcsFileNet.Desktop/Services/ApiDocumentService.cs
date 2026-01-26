@@ -179,7 +179,25 @@ public class ApiDocumentService : IDocumentService
         UpdatedAt = dto.UpdatedAt,
         CreatedBy = dto.CreatedBy,
         UpdatedBy = dto.UpdatedBy,
-        Category = dto.CategoryName != null ? new Category { Id = dto.CategoryId, Name = dto.CategoryName } : null!
+        Category = dto.CategoryName != null ? new Category { Id = dto.CategoryId, Name = dto.CategoryName } : null!,
+        // Extended metadata (Phase 8)
+        DocumentType = dto.DocumentType,
+        SubType = dto.SubType,
+        SourceEntityId = dto.SourceEntityId,
+        Urgency = dto.Urgency,
+        Confidentiality = dto.Confidentiality,
+        ResponsiblePersonName = dto.ResponsiblePersonName,
+        ResponsiblePersonPhone = dto.ResponsiblePersonPhone,
+        ResponsiblePersonEmail = dto.ResponsiblePersonEmail,
+        RegistrationDate = dto.RegistrationDate,
+        ExpectedCompletionDate = dto.ExpectedCompletionDate,
+        ActualCompletionDate = dto.ActualCompletionDate,
+        FollowUpDate = dto.FollowUpDate,
+        Notes = dto.Notes,
+        // Populate SourceEntity if name is provided
+        SourceEntity = dto.SourceEntityId.HasValue && dto.SourceEntityName != null
+            ? new SourceEntity { Id = dto.SourceEntityId.Value, Name = dto.SourceEntityName }
+            : null
     };
 
     private static DocumentVersion MapToDocumentVersion(DocumentVersionDto dto) => new()
