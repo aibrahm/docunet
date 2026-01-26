@@ -45,6 +45,7 @@ public class DocumentService : IDocumentService
             .Include(d => d.Category)
             .Include(d => d.Versions)
             .Include(d => d.Attachments)
+            .Include(d => d.SourceEntity)
             .OrderByDescending(d => d.CreatedAt)
             .ToListAsync();
     }
@@ -64,6 +65,7 @@ public class DocumentService : IDocumentService
             .Include(d => d.Category)
             .Include(d => d.Versions)
             .Include(d => d.Attachments)
+            .Include(d => d.SourceEntity)
             .AsQueryable();
 
         if (categoryId.HasValue)
@@ -89,6 +91,7 @@ public class DocumentService : IDocumentService
             .Include(d => d.Category)
             .Include(d => d.Versions.OrderBy(v => v.VersionNumber))
             .Include(d => d.Attachments)
+            .Include(d => d.SourceEntity)
             .FirstOrDefaultAsync(d => d.Id == id);
     }
 
@@ -98,6 +101,7 @@ public class DocumentService : IDocumentService
         return await _dbContext.Documents
             .AsNoTracking()
             .Include(d => d.Category)
+            .Include(d => d.SourceEntity)
             .Where(d => d.ParentDocumentId == parentId)
             .OrderByDescending(d => d.CreatedAt)
             .ToListAsync();
@@ -125,7 +129,20 @@ public class DocumentService : IDocumentService
             CreatedAt = now,
             CreatedBy = currentUser,
             UpdatedAt = now,
-            UpdatedBy = currentUser
+            UpdatedBy = currentUser,
+            // Extended metadata fields (Phase 8)
+            DocumentType = request.DocumentType ?? DocumentType.Incoming,
+            SubType = request.SubType ?? DocumentSubType.General,
+            SourceEntityId = request.SourceEntityId,
+            Urgency = request.Urgency ?? UrgencyLevel.Normal,
+            Confidentiality = request.Confidentiality ?? ConfidentialityLevel.Public,
+            ResponsiblePersonName = request.ResponsiblePersonName,
+            ResponsiblePersonPhone = request.ResponsiblePersonPhone,
+            ResponsiblePersonEmail = request.ResponsiblePersonEmail,
+            RegistrationDate = request.RegistrationDate,
+            ExpectedCompletionDate = request.ExpectedCompletionDate,
+            FollowUpDate = request.FollowUpDate,
+            Notes = request.Notes
         };
 
         _dbContext.Documents.Add(document);
@@ -166,6 +183,72 @@ public class DocumentService : IDocumentService
         if (request.Status.HasValue)
         {
             document.Status = request.Status.Value;
+        }
+
+        // Extended metadata fields (Phase 8)
+        if (request.DocumentType.HasValue)
+        {
+            document.DocumentType = request.DocumentType.Value;
+        }
+
+        if (request.SubType.HasValue)
+        {
+            document.SubType = request.SubType.Value;
+        }
+
+        if (request.SourceEntityId.HasValue)
+        {
+            document.SourceEntityId = request.SourceEntityId.Value;
+        }
+
+        if (request.Urgency.HasValue)
+        {
+            document.Urgency = request.Urgency.Value;
+        }
+
+        if (request.Confidentiality.HasValue)
+        {
+            document.Confidentiality = request.Confidentiality.Value;
+        }
+
+        if (request.ResponsiblePersonName != null)
+        {
+            document.ResponsiblePersonName = request.ResponsiblePersonName;
+        }
+
+        if (request.ResponsiblePersonPhone != null)
+        {
+            document.ResponsiblePersonPhone = request.ResponsiblePersonPhone;
+        }
+
+        if (request.ResponsiblePersonEmail != null)
+        {
+            document.ResponsiblePersonEmail = request.ResponsiblePersonEmail;
+        }
+
+        if (request.RegistrationDate.HasValue)
+        {
+            document.RegistrationDate = request.RegistrationDate.Value;
+        }
+
+        if (request.ExpectedCompletionDate.HasValue)
+        {
+            document.ExpectedCompletionDate = request.ExpectedCompletionDate.Value;
+        }
+
+        if (request.ActualCompletionDate.HasValue)
+        {
+            document.ActualCompletionDate = request.ActualCompletionDate.Value;
+        }
+
+        if (request.FollowUpDate.HasValue)
+        {
+            document.FollowUpDate = request.FollowUpDate.Value;
+        }
+
+        if (request.Notes != null)
+        {
+            document.Notes = request.Notes;
         }
 
         document.UpdatedAt = now;
