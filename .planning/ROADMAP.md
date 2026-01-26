@@ -18,7 +18,7 @@ None (no matching expertise files available)
 - [x] **Phase 4: Document Core** - CRUD, metadata, reference numbers, attachments, categories ✓
 - [x] **Phase 5: Arabic OCR & Search** - Tesseract OCR, full-text search, metadata search ✓
 - [x] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions ✓
-- [ ] **Phase 7: Server API** - ASP.NET Core Web API, secure file access, JWT auth, Cloudflare Tunnel ready
+- [x] **Phase 7: Server API** - ASP.NET Core Web API, secure file access, JWT auth, Cloudflare Tunnel ready ✓
 - [ ] **Phase 8: Extended Metadata** - Document types, urgency, confidentiality, responsible persons, deadlines
 - [ ] **Phase 9: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking
 - [ ] **Phase 10: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop
@@ -89,11 +89,16 @@ None (no matching expertise files available)
 - 06-03: Document Linking UI (Related Documents panel, LinkDocumentDialog, suggestions) ✓
 **Completed**: 2026-01-19
 
-### Phase 7: Server API
+### Phase 7: Server API ✓ COMPLETE
 **Goal**: Secure API layer for file access, authentication, and remote connectivity
 **Depends on**: Phase 4
 **Research**: Unlikely (standard ASP.NET Core patterns)
-**Plans**: TBD
+**Plans**: 4/4 complete
+- 07-01: Server infrastructure (Shared library, Web API project, copy services) ✓
+- 07-02: API controllers (Documents, Categories, Search, Files, Links) ✓
+- 07-03: JWT authentication (token generation, Windows validation, [Authorize]) ✓
+- 07-04: Desktop client refactor (ApiClient, API services, remove direct DB) ✓
+**Completed**: 2026-01-26
 **Key features**:
 - ASP.NET Core Web API project (EcsFileNet.Server)
 - Move all database/file operations behind API endpoints
@@ -247,7 +252,7 @@ None (no matching expertise files available)
 | 4. Document Core | 3/3 | Complete ✓ | 2026-01-17 |
 | 5. Arabic OCR & Search | 3/3 | Complete ✓ | 2026-01-17 |
 | 6. Document Linking | 3/3 | Complete ✓ | 2026-01-19 |
-| 7. Server API | 0/TBD | Not started | - |
+| 7. Server API | 4/4 | Complete ✓ | 2026-01-26 |
 | 8. Extended Metadata | 0/TBD | Not started | - |
 | 9. Workflow Engine | 0/TBD | Not started | - |
 | 10. Scanner Integration | 0/TBD | Not started | - |
