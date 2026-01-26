@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using EcsFileNet.Server.Data;
 using EcsFileNet.Server.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,7 @@ namespace EcsFileNet.Server.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class FilesController : ControllerBase
 {
     private readonly IFileStorageService _fileStorageService;

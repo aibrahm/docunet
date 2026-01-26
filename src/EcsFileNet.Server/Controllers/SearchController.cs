@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using EcsFileNet.Server.Services;
 using EcsFileNet.Shared.DTOs;
 using EcsFileNet.Shared.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +16,7 @@ namespace EcsFileNet.Server.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class SearchController : ControllerBase
 {
     private readonly ISearchService _searchService;
