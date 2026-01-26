@@ -106,6 +106,7 @@ builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ISearchService, SearchService>();
 builder.Services.AddScoped<IDocumentLinkingService, DocumentLinkingService>();
+builder.Services.AddScoped<ISourceEntityService, SourceEntityService>();
 
 var app = builder.Build();
 
