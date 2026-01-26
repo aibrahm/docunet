@@ -119,4 +119,76 @@ public class Document
     /// Extracted keywords for this document.
     /// </summary>
     public ICollection<DocumentKeyword> Keywords { get; set; } = new List<DocumentKeyword>();
+
+    // === Extended Metadata (Phase 8) ===
+
+    /// <summary>
+    /// Type of document: Incoming, Outgoing, or Internal.
+    /// </summary>
+    public DocumentType DocumentType { get; set; } = DocumentType.Incoming;
+
+    /// <summary>
+    /// Sub-type classification.
+    /// </summary>
+    public DocumentSubType SubType { get; set; } = DocumentSubType.General;
+
+    /// <summary>
+    /// Source organization (FK to SourceEntity).
+    /// </summary>
+    public int? SourceEntityId { get; set; }
+
+    /// <summary>
+    /// Urgency level for prioritization.
+    /// </summary>
+    public UrgencyLevel Urgency { get; set; } = UrgencyLevel.Normal;
+
+    /// <summary>
+    /// Confidentiality classification.
+    /// </summary>
+    public ConfidentialityLevel Confidentiality { get; set; } = ConfidentialityLevel.Public;
+
+    /// <summary>
+    /// Name of the responsible person/contact.
+    /// </summary>
+    public string? ResponsiblePersonName { get; set; }
+
+    /// <summary>
+    /// Phone number of the responsible person.
+    /// </summary>
+    public string? ResponsiblePersonPhone { get; set; }
+
+    /// <summary>
+    /// Email of the responsible person.
+    /// </summary>
+    public string? ResponsiblePersonEmail { get; set; }
+
+    /// <summary>
+    /// Date the document was officially registered.
+    /// </summary>
+    public DateTime? RegistrationDate { get; set; }
+
+    /// <summary>
+    /// Expected completion/response deadline.
+    /// </summary>
+    public DateTime? ExpectedCompletionDate { get; set; }
+
+    /// <summary>
+    /// Actual completion date.
+    /// </summary>
+    public DateTime? ActualCompletionDate { get; set; }
+
+    /// <summary>
+    /// Follow-up reminder date.
+    /// </summary>
+    public DateTime? FollowUpDate { get; set; }
+
+    /// <summary>
+    /// Additional notes or instructions.
+    /// </summary>
+    public string? Notes { get; set; }
+
+    /// <summary>
+    /// Source organization navigation property.
+    /// </summary>
+    public SourceEntity? SourceEntity { get; set; }
 }
