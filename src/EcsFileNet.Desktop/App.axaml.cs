@@ -155,6 +155,10 @@ public partial class App : Application
         services.AddSingleton<ApiDocumentLinkingService>();
         services.AddSingleton<IDocumentLinkingService>(sp => sp.GetRequiredService<ApiDocumentLinkingService>());
 
+        // Source entity service for lookup dropdowns
+        services.AddSingleton<ApiSourceEntityService>();
+        services.AddSingleton<ISourceEntityService>(sp => sp.GetRequiredService<ApiSourceEntityService>());
+
         // File download service for versions and attachments
         services.AddSingleton<ApiFileService>();
 
