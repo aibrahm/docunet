@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
+             xmlns:dto="using:EcsFileNet.Shared.DTOs"
+             x:Class="EcsFileNet.Desktop.Views.WorkflowPanel"
+             x:DataType="vm:WorkflowPanelViewModel">
+
+    <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+            BorderThickness="1" CornerRadius="4" Padding="12">
+        <StackPanel Spacing="16">
+
+            <!-- Current Stage Header -->
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="Workflow Stage:" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Border Background="#0078D4" CornerRadius="4" Padding="8,4">
+                    <TextBlock Text="{Binding CurrentStage}" Foreground="White" FontWeight="Bold"/>
+                </Border>
+                <TextBlock Text="Assigned to:" VerticalAlignment="Center" Margin="16,0,0,0"
+                           IsVisible="{Binding CurrentAssignee, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                <TextBlock Text="{Binding CurrentAssignee}" FontWeight="SemiBold" VerticalAlignment="Center"
+                           IsVisible="{Binding CurrentAssignee, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
+
+            <!-- Error Message -->
+            <Border Background="#FDE7E9" CornerRadius="4" Padding="8"
+                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#C42B1C"/>
+            </Border>
+
+            <!-- Transition Section -->
+            <Expander Header="Transition Document" IsExpanded="True">
+                <StackPanel Spacing="8" Margin="0,8,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ComboBox ItemsSource="{Binding AllowedTransitions}"
+                                  SelectedItem="{Binding SelectedTransition}"
+                                  PlaceholderText="Select next stage..."
+                                  MinWidth="200"/>
+                        <Button Content="Transition" Command="{Binding TransitionCommand}"
+                                IsEnabled="{Binding SelectedTransition, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    </StackPanel>
+                    <TextBox Text="{Binding TransitionComment}"
+                             Watermark="Comment (required for rejections)..."
+                             AcceptsReturn="True" Height="60"/>
+                </StackPanel>
+            </Expander>
+
+            <!-- Assignment Section -->
+            <Expander Header="Assign Document" IsExpanded="False">
+                <StackPanel Spacing="8" Margin="0,8,0,0">
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="8">
+                        <TextBox Grid.Row="0" Grid.Column="0"
+                                 Text="{Binding AssignToUsername}"
+                                 Watermark="Username"/>
+                        <TextBox Grid.Row="0" Grid.Column="1"
+                                 Text="{Binding AssignToDisplayName}"
+                                 Watermark="Display Name (optional)"/>
+                        <TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                 Text="{Binding AssignmentNotes}"
+                                 Watermark="Assignment notes..."/>
+                    </Grid>
+                    <Button Content="Assign" Command="{Binding AssignCommand}" HorizontalAlignment="Left"/>
+                </StackPanel>
+            </Expander>
+
+            <!-- Comments Section -->
+            <Expander Header="Comments" IsExpanded="False">
+                <StackPanel Spacing="8" Margin="0,8,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox Text="{Binding NewComment}" Watermark="Add a comment..." MinWidth="300"/>
+                        <Button Content="Add" Command="{Binding AddCommentCommand}"/>
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Comments}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="dto:WorkflowCommentDto">
+                                <Border Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
+                                        CornerRadius="4" Padding="8" Margin="0,0,0,4">
+                                    <StackPanel Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{Binding AuthorDisplayName}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding CommentType}" Foreground="Gray" FontSize="11"/>
+                                            <TextBlock Text="{Binding CreatedAt, StringFormat='{}{0:g}'}" Foreground="Gray" FontSize="11"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Content}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+
+            <!-- History Section -->
+            <Expander Header="Transition History" IsExpanded="False">
+                <ItemsControl ItemsSource="{Binding TransitionHistory}" Margin="0,8,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="dto:WorkflowTransitionDto">
+                            <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                                    BorderThickness="0,0,0,1" Padding="0,4">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
+                                        <TextBlock Text="{Binding FromStage}" Foreground="Gray"/>
+                                        <TextBlock Text="->" />
+                                        <TextBlock Text="{Binding ToStage}" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" Text="{Binding ActorDisplayName}"
+                                               HorizontalAlignment="Center" Foreground="Gray"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding TransitionedAt, StringFormat='{}{0:g}'}"
+                                               Foreground="Gray" FontSize="11"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Expander>
+
+            <!-- Loading Indicator -->
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}"/>
+
+        </StackPanel>
+    </Border>
+</UserControl>
