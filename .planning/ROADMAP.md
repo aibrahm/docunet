@@ -77,6 +77,7 @@ None (no matching expertise files available)
 - 05-01: OCR Service Infrastructure (Tesseract, Magick.NET, preprocessing) ✓
 - 05-02: Text Extraction Pipeline (PdfPig, extraction coordinator, background processing) ✓
 - 05-03: SQL Server Full-Text Search (FTS catalog, search service, UI integration) ✓
+- 05-04: Enhanced OCR Pipeline — DEFERRED (optional enhancement, current OCR sufficient)
 **Completed**: 2026-01-17
 
 ### Phase 6: Document Linking ✓ COMPLETE
