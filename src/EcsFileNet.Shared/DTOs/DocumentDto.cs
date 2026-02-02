@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using EcsFileNet.Shared.Models;
 
 namespace EcsFileNet.Shared.DTOs;
@@ -17,6 +18,7 @@ public record DocumentDto
     public string? Sender { get; init; }
     public DateTime ReceivedDate { get; init; }
     public DocumentStatus Status { get; init; }
+    public string WorkflowStage { get; init; } = "Draft";
     public OcrStatus OcrStatus { get; init; }
     public DateTime CreatedAt { get; init; }
     public string? CreatedBy { get; init; }
@@ -25,6 +27,10 @@ public record DocumentDto
     public Guid? ParentDocumentId { get; init; }
     public int VersionCount { get; init; }
     public int AttachmentCount { get; init; }
+    public int TransitionCount { get; init; }
+    public int CommentCount { get; init; }
+    public string? AssignedToUsername { get; init; }
+    public string? AssignedToDisplayName { get; init; }
 
     // Extended metadata fields (Phase 8)
     public DocumentType DocumentType { get; init; }
@@ -66,6 +72,11 @@ public record DocumentDto
             ParentDocumentId = document.ParentDocumentId,
             VersionCount = document.Versions?.Count ?? 0,
             AttachmentCount = document.Attachments?.Count ?? 0,
+            WorkflowStage = document.WorkflowStage.ToString(),
+            TransitionCount = document.WorkflowTransitions?.Count ?? 0,
+            CommentCount = document.WorkflowComments?.Count ?? 0,
+            AssignedToUsername = document.WorkflowAssignments?.FirstOrDefault(a => a.IsActive)?.AssignedToUsername,
+            AssignedToDisplayName = document.WorkflowAssignments?.FirstOrDefault(a => a.IsActive)?.AssignedToDisplayName,
             // Extended metadata
             DocumentType = document.DocumentType,
             SubType = document.SubType,
