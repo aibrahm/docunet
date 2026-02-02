@@ -46,7 +46,13 @@ public class Document
     /// <summary>
     /// Current status in the workflow lifecycle.
     /// </summary>
+    [Obsolete("Use WorkflowStage instead for workflow tracking. Status kept for backward compatibility.")]
     public DocumentStatus Status { get; set; } = DocumentStatus.Draft;
+
+    /// <summary>
+    /// Current workflow stage. Use this for workflow tracking.
+    /// </summary>
+    public WorkflowStage WorkflowStage { get; set; } = WorkflowStage.Draft;
 
     /// <summary>
     /// Status of OCR/text extraction for this document.
@@ -191,4 +197,21 @@ public class Document
     /// Source organization navigation property.
     /// </summary>
     public SourceEntity? SourceEntity { get; set; }
+
+    // === Workflow Relationships (Phase 9) ===
+
+    /// <summary>
+    /// Workflow transition history for this document.
+    /// </summary>
+    public ICollection<WorkflowTransition> WorkflowTransitions { get; set; } = new List<WorkflowTransition>();
+
+    /// <summary>
+    /// Workflow assignments for this document.
+    /// </summary>
+    public ICollection<WorkflowAssignment> WorkflowAssignments { get; set; } = new List<WorkflowAssignment>();
+
+    /// <summary>
+    /// Workflow comments for this document.
+    /// </summary>
+    public ICollection<WorkflowComment> WorkflowComments { get; set; } = new List<WorkflowComment>();
 }
