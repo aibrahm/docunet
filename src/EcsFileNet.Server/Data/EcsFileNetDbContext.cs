@@ -22,6 +22,11 @@ public class EcsFileNetDbContext : DbContext
     public DbSet<DocumentKeyword> DocumentKeywords => Set<DocumentKeyword>();
     public DbSet<SourceEntity> SourceEntities => Set<SourceEntity>();
 
+    // Workflow DbSets
+    public DbSet<WorkflowTransition> WorkflowTransitions => Set<WorkflowTransition>();
+    public DbSet<WorkflowAssignment> WorkflowAssignments => Set<WorkflowAssignment>();
+    public DbSet<WorkflowComment> WorkflowComments => Set<WorkflowComment>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -285,6 +290,90 @@ public class EcsFileNetDbContext : DbContext
 
             entity.Property(e => e.UpdatedAt)
                 .HasDefaultValueSql("GETUTCDATE()");
+        });
+
+        // Configure WorkflowTransition entity
+        modelBuilder.Entity<WorkflowTransition>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.ActorUsername)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.ActorDisplayName)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.Comment)
+                .HasMaxLength(2000);
+
+            entity.HasIndex(e => e.DocumentId);
+            entity.HasIndex(e => e.TransitionedAt);
+
+            entity.HasOne(e => e.Document)
+                .WithMany(d => d.WorkflowTransitions)
+                .HasForeignKey(e => e.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Configure WorkflowAssignment entity
+        modelBuilder.Entity<WorkflowAssignment>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.AssignedToUsername)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.AssignedToDisplayName)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.AssignedByUsername)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.AssignedByDisplayName)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.AssignmentNotes)
+                .HasMaxLength(1000);
+
+            entity.HasIndex(e => e.DocumentId);
+            entity.HasIndex(e => new { e.AssignedToUsername, e.IsActive });
+
+            entity.HasOne(e => e.Document)
+                .WithMany(d => d.WorkflowAssignments)
+                .HasForeignKey(e => e.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Configure WorkflowComment entity
+        modelBuilder.Entity<WorkflowComment>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Content)
+                .IsRequired()
+                .HasMaxLength(4000);
+
+            entity.Property(e => e.AuthorUsername)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.AuthorDisplayName)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.HasIndex(e => e.DocumentId);
+            entity.HasIndex(e => e.CreatedAt);
+
+            entity.HasOne(e => e.Document)
+                .WithMany(d => d.WorkflowComments)
+                .HasForeignKey(e => e.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
