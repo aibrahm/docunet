@@ -166,6 +166,10 @@ public partial class App : Application
         services.AddSingleton<ApiWorkflowService>();
         services.AddSingleton<IWorkflowService>(sp => sp.GetRequiredService<ApiWorkflowService>());
 
+        // Deadline service for dashboard alerts (Phase 9)
+        services.AddSingleton<ApiDeadlineService>();
+        services.AddSingleton<IDeadlineService>(sp => sp.GetRequiredService<ApiDeadlineService>());
+
         // Note: OCR, text extraction, and keyword services are server-side in API mode
         // They are not needed in the desktop client
     }
