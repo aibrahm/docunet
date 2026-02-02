@@ -46,5 +46,14 @@ TestResults/
 appsettings.Development.json
 appsettings.Local.json
 
+# Document storage (runtime uploaded files)
+src/EcsFileNet.Server/storage/
+
+# Claude Code local settings
+.claude/
+
+# Reference data exports
+*.csv
+
 # Tesseract data files (large binary files - download separately)
 *.traineddata

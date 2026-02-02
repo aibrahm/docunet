@@ -1,0 +1,275 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ═══════════════════════════════════════════════════════════════════════════
+         PALANTIR-INSPIRED THEME - Control Styles
+         Pragmatic, utilitarian, data-dense interface with surgical precision
+
+         Note: Theme colors (light/dark) are defined in App.axaml using ThemeDictionaries
+    ═══════════════════════════════════════════════════════════════════════════ -->
+
+    <Styles.Resources>
+        <!-- Font Sizes -->
+        <x:Double x:Key="FontSizeXS">11</x:Double>
+        <x:Double x:Key="FontSizeSM">12</x:Double>
+        <x:Double x:Key="FontSizeMD">13</x:Double>
+        <x:Double x:Key="FontSizeLG">14</x:Double>
+        <x:Double x:Key="FontSizeXL">15</x:Double>
+        <x:Double x:Key="FontSize2XL">17</x:Double>
+        <x:Double x:Key="FontSize3XL">20</x:Double>
+        <x:Double x:Key="FontSize4XL">26</x:Double>
+
+        <!-- Spacing -->
+        <CornerRadius x:Key="RadiusSM">3</CornerRadius>
+        <CornerRadius x:Key="RadiusMD">5</CornerRadius>
+        <CornerRadius x:Key="RadiusLG">8</CornerRadius>
+    </Styles.Resources>
+
+    <!-- ─────────────────────────────────────────────────────────────────────────
+         CONTROL STYLES
+    ───────────────────────────────────────────────────────────────────────── -->
+
+    <!-- Window -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource PalBgDeepBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+    </Style>
+
+    <!-- UserControl -->
+    <Style Selector="UserControl">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+    </Style>
+
+    <!-- Button -->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="{DynamicResource PalBgCardBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSM}"/>
+        <Setter Property="Padding" Value="16,10"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+
+    <Style Selector="Button:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PalBgHoverBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderFocusBrush}"/>
+    </Style>
+
+    <Style Selector="Button:pressed">
+        <Setter Property="Background" Value="{DynamicResource PalBgActiveBrush}"/>
+    </Style>
+
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="0.4"/>
+    </Style>
+
+    <!-- Accent Button -->
+    <Style Selector="Button.accent">
+        <Setter Property="Background" Value="{DynamicResource PalAccentBrush}"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalAccentBrush}"/>
+    </Style>
+
+    <Style Selector="Button.accent:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PalAccentHoverBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalAccentHoverBrush}"/>
+    </Style>
+
+    <!-- Ghost Button -->
+    <Style Selector="Button.ghost">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+    </Style>
+
+    <Style Selector="Button.ghost:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PalBgHoverBrush}"/>
+    </Style>
+
+    <!-- TextBox -->
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{DynamicResource PalBgInputBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSM}"/>
+        <Setter Property="Padding" Value="14,12"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource PalAccentBrush}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource PalAccentMutedBrush}"/>
+    </Style>
+
+    <Style Selector="TextBox:focus">
+        <Setter Property="BorderBrush" Value="{DynamicResource PalAccentBrush}"/>
+    </Style>
+
+    <Style Selector="TextBox:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderFocusBrush}"/>
+    </Style>
+
+    <!-- ComboBox -->
+    <Style Selector="ComboBox">
+        <Setter Property="Background" Value="{DynamicResource PalBgInputBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSM}"/>
+        <Setter Property="Padding" Value="14,10"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+        <Setter Property="MinHeight" Value="40"/>
+    </Style>
+
+    <Style Selector="ComboBox:focus">
+        <Setter Property="BorderBrush" Value="{DynamicResource PalAccentBrush}"/>
+    </Style>
+
+    <!-- DataGrid -->
+    <Style Selector="DataGrid">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="RowBackground" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderSubtleBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource PalBorderSubtleBrush}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+    </Style>
+
+    <Style Selector="DataGridColumnHeader">
+        <Setter Property="Background" Value="{DynamicResource PalBgCardBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextSecondaryBrush}"/>
+        <Setter Property="Padding" Value="16,14"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSM}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="MinHeight" Value="44"/>
+    </Style>
+
+    <Style Selector="DataGridRow">
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="MinHeight" Value="48"/>
+    </Style>
+
+    <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="{DynamicResource PalBgHoverBrush}"/>
+    </Style>
+
+    <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+        <Setter Property="Fill" Value="{DynamicResource PalAccentMutedBrush}"/>
+    </Style>
+
+    <Style Selector="DataGridCell">
+        <Setter Property="Padding" Value="16,14"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+    </Style>
+
+    <!-- ScrollViewer -->
+    <Style Selector="ScrollViewer">
+        <Setter Property="Background" Value="Transparent"/>
+    </Style>
+
+    <!-- Expander -->
+    <Style Selector="Expander">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderSubtleBrush}"/>
+        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+    </Style>
+
+    <!-- DatePicker -->
+    <Style Selector="DatePicker">
+        <Setter Property="Background" Value="{DynamicResource PalBgInputBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderDefaultBrush}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+        <Setter Property="MinHeight" Value="40"/>
+    </Style>
+
+    <!-- CalendarDatePicker -->
+    <Style Selector="CalendarDatePicker">
+        <Setter Property="Background" Value="{DynamicResource PalBgInputBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{StaticResource RadiusSM}"/>
+        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="IsTodayHighlighted" Value="True"/>
+    </Style>
+
+    <Style Selector="CalendarDatePicker:focus">
+        <Setter Property="BorderBrush" Value="{DynamicResource PalAccentBrush}"/>
+    </Style>
+
+    <Style Selector="CalendarDatePicker:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderFocusBrush}"/>
+    </Style>
+
+    <!-- CalendarDatePicker Button - make calendar icon more visible -->
+    <Style Selector="CalendarDatePicker /template/ Button#PART_Button">
+        <Setter Property="Background" Value="{DynamicResource PalBgHoverBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderDefaultBrush}"/>
+        <Setter Property="BorderThickness" Value="1,0,0,0"/>
+        <Setter Property="Padding" Value="10,0"/>
+        <Setter Property="MinWidth" Value="36"/>
+    </Style>
+
+    <Style Selector="CalendarDatePicker /template/ Button#PART_Button:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PalAccentMutedBrush}"/>
+    </Style>
+
+    <!-- Separator -->
+    <Style Selector="Separator">
+        <Setter Property="Background" Value="{DynamicResource PalBorderSubtleBrush}"/>
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Margin" Value="0,16"/>
+    </Style>
+
+    <!-- GridSplitter -->
+    <Style Selector="GridSplitter">
+        <Setter Property="Background" Value="{DynamicResource PalBorderSubtleBrush}"/>
+    </Style>
+
+    <Style Selector="GridSplitter:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PalAccentBrush}"/>
+    </Style>
+
+    <!-- ListBox -->
+    <Style Selector="ListBox">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+    </Style>
+
+    <Style Selector="ListBoxItem">
+        <Setter Property="Padding" Value="12"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="MinHeight" Value="44"/>
+    </Style>
+
+    <Style Selector="ListBoxItem:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PalBgHoverBrush}"/>
+    </Style>
+
+    <Style Selector="ListBoxItem:selected">
+        <Setter Property="Background" Value="{DynamicResource PalAccentMutedBrush}"/>
+    </Style>
+
+    <!-- ToolTip -->
+    <Style Selector="ToolTip">
+        <Setter Property="Background" Value="{DynamicResource PalBgCardBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderDefaultBrush}"/>
+        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSM}"/>
+    </Style>
+
+    <!-- TextBlock default -->
+    <Style Selector="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+    </Style>
+
+</Styles>
