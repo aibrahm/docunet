@@ -94,6 +94,10 @@ public partial class DocumentsViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isLoadingRelated;
 
+    // Workflow panel (Phase 9)
+    [ObservableProperty]
+    private WorkflowPanelViewModel? _workflowPanel;
+
     // Extended metadata computed properties (Phase 8)
     /// <summary>
     /// True if the document is overdue (expected completion date has passed and not completed).
@@ -183,7 +187,7 @@ public partial class DocumentsViewModel : ViewModelBase
         }
     }
 
-    // When selected document changes, load related documents
+    // When selected document changes, load related documents and workflow panel
     partial void OnSelectedDocumentChanged(Document? value)
     {
         // Detail panel will bind to SelectedDocument
@@ -193,6 +197,9 @@ public partial class DocumentsViewModel : ViewModelBase
 
         // Load related documents asynchronously
         _ = LoadRelatedDocumentsAsync();
+
+        // Load workflow panel asynchronously
+        _ = LoadWorkflowPanelAsync();
     }
 
     private async Task LoadRelatedDocumentsAsync()
@@ -293,6 +300,49 @@ public partial class DocumentsViewModel : ViewModelBase
                 result.Item2 ?? LinkType.Related
             );
             await LoadRelatedDocumentsAsync();
+        }
+    }
+
+    // Workflow panel methods (Phase 9)
+
+    private async Task LoadWorkflowPanelAsync()
+    {
+        if (SelectedDocument == null)
+        {
+            WorkflowPanel = null;
+            return;
+        }
+
+        var workflowService = ServiceLocator.GetService<IWorkflowService>();
+        if (workflowService == null) return;
+
+        WorkflowPanel = new WorkflowPanelViewModel(workflowService);
+        WorkflowPanel.OnTransitionCompleted += async () => await RefreshSelectedDocumentAsync();
+        WorkflowPanel.OnAssignmentCompleted += async () => await RefreshSelectedDocumentAsync();
+
+        // Get assignee from active assignment if any
+        var assignee = SelectedDocument.WorkflowAssignments?.FirstOrDefault(a => a.IsActive)?.AssignedToDisplayName;
+
+        await WorkflowPanel.LoadAsync(
+            SelectedDocument.Id,
+            SelectedDocument.WorkflowStage.ToString(),
+            assignee);
+    }
+
+    private async Task RefreshSelectedDocumentAsync()
+    {
+        if (SelectedDocument == null) return;
+
+        // Reload document to get updated workflow state
+        var updated = await _documentService.GetByIdAsync(SelectedDocument.Id);
+        if (updated != null)
+        {
+            var index = Documents.IndexOf(SelectedDocument);
+            if (index >= 0)
+            {
+                Documents[index] = updated;
+                SelectedDocument = updated;
+            }
         }
     }
 }
