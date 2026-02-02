@@ -204,6 +204,9 @@ namespace EcsFileNet.Server.Migrations
                     b.Property<int>("Urgency")
                         .HasColumnType("int");
 
+                    b.Property<int>("WorkflowStage")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
@@ -392,6 +395,143 @@ namespace EcsFileNet.Server.Migrations
                     b.ToTable("SourceEntities");
                 });
 
+            modelBuilder.Entity("EcsFileNet.Shared.Models.WorkflowAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AssignedByDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("AssignedByUsername")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("AssignedToDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("AssignedToUsername")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("AssignmentNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Stage")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("AssignedToUsername", "IsActive");
+
+                    b.ToTable("WorkflowAssignments");
+                });
+
+            modelBuilder.Entity("EcsFileNet.Shared.Models.WorkflowComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AtStage")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AuthorDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("AuthorUsername")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("CommentType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("DocumentId");
+
+                    b.ToTable("WorkflowComments");
+                });
+
+            modelBuilder.Entity("EcsFileNet.Shared.Models.WorkflowTransition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ActorUsername")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("FromStage")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ToStage")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("TransitionedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("TransitionedAt");
+
+                    b.ToTable("WorkflowTransitions");
+                });
+
             modelBuilder.Entity("EcsFileNet.Shared.Models.Attachment", b =>
                 {
                     b.HasOne("EcsFileNet.Shared.Models.Document", "Document")
@@ -469,6 +609,39 @@ namespace EcsFileNet.Server.Migrations
                     b.Navigation("Document");
                 });
 
+            modelBuilder.Entity("EcsFileNet.Shared.Models.WorkflowAssignment", b =>
+                {
+                    b.HasOne("EcsFileNet.Shared.Models.Document", "Document")
+                        .WithMany("WorkflowAssignments")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+                });
+
+            modelBuilder.Entity("EcsFileNet.Shared.Models.WorkflowComment", b =>
+                {
+                    b.HasOne("EcsFileNet.Shared.Models.Document", "Document")
+                        .WithMany("WorkflowComments")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+                });
+
+            modelBuilder.Entity("EcsFileNet.Shared.Models.WorkflowTransition", b =>
+                {
+                    b.HasOne("EcsFileNet.Shared.Models.Document", "Document")
+                        .WithMany("WorkflowTransitions")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+                });
+
             modelBuilder.Entity("EcsFileNet.Shared.Models.Category", b =>
                 {
                     b.Navigation("Documents");
@@ -487,6 +660,12 @@ namespace EcsFileNet.Server.Migrations
                     b.Navigation("OutgoingLinks");
 
                     b.Navigation("Versions");
+
+                    b.Navigation("WorkflowAssignments");
+
+                    b.Navigation("WorkflowComments");
+
+                    b.Navigation("WorkflowTransitions");
                 });
 #pragma warning restore 612, 618
         }
