@@ -20,7 +20,7 @@ None (no matching expertise files available)
 - [x] **Phase 6: Document Linking** - Parent-child links, topic extraction, semantic suggestions ✓
 - [x] **Phase 7: Server API** - ASP.NET Core Web API, secure file access, JWT auth, Cloudflare Tunnel ready ✓
 - [x] **Phase 8: Extended Metadata** - Document types, urgency, confidentiality, responsible persons, deadlines ✓
-- [ ] **Phase 9: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking
+- [x] **Phase 9: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking ✓
 - [ ] **Phase 10: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop
 - [ ] **Phase 11: Barcode System** - Generation, printing, scanning, instant retrieval
 - [ ] **Phase 12: Document Viewer** - In-app viewer, annotations, QR codes
@@ -129,21 +129,26 @@ None (no matching expertise files available)
 - Responsible person: Name, phone, email
 - Date fields: Receipt, registration, expected completion, actual completion, follow-up
 
-### Phase 9: Workflow Engine
+### Phase 9: Workflow Engine ✓ COMPLETE
 **Goal**: Structured workflow stages with assignments and deadline tracking
 **Depends on**: Phase 8
-**Research**: Likely (workflow state machine patterns)
-**Research topics**: State machine libraries for .NET, workflow persistence, deadline scheduling
-**Plans**: TBD
-**Key features**:
-- Stages: Draft → Review → Approval → Instructions → Execution → Archived
-- Stage assignment to users
-- Role-based actions per stage
-- Transition approval with timestamps
-- Deadline tracking with overdue flags
-- Follow-up reminders
-- Ad-hoc routing within stages
-- Comments and rejection handling
+**Research**: Not needed (static AllowedTransitions dictionary sufficient for state machine)
+**Plans**: 4/4 complete
+- 09-01: Workflow Data Model (WorkflowStage enum, entities, migration) ✓
+- 09-02: Workflow Service & API (WorkflowService, WorkflowController, DTOs) ✓
+- 09-03: Desktop UI (WorkflowPanel, transitions, assignments, comments) ✓
+- 09-04: Deadline Tracking (DeadlineService, Dashboard alerts) ✓
+**Completed**: 2026-02-02
+**Key features implemented**:
+- 10-stage workflow: Draft → PendingReview → UnderReview → PendingApproval → Approved → PendingInstructions → InExecution → Completed → Archived (plus Rejected)
+- WorkflowTransition entity records all stage changes with actor/timestamp
+- WorkflowAssignment tracks current/historical assignments with IsActive flag
+- WorkflowComment for approvals, rejections, instructions, notes
+- Static AllowedTransitions dictionary validates state machine rules
+- WorkflowController REST API for all workflow operations
+- WorkflowPanel UserControl for Desktop UI
+- DeadlineService queries overdue/due-soon/follow-up documents
+- Dashboard with summary cards and action alerts on startup
 
 ### Phase 10: Scanner Integration
 **Goal**: Direct scanner capture with batch scanning and quality options
@@ -259,7 +264,7 @@ None (no matching expertise files available)
 | 6. Document Linking | 3/3 | Complete ✓ | 2026-01-19 |
 | 7. Server API | 4/4 | Complete ✓ | 2026-01-26 |
 | 8. Extended Metadata | 3/3 | Complete ✓ | 2026-01-26 |
-| 9. Workflow Engine | 0/TBD | Not started | - |
+| 9. Workflow Engine | 4/4 | Complete ✓ | 2026-02-02 |
 | 10. Scanner Integration | 0/TBD | Not started | - |
 | 11. Barcode System | 0/TBD | Not started | - |
 | 12. Document Viewer | 0/TBD | Not started | - |

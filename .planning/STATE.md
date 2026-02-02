@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 8 complete — Ready for Phase 9 (Workflow Engine)
+**Current focus:** Phase 9 complete — Ready for Phase 10 (Scanner Integration)
 
 ## Current Position
 
-Phase: 8 of 17 (Extended Metadata - COMPLETE)
-Plan: 3 of 3 in current phase
+Phase: 9 of 17 (Workflow Engine - COMPLETE)
+Plan: 4 of 4 in current phase
 Status: Complete
-Last activity: 2026-01-26 — Completed 08-03-PLAN.md (Desktop UI extended metadata)
+Last activity: 2026-02-02 — Completed Phase 9 via parallel execution (4 plans)
 
-Progress: █████░░░░░ 47%
+Progress: ██████░░░░ 56%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 20
+- Total plans completed: 24
 - Average duration: 7 min
-- Total execution time: 143 min
+- Total execution time: 163 min
 
 **By Phase:**
 
@@ -35,10 +35,11 @@ Progress: █████░░░░░ 47%
 | 6. Document Linking | 3 | 15 min | 5 min |
 | 7. Server API | 4 | 28 min | 7 min |
 | 8. Extended Metadata | 3 | 32 min | 11 min |
+| 9. Workflow Engine | 4 | 20 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 07-03 (7m), 07-04 (7m), 08-01 (10m), 08-02 (10m), 08-03 (12m)
-- Trend: Slight increase due to more UI work
+- Last 5 plans: 08-03 (12m), 09-01 (5m), 09-02 (5m), 09-03 (5m), 09-04 (5m)
+- Trend: Parallel execution via subagents efficient
 
 ## Accumulated Context
 
@@ -73,6 +74,12 @@ Recent decisions affecting current work:
 - Expander UI pattern for optional form sections (Classification, Dates, etc.)
 - Badge row for quick classification visibility (DocumentType, Urgency, Confidentiality)
 - Computed ViewModel properties for IsOverdue/HasFollowUp warnings
+- WorkflowStage enum with 10 stages (Draft → PendingReview → UnderReview → PendingApproval → Approved → PendingInstructions → InExecution → Completed → Archived, plus Rejected)
+- Static AllowedTransitions dictionary for workflow state machine validation
+- WorkflowAssignment entity tracks document assignments with IsActive flag
+- WorkflowTransition entity records full audit trail of stage changes
+- DeadlineService queries overdue, due-soon, and follow-up documents
+- Dashboard shows summary cards (Overdue/DueSoon/FollowUp/MyTasks) on startup
 
 ### Deferred Issues
 
@@ -84,7 +91,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-26
-Stopped at: Completed 08-03-PLAN.md (Desktop UI extended metadata)
+Last session: 2026-02-02
+Stopped at: Completed Phase 9 (Workflow Engine) via parallel subagent execution
 Resume file: None
-Next up: Plan Phase 9 (Workflow Engine) - requires research on state machine patterns
+Next up: Plan Phase 10 (Scanner Integration) - requires research on TWAIN/WIA
