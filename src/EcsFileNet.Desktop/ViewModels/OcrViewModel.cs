@@ -9,6 +9,11 @@ using EcsFileNet.Shared.Models;
 
 namespace EcsFileNet.Desktop.ViewModels;
 
+/// <summary>
+/// Message to navigate back from the OCR view to the previous view.
+/// </summary>
+public record NavigateBackMessage;
+
 public partial class OcrViewModel : ViewModelBase
 {
     [ObservableProperty]
