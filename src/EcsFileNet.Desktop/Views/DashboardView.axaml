@@ -3,7 +3,7 @@
              xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="400"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:Class="EcsFileNet.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
 
@@ -11,23 +11,121 @@
         <vm:DashboardViewModel/>
     </Design.DataContext>
 
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
-        <TextBlock Text="{Binding Title}"
-                   FontSize="32"
-                   FontWeight="Bold"
-                   HorizontalAlignment="Center"/>
-        <TextBlock Text="{Binding WelcomeMessage}"
-                   FontSize="20"
-                   HorizontalAlignment="Center"/>
-        <TextBlock Text="{Binding UserRoles}"
-                   FontSize="14"
-                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                   HorizontalAlignment="Center"/>
-        <TextBlock Text="{Binding Description}"
-                   FontSize="16"
-                   Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-                   HorizontalAlignment="Center"
-                   Margin="0,20,0,0"/>
-    </StackPanel>
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="24">
+
+            <!-- Welcome Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Title}"
+                           FontSize="32"
+                           FontWeight="Bold"/>
+                <TextBlock Text="{Binding WelcomeMessage}"
+                           FontSize="18"/>
+                <TextBlock Text="{Binding UserRoles}"
+                           FontSize="12"
+                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+            </StackPanel>
+
+            <!-- Error Message -->
+            <Border Background="#FDE7E9" CornerRadius="4" Padding="12"
+                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#C42B1C"/>
+            </Border>
+
+            <!-- Loading Indicator -->
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}"/>
+
+            <!-- Summary Cards -->
+            <UniformGrid Columns="4" Margin="0,8">
+
+                <!-- Overdue Card -->
+                <Border Background="#C42B1C" CornerRadius="8" Padding="16" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="OVERDUE" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding OverdueCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
+                        <TextBlock Text="documents" Foreground="#FFCCCC" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Due Soon Card -->
+                <Border Background="#F7630C" CornerRadius="8" Padding="16" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="DUE SOON" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding DueSoonCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
+                        <TextBlock Text="within 3 days" Foreground="#FFE0CC" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Follow-up Card -->
+                <Border Background="#0078D4" CornerRadius="8" Padding="16" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="FOLLOW-UP" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding FollowUpCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
+                        <TextBlock Text="reminders" Foreground="#CCE4FF" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- My Assignments Card -->
+                <Border Background="#107C10" CornerRadius="8" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="MY TASKS" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding MyAssignmentsCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
+                        <TextBlock Text="assigned to me" Foreground="#CCFFCC" FontSize="12"/>
+                    </StackPanel>
+                </Border>
+
+            </UniformGrid>
+
+            <!-- Alerts List -->
+            <TextBlock Text="Action Required" FontSize="18" FontWeight="SemiBold"
+                       IsVisible="{Binding Alerts.Count}"/>
+
+            <ItemsControl ItemsSource="{Binding Alerts}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                                BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <!-- Alert Type Badge -->
+                                <Border Grid.Column="0" CornerRadius="4" Padding="8,4" Margin="0,0,12,0"
+                                        Background="{Binding AlertType, Converter={StaticResource AlertTypeToColorConverter}}">
+                                    <TextBlock Text="{Binding AlertType}" Foreground="White" FontSize="11"/>
+                                </Border>
+
+                                <!-- Document Info -->
+                                <StackPanel Grid.Column="1">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding ReferenceNumber}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding WorkflowStage}" Foreground="Gray" FontSize="11"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Subject}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding AssignedTo, StringFormat='Assigned to: {0}'}"
+                                               Foreground="Gray" FontSize="11"
+                                               IsVisible="{Binding AssignedTo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                </StackPanel>
+
+                                <!-- Days Indicator -->
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                                    <TextBlock Text="{Binding DaysOverdue, StringFormat='{}{0} days'}"
+                                               FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="{Binding DeadlineDate, StringFormat='{}{0:d}'}"
+                                               Foreground="Gray" FontSize="11" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Empty state when no alerts -->
+            <TextBlock Text="No pending deadlines or follow-ups"
+                       FontSize="14"
+                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                       HorizontalAlignment="Center"
+                       Margin="0,20,0,0"
+                       IsVisible="{Binding !Alerts.Count}"/>
+
+        </StackPanel>
+    </ScrollViewer>
 
 </UserControl>
