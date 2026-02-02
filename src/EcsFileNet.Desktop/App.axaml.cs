@@ -162,6 +162,10 @@ public partial class App : Application
         // File download service for versions and attachments
         services.AddSingleton<ApiFileService>();
 
+        // Workflow service for workflow operations (Phase 9)
+        services.AddSingleton<ApiWorkflowService>();
+        services.AddSingleton<IWorkflowService>(sp => sp.GetRequiredService<ApiWorkflowService>());
+
         // Note: OCR, text extraction, and keyword services are server-side in API mode
         // They are not needed in the desktop client
     }
