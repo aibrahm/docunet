@@ -27,6 +27,9 @@ public class EcsFileNetDbContext : DbContext
     public DbSet<WorkflowAssignment> WorkflowAssignments => Set<WorkflowAssignment>();
     public DbSet<WorkflowComment> WorkflowComments => Set<WorkflowComment>();
 
+    // Annotation DbSet
+    public DbSet<DocumentAnnotation> DocumentAnnotations => Set<DocumentAnnotation>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -372,6 +375,41 @@ public class EcsFileNetDbContext : DbContext
 
             entity.HasOne(e => e.Document)
                 .WithMany(d => d.WorkflowComments)
+                .HasForeignKey(e => e.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Configure DocumentAnnotation entity
+        modelBuilder.Entity<DocumentAnnotation>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Text)
+                .HasMaxLength(4000);
+
+            entity.Property(e => e.Color)
+                .IsRequired()
+                .HasMaxLength(20);
+
+            entity.Property(e => e.CreatedBy)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.CreatedByDisplayName)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.UpdatedBy)
+                .HasMaxLength(256);
+
+            entity.Property(e => e.CreatedAt)
+                .HasDefaultValueSql("GETUTCDATE()");
+
+            entity.HasIndex(e => e.DocumentId);
+            entity.HasIndex(e => new { e.DocumentId, e.PageNumber });
+
+            entity.HasOne(e => e.Document)
+                .WithMany(d => d.Annotations)
                 .HasForeignKey(e => e.DocumentId)
                 .OnDelete(DeleteBehavior.Cascade);
         });

@@ -230,6 +230,76 @@ namespace EcsFileNet.Server.Migrations
                     b.ToTable("Documents");
                 });
 
+            modelBuilder.Entity("EcsFileNet.Shared.Models.DocumentAnnotation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("CreatedByDisplayName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double>("Height")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Opacity")
+                        .HasColumnType("float");
+
+                    b.Property<int>("PageNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<double>("Width")
+                        .HasColumnType("float");
+
+                    b.Property<double>("X")
+                        .HasColumnType("float");
+
+                    b.Property<double>("Y")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("DocumentId", "PageNumber");
+
+                    b.ToTable("DocumentAnnotations");
+                });
+
             modelBuilder.Entity("EcsFileNet.Shared.Models.DocumentKeyword", b =>
                 {
                     b.Property<int>("Id")
@@ -571,6 +641,17 @@ namespace EcsFileNet.Server.Migrations
                     b.Navigation("SourceEntity");
                 });
 
+            modelBuilder.Entity("EcsFileNet.Shared.Models.DocumentAnnotation", b =>
+                {
+                    b.HasOne("EcsFileNet.Shared.Models.Document", "Document")
+                        .WithMany("Annotations")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+                });
+
             modelBuilder.Entity("EcsFileNet.Shared.Models.DocumentKeyword", b =>
                 {
                     b.HasOne("EcsFileNet.Shared.Models.Document", "Document")
@@ -652,6 +733,8 @@ namespace EcsFileNet.Server.Migrations
 
             modelBuilder.Entity("EcsFileNet.Shared.Models.Document", b =>
                 {
+                    b.Navigation("Annotations");
+
                     b.Navigation("Attachments");
 
                     b.Navigation("ChildDocuments");
