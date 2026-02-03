@@ -23,7 +23,7 @@ None (no matching expertise files available)
 - [x] **Phase 9: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking ✓
 - [x] **Phase 10: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop ✓
 - [x] **Phase 11: Barcode System** - Generation, printing, scanning, instant retrieval ✓
-- [ ] **Phase 12: Document Viewer** - In-app viewer, annotations, QR codes
+- [x] **Phase 12: Document Viewer** - In-app viewer, annotations, QR codes ✓
 - [ ] **Phase 13: Electronic Signatures** - Signature roles, placement, routing, verification
 - [ ] **Phase 14: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics
 - [ ] **Phase 15: Bilingual UI** - RTL support, Arabic/English switching
@@ -189,17 +189,26 @@ None (no matching expertise files available)
 - Print Label dialog with preview and save-to-file
 - API endpoints for barcode image generation
 
-### Phase 12: Document Viewer
+### Phase 12: Document Viewer ✓ COMPLETE
 **Goal**: In-app viewer with annotations and QR codes
 **Depends on**: Phase 7
-**Research**: Likely (document rendering)
-**Research topics**: PDF/TIF viewer for Avalonia, annotation overlay approach, QR generation
-**Plans**: TBD
-**Key features**:
-- View PDF, TIF, images in-app
-- Annotation overlay (highlights, notes)
-- QR code generation for printed documents
-- QR links back to system record
+**Research**: Complete ✓
+**Plans**: 4/4 complete
+- 12-01: Document rendering infrastructure (PDFtoImage, ImageSharp, IDocumentRenderService) ✓
+- 12-02: Annotation data model and API (DocumentAnnotation entity, AnnotationsController) ✓
+- 12-03: Document viewer UI (DocumentViewerView, page navigation, zoom controls) ✓
+- 12-04: Annotation overlay and QR codes (AnnotationCanvas, QrCodeService) ✓
+**Completed**: 2026-02-03
+**Key features implemented**:
+- View PDF, TIFF, and images in-app with page navigation
+- PDFtoImage (PDFium-based) for PDF rendering
+- ImageSharp for TIFF and image processing
+- Zoom controls (50% - 200%)
+- Annotation overlay (highlights, notes, rectangles)
+- Annotations stored in database (not embedded in PDF)
+- AnnotationsController REST API for CRUD operations
+- QR code generation with document barcode
+- Save QR code as PNG for printing
 
 ### Phase 13: Electronic Signatures
 **Goal**: Digital signature workflow with role-based signing
@@ -278,7 +287,7 @@ None (no matching expertise files available)
 | 9. Workflow Engine | 4/4 | Complete ✓ | 2026-02-02 |
 | 10. Scanner Integration | 4/4 | Complete ✓ | 2026-02-02 |
 | 11. Barcode System | 4/4 | Complete ✓ | 2026-02-02 |
-| 12. Document Viewer | 0/TBD | Not started | - |
+| 12. Document Viewer | 4/4 | Complete ✓ | 2026-02-03 |
 | 13. Electronic Signatures | 0/TBD | Not started | - |
 | 14. Dashboard & Analytics | 0/TBD | Not started | - |
 | 15. Bilingual UI | 0/TBD | Not started | - |
