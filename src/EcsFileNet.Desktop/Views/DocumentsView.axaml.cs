@@ -31,6 +31,14 @@ public partial class DocumentsView : UserControl
                 vm.ShowNewDocumentDialog = ShowNewDocumentDialogAsync;
                 vm.ShowLinkDocumentDialog = ShowLinkDocumentDialogAsync;
                 vm.OpenFilePickerForImport = OpenFilePickerForImportAsync;
+            }
+        };
+
+        // Set OwnerWindow when attached to visual tree (not in DataContextChanged where TopLevel may be null)
+        AttachedToVisualTree += (s, e) =>
+        {
+            if (DataContext is DocumentsViewModel vm)
+            {
                 vm.OwnerWindow = TopLevel.GetTopLevel(this) as Window;
             }
         };
