@@ -106,6 +106,10 @@ public partial class DocumentsViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isImporting;
 
+    // Barcode search (Phase 11)
+    [ObservableProperty]
+    private string? _barcodeSearchQuery;
+
     /// <summary>
     /// Action to open file picker for importing files (set by view).
     /// </summary>
@@ -460,6 +464,63 @@ public partial class DocumentsViewModel : ViewModelBase
         {
             IsImporting = false;
         }
+    }
+
+    // Barcode methods (Phase 11)
+
+    /// <summary>
+    /// Searches for a document by barcode (instant lookup).
+    /// </summary>
+    [RelayCommand]
+    private async Task SearchByBarcodeAsync()
+    {
+        if (string.IsNullOrWhiteSpace(BarcodeSearchQuery))
+            return;
+
+        IsLoading = true;
+        try
+        {
+            var document = await _searchService.FindByBarcodeAsync(BarcodeSearchQuery);
+
+            if (document != null)
+            {
+                // Clear list and show found document
+                Documents.Clear();
+                Documents.Add(document);
+                SelectedDocument = document;
+                BarcodeSearchQuery = string.Empty;
+                SearchResultCount = 1;
+            }
+            else
+            {
+                // Show no results
+                Documents.Clear();
+                SelectedDocument = null;
+                SearchResultCount = 0;
+            }
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    /// <summary>
+    /// Opens the print barcode label dialog for the selected document.
+    /// </summary>
+    [RelayCommand]
+    private async Task PrintBarcodeLabelAsync()
+    {
+        if (SelectedDocument == null || string.IsNullOrEmpty(SelectedDocument.Barcode) || OwnerWindow == null)
+            return;
+
+        var dialog = new PrintBarcodeLabelDialog();
+        dialog.DataContext = new PrintBarcodeLabelViewModel(
+            SelectedDocument.Id,
+            SelectedDocument.Barcode,
+            SelectedDocument.Subject);
+
+        await dialog.ShowDialog(OwnerWindow);
     }
 
     /// <summary>

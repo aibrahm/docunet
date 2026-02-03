@@ -45,6 +45,20 @@
                         Command="{Binding ImportFilesFromPickerCommand}"
                         IsEnabled="{Binding !IsImporting}"
                         ToolTip.Tip="Import document files (or drag and drop)"/>
+
+                <!-- Barcode Search (Phase 11) -->
+                <Border Width="1" Background="Gray" Margin="8,4"/>
+                <TextBox Text="{Binding BarcodeSearchQuery}"
+                         Watermark="Scan barcode..."
+                         Width="150">
+                    <TextBox.KeyBindings>
+                        <KeyBinding Gesture="Enter" Command="{Binding SearchByBarcodeCommand}"/>
+                    </TextBox.KeyBindings>
+                </TextBox>
+                <Button Content="Find"
+                        Command="{Binding SearchByBarcodeCommand}"
+                        ToolTip.Tip="Find document by barcode"/>
+
                 <TextBlock Text="{Binding SearchResultCount, StringFormat='Found {0} documents'}"
                            VerticalAlignment="Center"
                            Margin="8,0,0,0"
@@ -120,6 +134,22 @@
                         <StackPanel Spacing="4">
                             <TextBlock Text="Reference" FontWeight="SemiBold"/>
                             <TextBlock Text="{Binding SelectedDocument.ReferenceNumber}"/>
+                        </StackPanel>
+
+                        <!-- Barcode (Phase 11) -->
+                        <StackPanel Spacing="4"
+                                    IsVisible="{Binding SelectedDocument.Barcode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="Barcode" FontWeight="SemiBold"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding SelectedDocument.Barcode}"
+                                           FontFamily="Consolas"
+                                           FontSize="14"
+                                           VerticalAlignment="Center"/>
+                                <Button Content="Print Label"
+                                        Command="{Binding PrintBarcodeLabelCommand}"
+                                        Padding="8,2"
+                                        FontSize="11"/>
+                            </StackPanel>
                         </StackPanel>
 
                         <StackPanel Spacing="4">
