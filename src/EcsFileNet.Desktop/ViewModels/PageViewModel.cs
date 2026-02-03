@@ -1,4 +1,6 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using EcsFileNet.Shared.DTOs;
 
 namespace EcsFileNet.Desktop.ViewModels;
 
@@ -12,6 +14,12 @@ public partial class PageViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty]
     private int _pageNumber;
+
+    /// <summary>
+    /// Collection of annotations on this page.
+    /// </summary>
+    [ObservableProperty]
+    private ObservableCollection<DocumentAnnotationDto> _annotations = new();
 
     /// <summary>
     /// The rendered bitmap for display.

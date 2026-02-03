@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EcsFileNet.Desktop.Services;
+using EcsFileNet.Shared.DTOs;
 using EcsFileNet.Shared.Models;
 
 namespace EcsFileNet.Desktop.ViewModels;
@@ -18,6 +19,7 @@ public partial class DocumentViewerViewModel : ViewModelBase
     private readonly IDocumentRenderService _renderService;
     private readonly IDocumentService _documentService;
     private readonly ApiFileService _fileService;
+    private readonly IAnnotationService _annotationService;
     private MemoryStream? _documentStream;
     private string? _mimeType;
 
@@ -71,9 +73,52 @@ public partial class DocumentViewerViewModel : ViewModelBase
     private PageViewModel? _selectedPage;
 
     /// <summary>
+    /// Current annotation tool type.
+    /// </summary>
+    [ObservableProperty]
+    private AnnotationType _currentTool = AnnotationType.Highlight;
+
+    /// <summary>
+    /// Current annotation color (hex format).
+    /// </summary>
+    [ObservableProperty]
+    private string _currentColor = "#FFFF00";
+
+    /// <summary>
+    /// Whether annotation mode is active.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isAnnotationMode;
+
+    /// <summary>
     /// Zoom presets for the UI.
     /// </summary>
     public double[] ZoomPresets { get; } = { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
+
+    /// <summary>
+    /// Available annotation tools for the UI.
+    /// </summary>
+    public AnnotationType[] AnnotationTools { get; } =
+    {
+        AnnotationType.Highlight,
+        AnnotationType.Note,
+        AnnotationType.Rectangle,
+        AnnotationType.Underline,
+        AnnotationType.Strikethrough
+    };
+
+    /// <summary>
+    /// Available colors for the UI.
+    /// </summary>
+    public string[] ColorOptions { get; } =
+    {
+        "#FFFF00", // Yellow
+        "#FF0000", // Red
+        "#00FF00", // Green
+        "#0000FF", // Blue
+        "#FF00FF", // Magenta
+        "#00FFFF"  // Cyan
+    };
 
     /// <summary>
     /// Action to close/navigate back (set by view or caller).
@@ -85,6 +130,104 @@ public partial class DocumentViewerViewModel : ViewModelBase
         _renderService = ServiceLocator.GetService<IDocumentRenderService>();
         _documentService = ServiceLocator.GetService<IDocumentService>();
         _fileService = ServiceLocator.GetService<ApiFileService>();
+        _annotationService = ServiceLocator.GetService<IAnnotationService>();
+    }
+
+    /// <summary>
+    /// Toggles annotation mode on/off.
+    /// </summary>
+    [RelayCommand]
+    private void ToggleAnnotationMode()
+    {
+        IsAnnotationMode = !IsAnnotationMode;
+    }
+
+    /// <summary>
+    /// Saves a new annotation to the server.
+    /// </summary>
+    public async Task SaveAnnotationAsync(DocumentAnnotationDto annotation)
+    {
+        if (annotation == null || DocumentId == Guid.Empty)
+            return;
+
+        try
+        {
+            var request = new CreateAnnotationRequest
+            {
+                PageNumber = annotation.PageNumber,
+                Type = annotation.Type,
+                X = annotation.X,
+                Y = annotation.Y,
+                Width = annotation.Width,
+                Height = annotation.Height,
+                Text = annotation.Text,
+                Color = annotation.Color,
+                Opacity = annotation.Opacity
+            };
+
+            var saved = await _annotationService.CreateAnnotationAsync(DocumentId, request);
+
+            // Add to the page's annotations collection
+            var page = Pages.FirstOrDefault(p => p.PageNumber == annotation.PageNumber);
+            page?.Annotations.Add(saved);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to save annotation: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Deletes an annotation.
+    /// </summary>
+    public async Task DeleteAnnotationAsync(Guid annotationId)
+    {
+        try
+        {
+            await _annotationService.DeleteAnnotationAsync(annotationId);
+
+            // Remove from page's annotations collection
+            foreach (var page in Pages)
+            {
+                var annotation = page.Annotations.FirstOrDefault(a => a.Id == annotationId);
+                if (annotation != null)
+                {
+                    page.Annotations.Remove(annotation);
+                    break;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to delete annotation: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Loads annotations for all pages.
+    /// </summary>
+    private async Task LoadAnnotationsAsync()
+    {
+        if (DocumentId == Guid.Empty)
+            return;
+
+        try
+        {
+            var annotations = await _annotationService.GetAnnotationsAsync(DocumentId);
+
+            foreach (var page in Pages)
+            {
+                page.Annotations.Clear();
+                foreach (var annotation in annotations.Where(a => a.PageNumber == page.PageNumber))
+                {
+                    page.Annotations.Add(annotation);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to load annotations: {ex.Message}");
+        }
     }
 
     /// <summary>
@@ -160,6 +303,9 @@ public partial class DocumentViewerViewModel : ViewModelBase
                 CurrentPage = 1;
                 await LoadPageAsync(Pages[0]);
             }
+
+            // 8. Load annotations for all pages
+            await LoadAnnotationsAsync();
         }
         catch (Exception ex)
         {

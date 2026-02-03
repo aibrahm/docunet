@@ -188,6 +188,10 @@ public partial class App : Application
         // Document rendering service (Phase 12)
         services.AddSingleton<IDocumentRenderService, DocumentRenderService>();
 
+        // Annotation service (Phase 12)
+        services.AddSingleton<ApiAnnotationService>();
+        services.AddSingleton<IAnnotationService>(sp => sp.GetRequiredService<ApiAnnotationService>());
+
         // MainWindowViewModel for navigation (Phase 12)
         services.AddSingleton<MainWindowViewModel>();
 

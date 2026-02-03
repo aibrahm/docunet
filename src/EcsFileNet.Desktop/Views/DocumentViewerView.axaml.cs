@@ -1,20 +1,27 @@
 using System;
 using System.Collections.Generic;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
+using EcsFileNet.Desktop.Controls;
 using EcsFileNet.Desktop.ViewModels;
+using EcsFileNet.Shared.DTOs;
 
 namespace EcsFileNet.Desktop.Views;
 
 /// <summary>
 /// Code-behind for the DocumentViewerView.
-/// Handles keyboard shortcuts and scroll-based page loading.
+/// Handles keyboard shortcuts, scroll-based page loading, and annotation events.
 /// </summary>
 public partial class DocumentViewerView : UserControl
 {
     private ScrollViewer? _scrollViewer;
     private DocumentViewerViewModel? _viewModel;
+    private ItemsControl? _pagesItemsControl;
+    private readonly List<AnnotationCanvas> _annotationCanvases = new();
 
     public DocumentViewerView()
     {
@@ -31,6 +38,7 @@ public partial class DocumentViewerView : UserControl
     private void OnLoaded(object? sender, RoutedEventArgs e)
     {
         _scrollViewer = this.FindControl<ScrollViewer>("PageScrollViewer");
+        _pagesItemsControl = this.FindControl<ItemsControl>("PagesItemsControl");
 
         if (_scrollViewer != null)
         {
@@ -40,7 +48,12 @@ public partial class DocumentViewerView : UserControl
         if (DataContext is DocumentViewerViewModel vm)
         {
             _viewModel = vm;
+            // Subscribe to pages collection changes to wire up annotation canvases
+            vm.Pages.CollectionChanged += OnPagesCollectionChanged;
         }
+
+        // Wire up annotation canvases after initial load
+        WireUpAnnotationCanvases();
     }
 
     private void OnUnloaded(object? sender, RoutedEventArgs e)
@@ -50,9 +63,70 @@ public partial class DocumentViewerView : UserControl
             _scrollViewer.ScrollChanged -= OnScrollChanged;
         }
 
+        if (_viewModel != null)
+        {
+            _viewModel.Pages.CollectionChanged -= OnPagesCollectionChanged;
+        }
+
+        // Unsubscribe from annotation canvas events
+        foreach (var canvas in _annotationCanvases)
+        {
+            canvas.AnnotationCreated -= OnAnnotationCreated;
+            canvas.AnnotationDeleted -= OnAnnotationDeleted;
+        }
+        _annotationCanvases.Clear();
+
         // Dispose resources when view is unloaded
         _viewModel?.Dispose();
         _viewModel = null;
+    }
+
+    private void OnPagesCollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        // Re-wire annotation canvases when pages change
+        // Use a dispatcher to ensure the visual tree is updated
+        Avalonia.Threading.Dispatcher.UIThread.Post(WireUpAnnotationCanvases);
+    }
+
+    private void WireUpAnnotationCanvases()
+    {
+        // Clear old subscriptions
+        foreach (var canvas in _annotationCanvases)
+        {
+            canvas.AnnotationCreated -= OnAnnotationCreated;
+            canvas.AnnotationDeleted -= OnAnnotationDeleted;
+        }
+        _annotationCanvases.Clear();
+
+        if (_pagesItemsControl == null)
+            return;
+
+        // Find all AnnotationCanvas controls in the visual tree
+        foreach (var canvas in _pagesItemsControl.GetVisualDescendants())
+        {
+            if (canvas is AnnotationCanvas annotationCanvas)
+            {
+                annotationCanvas.AnnotationCreated += OnAnnotationCreated;
+                annotationCanvas.AnnotationDeleted += OnAnnotationDeleted;
+                _annotationCanvases.Add(annotationCanvas);
+            }
+        }
+    }
+
+    private async void OnAnnotationCreated(object? sender, DocumentAnnotationDto annotation)
+    {
+        if (_viewModel == null)
+            return;
+
+        await _viewModel.SaveAnnotationAsync(annotation);
+    }
+
+    private async void OnAnnotationDeleted(object? sender, Guid annotationId)
+    {
+        if (_viewModel == null)
+            return;
+
+        await _viewModel.DeleteAnnotationAsync(annotationId);
     }
 
     private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
@@ -82,6 +156,9 @@ public partial class DocumentViewerView : UserControl
 
         // Load visible pages asynchronously
         _ = _viewModel.LoadVisiblePagesAsync(firstVisiblePage, lastVisiblePage);
+
+        // Re-wire annotation canvases as new pages become visible
+        WireUpAnnotationCanvases();
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
@@ -147,9 +224,27 @@ public partial class DocumentViewerView : UserControl
                 }
                 break;
 
+            case Key.A:
+                // Toggle annotation mode with Ctrl+A
+                if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+                {
+                    _viewModel.ToggleAnnotationModeCommand.Execute(null);
+                    e.Handled = true;
+                }
+                break;
+
             case Key.Escape:
-                _viewModel.CloseCommand.Execute(null);
-                e.Handled = true;
+                // Exit annotation mode first, then close if not in annotation mode
+                if (_viewModel.IsAnnotationMode)
+                {
+                    _viewModel.IsAnnotationMode = false;
+                    e.Handled = true;
+                }
+                else
+                {
+                    _viewModel.CloseCommand.Execute(null);
+                    e.Handled = true;
+                }
                 break;
         }
     }
@@ -164,6 +259,6 @@ public partial class DocumentViewerView : UserControl
         var estimatedPageHeight = firstPage.Height > 0 ? firstPage.Height + 20 : 400;
 
         var scrollTarget = ((_viewModel.CurrentPage - 1) * estimatedPageHeight);
-        _scrollViewer.Offset = new Avalonia.Vector(_scrollViewer.Offset.X, scrollTarget);
+        _scrollViewer.Offset = new Vector(_scrollViewer.Offset.X, scrollTarget);
     }
 }
