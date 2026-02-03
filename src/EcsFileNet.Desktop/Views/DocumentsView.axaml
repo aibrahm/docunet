@@ -7,9 +7,11 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="EcsFileNet.Desktop.Views.DocumentsView"
-             x:DataType="vm:DocumentsViewModel">
+             x:DataType="vm:DocumentsViewModel"
+             DragDrop.AllowDrop="True">
 
-    <Grid RowDefinitions="Auto,*">
+    <Panel>
+        <Grid RowDefinitions="Auto,*">
         <!-- Search Bar -->
         <Border Grid.Row="0" Padding="16" Background="#F0F0F0">
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -35,6 +37,10 @@
                         IsEnabled="{Binding !IsSearching}"/>
                 <Button Content="Refresh" Command="{Binding LoadDocumentsCommand}"/>
                 <Button Content="New" Command="{Binding NewDocumentCommand}"/>
+                <Button Content="Import Files"
+                        Command="{Binding ImportFilesFromPickerCommand}"
+                        IsEnabled="{Binding !IsImporting}"
+                        ToolTip.Tip="Import document files (or drag and drop)"/>
                 <TextBlock Text="{Binding SearchResultCount, StringFormat='Found {0} documents'}"
                            VerticalAlignment="Center"
                            Margin="8,0,0,0"
@@ -400,5 +406,25 @@
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"/>
         </Border>
-    </Grid>
+        </Grid>
+
+        <!-- Drop Overlay (visible when files are dragged over) -->
+        <Border x:Name="DropOverlay"
+                Background="#80007ACC"
+                IsVisible="False"
+                IsHitTestVisible="False"
+                CornerRadius="8">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="+"
+                           FontSize="48"
+                           Foreground="White"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="Drop files to import"
+                           Foreground="White"
+                           FontSize="18"
+                           Margin="0,12,0,0"
+                           HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Panel>
 </UserControl>
