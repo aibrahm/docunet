@@ -1,10 +1,15 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EcsFileNet.Desktop.Services;
 using EcsFileNet.Shared.DTOs;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using SkiaSharp;
 
 namespace EcsFileNet.Desktop.ViewModels;
 
@@ -15,6 +20,7 @@ public partial class DashboardViewModel : ViewModelBase
 {
     private readonly IAuthenticationService _authService;
     private readonly IDeadlineService? _deadlineService;
+    private readonly IAnalyticsService? _analyticsService;
 
     [ObservableProperty]
     private int _overdueCount;
@@ -40,10 +46,37 @@ public partial class DashboardViewModel : ViewModelBase
     [ObservableProperty]
     private string _welcomeMessage = "Welcome to ECS FileNet";
 
+    // Analytics summary stats
+    [ObservableProperty]
+    private int _totalDocuments;
+
+    [ObservableProperty]
+    private int _documentsThisMonth;
+
+    [ObservableProperty]
+    private int _documentsThisWeek;
+
+    // Chart series for LiveCharts2
+    [ObservableProperty]
+    private ISeries[] _stageSeries = [];
+
+    [ObservableProperty]
+    private ISeries[] _typeSeries = [];
+
+    [ObservableProperty]
+    private ISeries[] _sourceSeries = [];
+
+    [ObservableProperty]
+    private Axis[] _sourceXAxes = [];
+
+    [ObservableProperty]
+    private Axis[] _sourceYAxes = [];
+
     public DashboardViewModel()
     {
         _authService = ServiceLocator.GetService<IAuthenticationService>();
         _deadlineService = ServiceLocator.GetServiceOrDefault<IDeadlineService>();
+        _analyticsService = ServiceLocator.GetServiceOrDefault<IAnalyticsService>();
 
         // Set initial welcome message with user name
         WelcomeMessage = $"Welcome, {_authService.GetDisplayName()}!";
@@ -98,6 +131,71 @@ public partial class DashboardViewModel : ViewModelBase
             else
             {
                 WelcomeMessage = $"Welcome, {displayName}! All caught up.";
+            }
+
+            // Load analytics for charts
+            if (_analyticsService != null)
+            {
+                var analytics = await _analyticsService.GetOverviewAsync();
+                if (analytics != null)
+                {
+                    TotalDocuments = analytics.TotalDocuments;
+                    DocumentsThisMonth = analytics.DocumentsThisMonth;
+                    DocumentsThisWeek = analytics.DocumentsThisWeek;
+
+                    // Pie chart for workflow stages (excluding zero counts)
+                    StageSeries = analytics.ByStage
+                        .Where(s => s.Count > 0)
+                        .Select(s => new PieSeries<int>
+                        {
+                            Values = new[] { s.Count },
+                            Name = s.Stage,
+                            DataLabelsPaint = new SolidColorPaint(SKColors.White),
+                            DataLabelsSize = 12,
+                            DataLabelsPosition = LiveChartsCore.Measure.PolarLabelsPosition.Middle,
+                            DataLabelsFormatter = _ => $"{s.Stage}: {s.Count}"
+                        })
+                        .ToArray<ISeries>();
+
+                    // Bar chart for document types
+                    TypeSeries = new ISeries[]
+                    {
+                        new ColumnSeries<int>
+                        {
+                            Values = analytics.ByType.Select(t => t.Count).ToArray(),
+                            Name = "Documents",
+                            Fill = new SolidColorPaint(SKColor.Parse("#0078D4"))
+                        }
+                    };
+
+                    // Bar chart for top sources
+                    var topSources = analytics.TopSources.Take(5).ToList();
+                    SourceSeries = new ISeries[]
+                    {
+                        new RowSeries<int>
+                        {
+                            Values = topSources.Select(s => s.Count).ToArray(),
+                            Name = "Documents",
+                            Fill = new SolidColorPaint(SKColor.Parse("#107C10"))
+                        }
+                    };
+
+                    SourceYAxes = new Axis[]
+                    {
+                        new Axis
+                        {
+                            Labels = topSources.Select(s => s.EntityName.Length > 20
+                                ? s.EntityName[..17] + "..."
+                                : s.EntityName).ToArray(),
+                            TextSize = 11
+                        }
+                    };
+
+                    SourceXAxes = new Axis[]
+                    {
+                        new Axis { MinLimit = 0 }
+                    };
+                }
             }
         }
         catch (Exception ex)
