@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -97,6 +99,15 @@ public partial class DocumentsViewModel : ViewModelBase
     // Workflow panel (Phase 9)
     [ObservableProperty]
     private WorkflowPanelViewModel? _workflowPanel;
+
+    // File import (Phase 10)
+    [ObservableProperty]
+    private bool _isImporting;
+
+    /// <summary>
+    /// Action to open file picker for importing files (set by view).
+    /// </summary>
+    public Func<Task<IReadOnlyList<string>?>>? OpenFilePickerForImport { get; set; }
 
     // Extended metadata computed properties (Phase 8)
     /// <summary>
@@ -343,6 +354,87 @@ public partial class DocumentsViewModel : ViewModelBase
                 Documents[index] = updated;
                 SelectedDocument = updated;
             }
+        }
+    }
+
+    // File import methods (Phase 10)
+
+    /// <summary>
+    /// Opens file picker and imports selected files as new documents.
+    /// </summary>
+    [RelayCommand]
+    private async Task ImportFilesFromPickerAsync()
+    {
+        if (OpenFilePickerForImport == null) return;
+
+        var filePaths = await OpenFilePickerForImport();
+        if (filePaths != null && filePaths.Count > 0)
+        {
+            await ImportFilesAsync(filePaths);
+        }
+    }
+
+    /// <summary>
+    /// Imports multiple files as new documents.
+    /// Called by drag-drop handler or file picker.
+    /// </summary>
+    /// <param name="filePaths">List of file paths to import.</param>
+    public async Task ImportFilesAsync(IReadOnlyList<string> filePaths)
+    {
+        if (IsImporting || filePaths.Count == 0) return;
+
+        IsImporting = true;
+        try
+        {
+            // Get default category (first available)
+            var defaultCategory = Categories.FirstOrDefault();
+            if (defaultCategory == null)
+            {
+                // Try to load categories if not loaded yet
+                await LoadCategoriesAsync();
+                defaultCategory = Categories.FirstOrDefault();
+            }
+
+            if (defaultCategory == null)
+            {
+                Console.WriteLine("Cannot import files: No categories available");
+                return;
+            }
+
+            foreach (var filePath in filePaths)
+            {
+                try
+                {
+                    var fileName = Path.GetFileName(filePath);
+                    await using var stream = File.OpenRead(filePath);
+
+                    // Create a new document with the file as initial version
+                    var request = new CreateDocumentRequest(
+                        Subject: Path.GetFileNameWithoutExtension(filePath),
+                        CategoryId: defaultCategory.Id,
+                        Sender: null,
+                        ReceivedDate: DateTime.Today,
+                        IsOutgoing: false, // Default to incoming
+                        ParentDocumentId: null,
+                        InitialFileContent: stream,
+                        InitialFileName: fileName
+                    );
+
+                    await _documentService.CreateAsync(request);
+                }
+                catch (Exception ex)
+                {
+                    // Log error but continue with other files
+                    Console.WriteLine($"Failed to import {filePath}: {ex.Message}");
+                }
+            }
+
+            // Refresh document list
+            await LoadDocumentsAsync();
+        }
+        finally
+        {
+            IsImporting = false;
         }
     }
 }
