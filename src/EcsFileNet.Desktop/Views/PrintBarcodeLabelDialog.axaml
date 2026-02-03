@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
+        x:Class="EcsFileNet.Desktop.Views.PrintBarcodeLabelDialog"
+        x:DataType="vm:PrintBarcodeLabelViewModel"
+        Title="Print Barcode Label"
+        Width="450"
+        Height="350"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <Grid RowDefinitions="*,Auto" Margin="16">
+        <!-- Preview Area -->
+        <Border Grid.Row="0"
+                Background="#F5F5F5"
+                CornerRadius="4"
+                Padding="16"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Label Preview"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"/>
+
+                <!-- Loading indicator -->
+                <TextBlock Text="Loading preview..."
+                           IsVisible="{Binding IsLoading}"
+                           HorizontalAlignment="Center"
+                           FontStyle="Italic"
+                           Foreground="Gray"/>
+
+                <!-- Barcode label preview -->
+                <Image Source="{Binding LabelImage}"
+                       IsVisible="{Binding LabelImage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                       MaxWidth="400"
+                       MaxHeight="150"
+                       Stretch="Uniform"/>
+
+                <!-- Barcode text fallback when image not loaded -->
+                <StackPanel IsVisible="{Binding LabelImage, Converter={x:Static ObjectConverters.IsNull}}"
+                            HorizontalAlignment="Center"
+                            Spacing="4">
+                    <TextBlock Text="{Binding Barcode}"
+                               FontFamily="Consolas"
+                               FontSize="18"
+                               HorizontalAlignment="Center"
+                               IsVisible="{Binding !IsLoading}"/>
+                    <TextBlock Text="{Binding Subject}"
+                               FontSize="11"
+                               Foreground="Gray"
+                               TextWrapping="Wrap"
+                               MaxWidth="350"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               IsVisible="{Binding !IsLoading}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="8"
+                    Margin="0,16,0,0">
+            <Button Content="Save Label..."
+                    Command="{Binding SaveLabelCommand}"
+                    CommandParameter="{Binding $parent[Window]}"
+                    IsDefault="True"/>
+            <Button Content="Cancel"
+                    Command="{Binding CancelCommand}"
+                    CommandParameter="{Binding $parent[Window]}"
+                    IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

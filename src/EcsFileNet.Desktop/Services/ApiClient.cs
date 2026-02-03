@@ -113,6 +113,17 @@ public class ApiClient
     }
 
     /// <summary>
+    /// Performs a GET request and returns the response as byte array.
+    /// </summary>
+    public async Task<byte[]?> GetBytesAsync(string endpoint, CancellationToken ct = default)
+    {
+        var response = await _httpClient.GetAsync(endpoint, ct);
+        if (!response.IsSuccessStatusCode)
+            return null;
+        return await response.Content.ReadAsByteArrayAsync(ct);
+    }
+
+    /// <summary>
     /// Performs a POST request with multipart form data (file upload).
     /// </summary>
     public async Task<T?> PostFileAsync<T>(string endpoint, Stream fileContent, string fileName,
