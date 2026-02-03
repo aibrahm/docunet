@@ -22,7 +22,7 @@ None (no matching expertise files available)
 - [x] **Phase 8: Extended Metadata** - Document types, urgency, confidentiality, responsible persons, deadlines ✓
 - [x] **Phase 9: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking ✓
 - [x] **Phase 10: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop ✓
-- [ ] **Phase 11: Barcode System** - Generation, printing, scanning, instant retrieval
+- [x] **Phase 11: Barcode System** - Generation, printing, scanning, instant retrieval ✓
 - [ ] **Phase 12: Document Viewer** - In-app viewer, annotations, QR codes
 - [ ] **Phase 13: Electronic Signatures** - Signature roles, placement, routing, verification
 - [ ] **Phase 14: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics
@@ -170,19 +170,24 @@ None (no matching expertise files available)
 - Single page creates document with version
 - Multiple pages create document with attachments
 
-### Phase 11: Barcode System
+### Phase 11: Barcode System ✓ COMPLETE
 **Goal**: Barcode generation, printing, and scanning for document tracking
 **Depends on**: Phase 7
-**Research**: Likely (barcode libraries)
-**Research topics**: Barcode generation libraries (.NET), barcode scanning, label printing
-**Plans**: TBD
-**Key features**:
-- Auto-generate unique barcode on registration
-- Barcode = internal document number
-- Print barcode labels
-- Scan via dedicated scanners
-- Scan via mobile camera
-- Instant document retrieval by barcode
+**Research**: Complete (ZXing.Net for barcode generation/reading)
+**Plans**: 4/4 complete
+- 11-01: Barcode field and auto-generation (Document.Barcode, ECS-YYYY-NNNNNN format) ✓
+- 11-02: Barcode service (ZXing.Net, Code 128 generation, label printing) ✓
+- 11-03: Barcode API (search endpoint, image generation endpoints) ✓
+- 11-04: Desktop UI (barcode search, display, print label dialog) ✓
+**Completed**: 2026-02-02
+**Key features implemented**:
+- Auto-generate unique barcode on document registration (ECS-YYYY-NNNNNN format)
+- Code 128 barcode format (industry standard, alphanumeric)
+- ZXing.Net with SkiaSharp for cross-platform barcode generation
+- Barcode search field in toolbar for instant document retrieval
+- Barcode display in document detail panel
+- Print Label dialog with preview and save-to-file
+- API endpoints for barcode image generation
 
 ### Phase 12: Document Viewer
 **Goal**: In-app viewer with annotations and QR codes
@@ -272,7 +277,7 @@ None (no matching expertise files available)
 | 8. Extended Metadata | 3/3 | Complete ✓ | 2026-01-26 |
 | 9. Workflow Engine | 4/4 | Complete ✓ | 2026-02-02 |
 | 10. Scanner Integration | 4/4 | Complete ✓ | 2026-02-02 |
-| 11. Barcode System | 0/TBD | Not started | - |
+| 11. Barcode System | 4/4 | Complete ✓ | 2026-02-02 |
 | 12. Document Viewer | 0/TBD | Not started | - |
 | 13. Electronic Signatures | 0/TBD | Not started | - |
 | 14. Dashboard & Analytics | 0/TBD | Not started | - |

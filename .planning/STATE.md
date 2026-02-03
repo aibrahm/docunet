@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 10 complete — Ready for Phase 11 (Barcode System)
+**Current focus:** Phase 11 complete — Ready for Phase 12 (Document Viewer)
 
 ## Current Position
 
-Phase: 10 of 17 (Scanner Integration - COMPLETE)
+Phase: 11 of 17 (Barcode System - COMPLETE)
 Plan: 4 of 4 in current phase
 Status: Complete
-Last activity: 2026-02-02 — Completed Phase 10 via parallel execution (4 plans)
+Last activity: 2026-02-02 — Completed Phase 11 via parallel execution (4 plans)
 
-Progress: ██████░░░░ 62%
+Progress: ███████░░░ 65%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 28
+- Total plans completed: 32
 - Average duration: 7 min
-- Total execution time: 183 min
+- Total execution time: 203 min
 
 **By Phase:**
 
@@ -37,9 +37,10 @@ Progress: ██████░░░░ 62%
 | 8. Extended Metadata | 3 | 32 min | 11 min |
 | 9. Workflow Engine | 4 | 20 min | 5 min |
 | 10. Scanner Integration | 4 | 20 min | 5 min |
+| 11. Barcode System | 4 | 20 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 09-04 (5m), 10-01 (5m), 10-02 (5m), 10-03 (5m), 10-04 (5m)
+- Last 5 plans: 10-04 (5m), 11-01 (5m), 11-02 (5m), 11-03 (5m), 11-04 (15m)
 - Trend: Parallel execution via subagents efficient
 
 ## Accumulated Context
@@ -86,6 +87,9 @@ Recent decisions affecting current work:
 - Platform-aware scanner DI registration following auth service pattern
 - Single scanned page creates single document; multiple pages create document with attachments
 - Drag-drop file import to DocumentsView with visual drop overlay
+- ZXing.Net.Bindings.SkiaSharp for cross-platform barcode generation (Code 128)
+- Barcode format: ECS-YYYY-NNNNNN (year-prefixed, zero-padded sequence)
+- Save-to-file for barcode label printing (native printing deferred)
 
 ### Deferred Issues
 
@@ -98,6 +102,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-02
-Stopped at: Completed Phase 10 (Scanner Integration) via parallel subagent execution
+Stopped at: Completed Phase 11 (Barcode System) via parallel subagent execution
 Resume file: None
-Next up: Plan Phase 11 (Barcode System)
+Next up: Plan Phase 12 (Document Viewer)
