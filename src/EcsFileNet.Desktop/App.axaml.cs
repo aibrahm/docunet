@@ -208,6 +208,10 @@ public partial class App : Application
         services.AddSingleton<ApiSignatureService>();
         services.AddSingleton<ISignatureService>(sp => sp.GetRequiredService<ApiSignatureService>());
 
+        // Analytics service for dashboard (Phase 14)
+        services.AddSingleton<ApiAnalyticsService>();
+        services.AddSingleton<IAnalyticsService>(sp => sp.GetRequiredService<ApiAnalyticsService>());
+
         // MainWindowViewModel for navigation (Phase 12)
         services.AddSingleton<MainWindowViewModel>();
 
