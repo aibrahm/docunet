@@ -110,6 +110,9 @@ builder.Services.AddScoped<ISearchService, SearchService>();
 builder.Services.AddScoped<IDocumentLinkingService, DocumentLinkingService>();
 builder.Services.AddScoped<ISourceEntityService, SourceEntityService>();
 
+// Barcode service
+builder.Services.AddSingleton<IBarcodeService, BarcodeService>();
+
 var app = builder.Build();
 
 // Configure pipeline
