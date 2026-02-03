@@ -93,7 +93,14 @@
                     IsVisible="{Binding SelectedDocument, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <ScrollViewer>
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Document Details" FontSize="18" FontWeight="Bold"/>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Document Details" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1"
+                                    Content="View Document"
+                                    Command="{Binding OpenDocumentViewerCommand}"
+                                    Padding="12,6"
+                                    ToolTip.Tip="Open document in viewer"/>
+                        </Grid>
 
                         <!-- Workflow Stage and Classification Badges -->
                         <StackPanel Orientation="Horizontal" Spacing="8">

@@ -212,6 +212,9 @@ public partial class DocumentsViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsOverdue));
         OnPropertyChanged(nameof(HasFollowUp));
 
+        // Notify that OpenDocumentViewer command availability may have changed
+        OpenDocumentViewerCommand.NotifyCanExecuteChanged();
+
         // Load related documents asynchronously
         _ = LoadRelatedDocumentsAsync();
 
@@ -536,6 +539,42 @@ public partial class DocumentsViewModel : ViewModelBase
         {
             await ImportFilesAsync(filePaths);
         }
+    }
+
+    // Document Viewer methods (Phase 12)
+
+    /// <summary>
+    /// Opens the document viewer for the selected document.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanOpenDocumentViewer))]
+    private void OpenDocumentViewer()
+    {
+        if (SelectedDocument == null) return;
+
+        // Navigate to viewer via MainWindowViewModel
+        var mainVm = ServiceLocator.GetService<MainWindowViewModel>();
+        var viewerVm = new DocumentViewerViewModel();
+        viewerVm.CloseAction = () => mainVm.CurrentView = this;
+        mainVm.CurrentView = viewerVm;
+
+        // Start loading document
+        _ = viewerVm.LoadDocumentCommand.ExecuteAsync(SelectedDocument.Id);
+    }
+
+    private bool CanOpenDocumentViewer()
+    {
+        if (SelectedDocument == null) return false;
+
+        // Check if document has a version with renderable MIME type
+        var latestVersion = SelectedDocument.Versions
+            .OrderByDescending(v => v.VersionNumber)
+            .FirstOrDefault();
+
+        if (latestVersion == null || string.IsNullOrEmpty(latestVersion.MimeType))
+            return false;
+
+        var renderService = ServiceLocator.GetService<IDocumentRenderService>();
+        return renderService?.CanRender(latestVersion.MimeType) == true;
     }
 
     /// <summary>
