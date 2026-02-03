@@ -116,10 +116,14 @@ public class DocumentService : IDocumentService
         // Generate reference number
         var referenceNumber = await GenerateReferenceNumberAsync(request.IsOutgoing);
 
+        // Generate barcode (format: ECS-YYYY-NNNNNN where NNNNNN is zero-padded sequence)
+        var barcode = await GenerateBarcodeAsync();
+
         var document = new Document
         {
             Id = Guid.NewGuid(),
             ReferenceNumber = referenceNumber,
+            Barcode = barcode,
             Subject = request.Subject,
             CategoryId = request.CategoryId,
             Sender = request.Sender,
@@ -509,6 +513,35 @@ public class DocumentService : IDocumentService
 
         var newSeq = maxSeq + 1;
         return $"{newSeq}/{suffix}";
+    }
+
+    /// <summary>
+    /// Generates a unique barcode for a new document.
+    /// Format: ECS-YYYY-NNNNNN (e.g., ECS-2026-000001)
+    /// </summary>
+    private async Task<string> GenerateBarcodeAsync()
+    {
+        var year = DateTime.UtcNow.Year;
+        var prefix = $"ECS-{year}-";
+
+        // Get highest barcode number for current year
+        var lastBarcode = await _dbContext.Documents
+            .Where(d => d.Barcode != null && d.Barcode.StartsWith(prefix))
+            .OrderByDescending(d => d.Barcode)
+            .Select(d => d.Barcode)
+            .FirstOrDefaultAsync();
+
+        int nextNumber = 1;
+        if (lastBarcode != null)
+        {
+            var numberPart = lastBarcode.Substring(prefix.Length);
+            if (int.TryParse(numberPart, out var lastNumber))
+            {
+                nextNumber = lastNumber + 1;
+            }
+        }
+
+        return $"{prefix}{nextNumber:D6}";
     }
 
     /// <summary>

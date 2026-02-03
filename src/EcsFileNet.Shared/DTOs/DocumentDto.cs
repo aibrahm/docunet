@@ -11,6 +11,7 @@ public record DocumentDto
 {
     public Guid Id { get; init; }
     public string ReferenceNumber { get; init; } = string.Empty;
+    public string? Barcode { get; init; }
     public string Subject { get; init; } = string.Empty;
     public string? Content { get; init; }
     public int CategoryId { get; init; }
@@ -57,6 +58,7 @@ public record DocumentDto
         {
             Id = document.Id,
             ReferenceNumber = document.ReferenceNumber,
+            Barcode = document.Barcode,
             Subject = document.Subject,
             Content = document.Content,
             CategoryId = document.CategoryId,
