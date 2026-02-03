@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="EcsFileNet.Desktop.Controls.SignaturePadControl"
+             Background="White"
+             MinWidth="400"
+             MinHeight="150">
+
+  <Grid RowDefinitions="*,Auto">
+    <!-- Drawing canvas -->
+    <Border Grid.Row="0"
+            BorderBrush="#CCCCCC"
+            BorderThickness="1"
+            CornerRadius="4"
+            Background="White"
+            Margin="0,0,0,8">
+      <Canvas x:Name="SignatureCanvas"
+              Background="Transparent"
+              Cursor="Cross" />
+    </Border>
+
+    <!-- Signature line hint -->
+    <Line Grid.Row="0"
+          StartPoint="20,130"
+          EndPoint="380,130"
+          Stroke="#E0E0E0"
+          StrokeThickness="1"
+          StrokeDashArray="4,2"
+          IsHitTestVisible="False"
+          VerticalAlignment="Bottom"
+          Margin="0,0,0,28" />
+
+    <!-- X marker for signature start -->
+    <TextBlock Grid.Row="0"
+               Text="X"
+               FontSize="14"
+               Foreground="#AAAAAA"
+               VerticalAlignment="Bottom"
+               HorizontalAlignment="Left"
+               Margin="8,0,0,24"
+               IsHitTestVisible="False" />
+
+    <!-- Controls -->
+    <StackPanel Grid.Row="1"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Spacing="8">
+      <Button x:Name="ClearButton"
+              Content="Clear"
+              Padding="16,6"
+              Click="OnClearClick" />
+    </StackPanel>
+  </Grid>
+</UserControl>
