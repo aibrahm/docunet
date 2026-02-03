@@ -75,4 +75,22 @@ public class SearchController : ControllerBase
         var isAvailable = await _searchService.IsAvailableAsync();
         return Ok(isAvailable);
     }
+
+    /// <summary>
+    /// Find document by barcode (instant lookup).
+    /// </summary>
+    /// <param name="barcode">The barcode to search for.</param>
+    /// <returns>Document if found, 404 if not found.</returns>
+    [HttpGet("barcode/{barcode}")]
+    [ProducesResponseType(typeof(DocumentDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DocumentDto>> FindByBarcode(string barcode)
+    {
+        var document = await _searchService.FindByBarcodeAsync(barcode);
+
+        if (document == null)
+            return NotFound(new { message = $"No document found with barcode: {barcode}" });
+
+        return Ok(DocumentDto.FromEntity(document));
+    }
 }
