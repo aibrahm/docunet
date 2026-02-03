@@ -11,6 +11,8 @@ using EcsFileNet.Desktop.Data;
 using EcsFileNet.Desktop.Services;
 using EcsFileNet.Desktop.ViewModels;
 using EcsFileNet.Desktop.Views;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,6 +34,13 @@ public partial class App : Application
     {
         // Configure services
         ConfigureServices();
+
+        // Configure LiveCharts2 with SkiaSharp rendering
+        LiveCharts.Configure(config =>
+            config
+                .AddSkiaSharp()
+                .AddDefaultMappers()
+        );
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
