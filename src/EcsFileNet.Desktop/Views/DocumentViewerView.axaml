@@ -1,0 +1,146 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="EcsFileNet.Desktop.Views.DocumentViewerView"
+             x:DataType="vm:DocumentViewerViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Toolbar: Title, Zoom, Navigation -->
+        <Border Grid.Row="0" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
+                Padding="10" BorderThickness="0,0,0,1" BorderBrush="Gray">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <!-- Close button -->
+                <Button Grid.Column="0" Content="Back" Command="{Binding CloseCommand}" Padding="12,6" />
+
+                <!-- Document title -->
+                <TextBlock Grid.Column="1" Text="{Binding DocumentTitle}"
+                           VerticalAlignment="Center" Margin="16,0"
+                           FontWeight="SemiBold" FontSize="14"
+                           TextTrimming="CharacterEllipsis" />
+
+                <!-- Zoom controls -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                    <Button Content="-" Command="{Binding ZoomOutCommand}" Width="32" Height="32" />
+                    <TextBlock Text="{Binding ZoomLevel, StringFormat='{}{0:P0}'}"
+                               VerticalAlignment="Center" Width="50" TextAlignment="Center" />
+                    <Button Content="+" Command="{Binding ZoomInCommand}" Width="32" Height="32" />
+                </StackPanel>
+
+                <!-- Page navigation -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="5" Margin="20,0,0,0" VerticalAlignment="Center">
+                    <Button Content="&lt;" Command="{Binding GoToPreviousPageCommand}" Width="32" Height="32" />
+                    <TextBox Text="{Binding CurrentPage}" Width="50" TextAlignment="Center"
+                             VerticalContentAlignment="Center" />
+                    <TextBlock Text="{Binding TotalPages, StringFormat='/ {0}'}"
+                               VerticalAlignment="Center" />
+                    <Button Content="&gt;" Command="{Binding GoToNextPageCommand}" Width="32" Height="32" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Page display area -->
+        <ScrollViewer x:Name="PageScrollViewer"
+                      Grid.Row="1"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      Background="#404040">
+            <Panel>
+                <!-- Error message -->
+                <Border IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Background="#80000000"
+                        Padding="20"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        CornerRadius="8">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="White"
+                               FontSize="16"
+                               TextWrapping="Wrap"
+                               MaxWidth="400" />
+                </Border>
+
+                <!-- Loading indicator for initial load -->
+                <StackPanel IsVisible="{Binding IsLoading}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="12">
+                    <ProgressBar IsIndeterminate="True" Width="100" />
+                    <TextBlock Text="Loading document..."
+                               Foreground="White"
+                               FontSize="14"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Pages container -->
+                <ItemsControl ItemsSource="{Binding Pages}"
+                              Margin="20"
+                              HorizontalAlignment="Center"
+                              IsVisible="{Binding !IsLoading}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Vertical" Spacing="20" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PageViewModel">
+                            <Border Background="White"
+                                    BoxShadow="0 2 10 0 #40000000"
+                                    HorizontalAlignment="Center"
+                                    MinWidth="200"
+                                    MinHeight="200">
+                                <Panel>
+                                    <!-- Loading indicator for this page -->
+                                    <StackPanel IsVisible="{Binding IsLoading}"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Spacing="8">
+                                        <ProgressBar IsIndeterminate="True" Width="60" />
+                                        <TextBlock Text="Loading page..."
+                                                   FontSize="12"
+                                                   Foreground="Gray"
+                                                   HorizontalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <!-- Page image -->
+                                    <Image Source="{Binding Bitmap}"
+                                           Width="{Binding Width}"
+                                           Height="{Binding Height}"
+                                           IsVisible="{Binding Bitmap, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                           Stretch="None" />
+
+                                    <!-- Page number overlay -->
+                                    <Border Background="#80000000"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Bottom"
+                                            Padding="8,4"
+                                            Margin="5"
+                                            CornerRadius="4">
+                                        <TextBlock Text="{Binding PageNumber}"
+                                                   Foreground="White"
+                                                   FontSize="11" />
+                                    </Border>
+                                </Panel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Panel>
+        </ScrollViewer>
+
+        <!-- Status bar -->
+        <Border Grid.Row="2" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
+                Padding="10,5" BorderThickness="0,1,0,0" BorderBrush="Gray">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding CurrentPage, StringFormat='Page {0}'}"
+                           VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ZoomLevel, StringFormat='Zoom: {0:P0}'}"
+                           VerticalAlignment="Center"
+                           Foreground="Gray" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
