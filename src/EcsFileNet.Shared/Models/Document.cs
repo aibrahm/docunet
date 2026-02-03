@@ -220,4 +220,9 @@ public class Document
     /// Workflow comments for this document.
     /// </summary>
     public ICollection<WorkflowComment> WorkflowComments { get; set; } = new List<WorkflowComment>();
+
+    /// <summary>
+    /// Annotations for this document (highlights, notes, rectangles, etc.).
+    /// </summary>
+    public ICollection<DocumentAnnotation> Annotations { get; set; } = new List<DocumentAnnotation>();
 }
