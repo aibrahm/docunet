@@ -180,6 +180,7 @@ public class ApiDocumentService : IDocumentService
     {
         Id = dto.Id,
         ReferenceNumber = dto.ReferenceNumber,
+        Barcode = dto.Barcode,
         Subject = dto.Subject,
         Content = dto.Content,
         CategoryId = dto.CategoryId,
