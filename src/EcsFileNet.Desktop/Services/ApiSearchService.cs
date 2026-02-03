@@ -50,10 +50,31 @@ public class ApiSearchService : ISearchService
         }
     }
 
+    /// <inheritdoc />
+    public async Task<Document?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(barcode))
+            return null;
+
+        try
+        {
+            var dto = await _apiClient.GetAsync<DocumentDto>(
+                $"api/search/barcode/{Uri.EscapeDataString(barcode)}",
+                cancellationToken);
+
+            return dto == null ? null : MapToDocument(dto);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     private static Document MapToDocument(DocumentDto dto) => new()
     {
         Id = dto.Id,
         ReferenceNumber = dto.ReferenceNumber,
+        Barcode = dto.Barcode,
         Subject = dto.Subject,
         Content = dto.Content,
         CategoryId = dto.CategoryId,

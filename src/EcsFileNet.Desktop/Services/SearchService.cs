@@ -46,6 +46,20 @@ public class SearchService : ISearchService
     }
 
     /// <inheritdoc />
+    public async Task<Document?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(barcode))
+            return null;
+
+        return await _dbContext.Documents
+            .AsNoTracking()
+            .Include(d => d.Category)
+            .Include(d => d.Versions)
+            .Include(d => d.Attachments)
+            .FirstOrDefaultAsync(d => d.Barcode == barcode, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Document>> SearchAsync(
         string query,
         int? categoryId = null,

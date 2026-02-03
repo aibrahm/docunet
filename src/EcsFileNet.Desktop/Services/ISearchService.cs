@@ -30,4 +30,12 @@ public interface ISearchService
     /// </summary>
     /// <returns>True if FTS catalog exists and is populated.</returns>
     Task<bool> IsAvailableAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Finds a document by its barcode (exact match).
+    /// </summary>
+    /// <param name="barcode">The barcode to search for.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The document if found, null otherwise.</returns>
+    Task<Document?> FindByBarcodeAsync(string barcode, CancellationToken cancellationToken = default);
 }
