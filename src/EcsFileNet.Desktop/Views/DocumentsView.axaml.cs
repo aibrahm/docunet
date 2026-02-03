@@ -31,6 +31,7 @@ public partial class DocumentsView : UserControl
                 vm.ShowNewDocumentDialog = ShowNewDocumentDialogAsync;
                 vm.ShowLinkDocumentDialog = ShowLinkDocumentDialogAsync;
                 vm.OpenFilePickerForImport = OpenFilePickerForImportAsync;
+                vm.OwnerWindow = TopLevel.GetTopLevel(this) as Window;
             }
         };
     }

@@ -37,6 +37,10 @@
                         IsEnabled="{Binding !IsSearching}"/>
                 <Button Content="Refresh" Command="{Binding LoadDocumentsCommand}"/>
                 <Button Content="New" Command="{Binding NewDocumentCommand}"/>
+                <Button Content="Scan"
+                        Command="{Binding ScanDocumentCommand}"
+                        IsEnabled="{Binding !IsImporting}"
+                        ToolTip.Tip="Scan document using connected scanner"/>
                 <Button Content="Import Files"
                         Command="{Binding ImportFilesFromPickerCommand}"
                         IsEnabled="{Binding !IsImporting}"
