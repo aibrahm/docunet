@@ -24,7 +24,7 @@ None (no matching expertise files available)
 - [x] **Phase 10: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop ✓
 - [x] **Phase 11: Barcode System** - Generation, printing, scanning, instant retrieval ✓
 - [x] **Phase 12: Document Viewer** - In-app viewer, annotations, QR codes ✓
-- [ ] **Phase 13: Electronic Signatures** - Signature roles, placement, routing, verification
+- [x] **Phase 13: Electronic Signatures** - Signature roles, placement, routing, verification ✓
 - [ ] **Phase 14: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics
 - [ ] **Phase 15: Bilingual UI** - RTL support, Arabic/English switching
 - [ ] **Phase 16: Archiving** - Archive module, preservation, retrieval
@@ -210,19 +210,26 @@ None (no matching expertise files available)
 - QR code generation with document barcode
 - Save QR code as PNG for printing
 
-### Phase 13: Electronic Signatures
+### Phase 13: Electronic Signatures ✓ COMPLETE
 **Goal**: Digital signature workflow with role-based signing
 **Depends on**: Phase 9
-**Research**: Likely (e-signature standards)
-**Research topics**: Digital signature libraries, PDF signing, signature verification
-**Plans**: TBD
-**Key features**:
-- Define signature requirement per document
+**Research**: Not needed (drawing-based signatures, database storage)
+**Plans**: 4/4 complete
+- 13-01: Signature data model (SignatureRole, SignatureStatus, DocumentSignature entity, migration) ✓
+- 13-02: Signature service & API (ISignatureService, SignatureService, SignaturesController) ✓
+- 13-03: SignaturePadControl (stroke capture, PNG export) ✓
+- 13-04: Desktop UI integration (SignaturePanelView, SignDocumentDialog, RejectSignatureDialog) ✓
+**Completed**: 2026-02-03
+**Key features implemented**:
 - Signature roles: Minister, Director General, Department Head, Officer
-- Signature placement: First page or all pages
-- Signature metadata: Name, email, phone, notes
-- Signature routing workflow
-- Verification and audit
+- Signature requirements with order index for sequential signing
+- Signature placement (X, Y, Width, Height, PageNumber)
+- SignaturePadControl for handwritten signature capture
+- Signature status workflow: Pending → Signed/Rejected
+- SignaturePanelView in document detail with summary stats
+- SignDocumentDialog for capturing signatures with signer details
+- RejectSignatureDialog for declining signatures with reason
+- API endpoints for full signature lifecycle management
 
 ### Phase 14: Dashboard & Analytics
 **Goal**: At-a-glance status, visual analytics, and alerts
@@ -288,7 +295,7 @@ None (no matching expertise files available)
 | 10. Scanner Integration | 4/4 | Complete ✓ | 2026-02-02 |
 | 11. Barcode System | 4/4 | Complete ✓ | 2026-02-02 |
 | 12. Document Viewer | 4/4 | Complete ✓ | 2026-02-03 |
-| 13. Electronic Signatures | 0/TBD | Not started | - |
+| 13. Electronic Signatures | 4/4 | Complete ✓ | 2026-02-03 |
 | 14. Dashboard & Analytics | 0/TBD | Not started | - |
 | 15. Bilingual UI | 0/TBD | Not started | - |
 | 16. Archiving | 0/TBD | Not started | - |
