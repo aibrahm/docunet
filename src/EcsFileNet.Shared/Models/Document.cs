@@ -19,6 +19,12 @@ public class Document
     public string ReferenceNumber { get; set; } = string.Empty;
 
     /// <summary>
+    /// Unique barcode for physical document tracking (Code 128 format).
+    /// Auto-generated on registration, corresponds to internal document number.
+    /// </summary>
+    public string? Barcode { get; set; }
+
+    /// <summary>
     /// Document subject/title.
     /// </summary>
     public string Subject { get; set; } = string.Empty;
