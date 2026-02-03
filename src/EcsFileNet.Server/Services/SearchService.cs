@@ -186,6 +186,20 @@ WHERE FREETEXT((d.Content, d.Subject), {0})";
         return results;
     }
 
+    /// <inheritdoc />
+    public async Task<Document?> FindByBarcodeAsync(string barcode)
+    {
+        if (string.IsNullOrWhiteSpace(barcode))
+            return null;
+
+        return await _dbContext.Documents
+            .Include(d => d.Category)
+            .Include(d => d.Versions)
+            .Include(d => d.Attachments)
+            .Include(d => d.SourceEntity)
+            .FirstOrDefaultAsync(d => d.Barcode == barcode);
+    }
+
     /// <summary>
     /// Gets all documents with optional category and status filters (no search query).
     /// </summary>
