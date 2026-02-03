@@ -25,7 +25,7 @@ None (no matching expertise files available)
 - [x] **Phase 11: Barcode System** - Generation, printing, scanning, instant retrieval ✓
 - [x] **Phase 12: Document Viewer** - In-app viewer, annotations, QR codes ✓
 - [x] **Phase 13: Electronic Signatures** - Signature roles, placement, routing, verification ✓
-- [ ] **Phase 14: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics
+- [x] **Phase 14: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics ✓
 - [ ] **Phase 15: Bilingual UI** - RTL support, Arabic/English switching
 - [ ] **Phase 16: Archiving** - Archive module, preservation, retrieval
 - [ ] **Phase 17: System Operations** - Audit trail, backups, server packaging, deployment
@@ -231,17 +231,25 @@ None (no matching expertise files available)
 - RejectSignatureDialog for declining signatures with reason
 - API endpoints for full signature lifecycle management
 
-### Phase 14: Dashboard & Analytics
+### Phase 14: Dashboard & Analytics ✓ COMPLETE
 **Goal**: At-a-glance status, visual analytics, and alerts
 **Depends on**: Phase 9
 **Research**: Unlikely (standard charting)
-**Plans**: TBD
-**Key features**:
-- Pending document count on login
-- Visual charts (pending, approved, response times)
-- Document flow analytics
-- Overdue document alerts
-- Department-level statistics
+**Plans**: 4/4 complete
+- 14-01: Analytics data model and server API (DTOs, AnalyticsService, AnalyticsController) ✓
+- 14-02: LiveCharts2 charting library integration ✓
+- 14-03: Desktop client analytics service (IAnalyticsService, ApiAnalyticsService) ✓
+- 14-04: Dashboard visual charts (pie chart, bar charts) ✓
+**Completed**: 2026-02-03
+**Key features implemented**:
+- AnalyticsService with workflow stage, document type, source entity aggregations
+- Processing time metrics from WorkflowTransition table
+- LiveCharts2.SkiaSharpView.Avalonia for cross-platform charts
+- Dashboard statistics row: Total/This Month/This Week counts
+- Pie chart for workflow stage distribution
+- Column chart for document types (Incoming/Outgoing/Internal)
+- Horizontal bar chart for top source entities
+- Graceful degradation when analytics unavailable
 
 ### Phase 15: Bilingual UI
 **Goal**: Full Arabic RTL support with language switching
@@ -296,7 +304,7 @@ None (no matching expertise files available)
 | 11. Barcode System | 4/4 | Complete ✓ | 2026-02-02 |
 | 12. Document Viewer | 4/4 | Complete ✓ | 2026-02-03 |
 | 13. Electronic Signatures | 4/4 | Complete ✓ | 2026-02-03 |
-| 14. Dashboard & Analytics | 0/TBD | Not started | - |
+| 14. Dashboard & Analytics | 4/4 | Complete ✓ | 2026-02-03 |
 | 15. Bilingual UI | 0/TBD | Not started | - |
 | 16. Archiving | 0/TBD | Not started | - |
 | 17. System Operations | 0/TBD | Not started | - |
