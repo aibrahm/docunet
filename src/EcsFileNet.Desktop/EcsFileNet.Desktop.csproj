@@ -48,6 +48,8 @@
     <PackageReference Include="NTwain" Version="3.7.2" Condition="'$(OS)' == 'Windows_NT'" />
     <PackageReference Include="PdfPig" Version="0.1.13" />
     <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" Version="0.16.14" />
+    <PackageReference Include="PDFtoImage" Version="5.2.0" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.6" />
   </ItemGroup>
 
   <ItemGroup>
