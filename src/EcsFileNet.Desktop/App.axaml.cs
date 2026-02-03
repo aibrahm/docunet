@@ -170,6 +170,18 @@ public partial class App : Application
         services.AddSingleton<ApiDeadlineService>();
         services.AddSingleton<IDeadlineService>(sp => sp.GetRequiredService<ApiDeadlineService>());
 
+        // Scanner service - platform aware (Phase 10)
+        // Windows: TWAIN scanner integration
+        // Other platforms: File picker fallback
+        if (OperatingSystem.IsWindows())
+        {
+            services.AddSingleton<IScannerService, TwainScannerService>();
+        }
+        else
+        {
+            services.AddSingleton<IScannerService, FallbackScannerService>();
+        }
+
         // Note: OCR, text extraction, and keyword services are server-side in API mode
         // They are not needed in the desktop client
     }
@@ -232,6 +244,18 @@ public partial class App : Application
 
         // Register document linking service (scoped - uses DbContext)
         services.AddScoped<IDocumentLinkingService, DocumentLinkingService>();
+
+        // Scanner service - platform aware (Phase 10)
+        // Windows: TWAIN scanner integration
+        // Other platforms: File picker fallback
+        if (OperatingSystem.IsWindows())
+        {
+            services.AddSingleton<IScannerService, TwainScannerService>();
+        }
+        else
+        {
+            services.AddSingleton<IScannerService, FallbackScannerService>();
+        }
     }
 
     private void DisableAvaloniaDataAnnotationValidation()
