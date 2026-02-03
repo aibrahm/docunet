@@ -30,6 +30,9 @@ public class EcsFileNetDbContext : DbContext
     // Annotation DbSet
     public DbSet<DocumentAnnotation> DocumentAnnotations => Set<DocumentAnnotation>();
 
+    // Signature DbSet
+    public DbSet<DocumentSignature> DocumentSignatures => Set<DocumentSignature>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -412,6 +415,43 @@ public class EcsFileNetDbContext : DbContext
                 .WithMany(d => d.Annotations)
                 .HasForeignKey(e => e.DocumentId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Configure DocumentSignature entity
+        modelBuilder.Entity<DocumentSignature>(entity =>
+        {
+            entity.HasKey(s => s.Id);
+
+            entity.HasOne(s => s.Document)
+                .WithMany(d => d.Signatures)
+                .HasForeignKey(s => s.DocumentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Indexes for efficient querying
+            entity.HasIndex(s => new { s.DocumentId, s.OrderIndex });
+            entity.HasIndex(s => s.AssignedToUsername);
+            entity.HasIndex(s => s.Status);
+
+            // Enum conversions
+            entity.Property(s => s.RequiredRole).HasConversion<int>();
+            entity.Property(s => s.Status).HasConversion<int>();
+
+            // Column types and max lengths
+            entity.Property(s => s.SignatureImage).HasColumnType("varbinary(max)");
+            entity.Property(s => s.CreatedBy).HasMaxLength(100);
+            entity.Property(s => s.CreatedByDisplayName).HasMaxLength(200);
+            entity.Property(s => s.AssignedToUsername).HasMaxLength(100);
+            entity.Property(s => s.AssignedToDisplayName).HasMaxLength(200);
+            entity.Property(s => s.AssignmentNotes).HasMaxLength(1000);
+            entity.Property(s => s.SignerName).HasMaxLength(200);
+            entity.Property(s => s.SignerEmail).HasMaxLength(200);
+            entity.Property(s => s.SignerPhone).HasMaxLength(50);
+            entity.Property(s => s.SignerNotes).HasMaxLength(2000);
+            entity.Property(s => s.RejectionReason).HasMaxLength(2000);
+            entity.Property(s => s.UpdatedBy).HasMaxLength(100);
+
+            entity.Property(s => s.CreatedAt)
+                .HasDefaultValueSql("GETUTCDATE()");
         });
     }
 }

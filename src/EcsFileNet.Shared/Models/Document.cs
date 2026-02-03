@@ -225,4 +225,11 @@ public class Document
     /// Annotations for this document (highlights, notes, rectangles, etc.).
     /// </summary>
     public ICollection<DocumentAnnotation> Annotations { get; set; } = new List<DocumentAnnotation>();
+
+    // === Signatures (Phase 13) ===
+
+    /// <summary>
+    /// Electronic signatures for this document.
+    /// </summary>
+    public ICollection<DocumentSignature> Signatures { get; set; } = new List<DocumentSignature>();
 }
