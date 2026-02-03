@@ -4,10 +4,12 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EcsFileNet.Shared.Models;
 using EcsFileNet.Desktop.Services;
+using EcsFileNet.Desktop.Views;
 
 namespace EcsFileNet.Desktop.ViewModels;
 
@@ -357,7 +359,108 @@ public partial class DocumentsViewModel : ViewModelBase
         }
     }
 
-    // File import methods (Phase 10)
+    // File import and scanner methods (Phase 10)
+
+    /// <summary>
+    /// Owner window for showing dialogs (set by view).
+    /// </summary>
+    public Window? OwnerWindow { get; set; }
+
+    /// <summary>
+    /// Opens the scan document dialog and creates documents from scanned pages.
+    /// </summary>
+    [RelayCommand]
+    private async Task ScanDocumentAsync()
+    {
+        if (OwnerWindow == null) return;
+
+        var dialog = new ScanDocumentDialog();
+        await dialog.ShowDialog(OwnerWindow);
+
+        var result = dialog.Result;
+        if (result?.Success == true && result.Pages.Count > 0)
+        {
+            await CreateDocumentsFromScanAsync(result);
+        }
+    }
+
+    /// <summary>
+    /// Creates documents from scanned pages.
+    /// </summary>
+    /// <param name="scanResult">The scan result containing scanned pages.</param>
+    private async Task CreateDocumentsFromScanAsync(ScanResult scanResult)
+    {
+        if (scanResult.Pages.Count == 0) return;
+
+        IsImporting = true;
+        try
+        {
+            // Get default category
+            var defaultCategory = Categories.FirstOrDefault();
+            if (defaultCategory == null)
+            {
+                await LoadCategoriesAsync();
+                defaultCategory = Categories.FirstOrDefault();
+            }
+
+            if (defaultCategory == null)
+            {
+                Console.WriteLine("Cannot create document: No categories available");
+                return;
+            }
+
+            if (scanResult.Pages.Count == 1)
+            {
+                // Single page = single document
+                var page = scanResult.Pages[0];
+                var request = new CreateDocumentRequest(
+                    Subject: $"Scanned Document {DateTime.Now:yyyy-MM-dd HH:mm}",
+                    CategoryId: defaultCategory.Id,
+                    Sender: null,
+                    ReceivedDate: DateTime.Today,
+                    IsOutgoing: false,
+                    ParentDocumentId: null,
+                    InitialFileContent: page.ImageStream,
+                    InitialFileName: page.SuggestedFileName
+                );
+                await _documentService.CreateAsync(request);
+            }
+            else
+            {
+                // Multiple pages = document with first page as version, rest as attachments
+                var firstPage = scanResult.Pages[0];
+                var request = new CreateDocumentRequest(
+                    Subject: $"Scanned Document ({scanResult.Pages.Count} pages) {DateTime.Now:yyyy-MM-dd HH:mm}",
+                    CategoryId: defaultCategory.Id,
+                    Sender: null,
+                    ReceivedDate: DateTime.Today,
+                    IsOutgoing: false,
+                    ParentDocumentId: null,
+                    InitialFileContent: firstPage.ImageStream,
+                    InitialFileName: firstPage.SuggestedFileName
+                );
+                var document = await _documentService.CreateAsync(request);
+
+                // Add remaining pages as attachments
+                for (int i = 1; i < scanResult.Pages.Count; i++)
+                {
+                    var page = scanResult.Pages[i];
+                    await _documentService.AddAttachmentAsync(
+                        document.Id,
+                        page.ImageStream,
+                        page.SuggestedFileName,
+                        $"Page {i + 1} of {scanResult.Pages.Count}");
+                }
+            }
+
+            // Refresh document list
+            await LoadDocumentsAsync();
+        }
+        finally
+        {
+            IsImporting = false;
+        }
+    }
 
     /// <summary>
     /// Opens file picker and imports selected files as new documents.
