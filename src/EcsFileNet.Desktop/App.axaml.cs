@@ -192,6 +192,9 @@ public partial class App : Application
         services.AddSingleton<ApiAnnotationService>();
         services.AddSingleton<IAnnotationService>(sp => sp.GetRequiredService<ApiAnnotationService>());
 
+        // QR code service (Phase 12)
+        services.AddSingleton<IQrCodeService, QrCodeService>();
+
         // MainWindowViewModel for navigation (Phase 12)
         services.AddSingleton<MainWindowViewModel>();
 
@@ -272,6 +275,9 @@ public partial class App : Application
 
         // Document rendering service (Phase 12)
         services.AddSingleton<IDocumentRenderService, DocumentRenderService>();
+
+        // QR code service (Phase 12)
+        services.AddSingleton<IQrCodeService, QrCodeService>();
 
         // MainWindowViewModel for navigation (Phase 12)
         services.AddSingleton<MainWindowViewModel>();

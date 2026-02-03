@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using EcsFileNet.Desktop.Controls;
 using EcsFileNet.Desktop.ViewModels;
@@ -260,5 +262,42 @@ public partial class DocumentViewerView : UserControl
 
         var scrollTarget = ((_viewModel.CurrentPage - 1) * estimatedPageHeight);
         _scrollViewer.Offset = new Vector(_scrollViewer.Offset.X, scrollTarget);
+    }
+
+    private async void OnSaveQrCodeClick(object? sender, RoutedEventArgs e)
+    {
+        if (_viewModel?.QrCodeImage == null)
+            return;
+
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel == null)
+            return;
+
+        var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save QR Code",
+            SuggestedFileName = $"QRCode_{_viewModel.DocumentId:N}.png",
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("PNG Image")
+                {
+                    Patterns = new[] { "*.png" },
+                    MimeTypes = new[] { "image/png" }
+                }
+            }
+        });
+
+        if (file != null)
+        {
+            try
+            {
+                await using var stream = await file.OpenWriteAsync();
+                _viewModel.QrCodeImage.Save(stream);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Failed to save QR code: {ex.Message}");
+            }
+        }
     }
 }

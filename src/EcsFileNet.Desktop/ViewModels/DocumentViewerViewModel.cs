@@ -20,8 +20,10 @@ public partial class DocumentViewerViewModel : ViewModelBase
     private readonly IDocumentService _documentService;
     private readonly ApiFileService _fileService;
     private readonly IAnnotationService _annotationService;
+    private readonly IQrCodeService _qrCodeService;
     private MemoryStream? _documentStream;
     private string? _mimeType;
+    private Document? _document;
 
     /// <summary>
     /// Base DPI for rendering at 100% zoom.
@@ -91,6 +93,18 @@ public partial class DocumentViewerViewModel : ViewModelBase
     private bool _isAnnotationMode;
 
     /// <summary>
+    /// Whether QR code flyout is visible.
+    /// </summary>
+    [ObservableProperty]
+    private bool _isQrCodeVisible;
+
+    /// <summary>
+    /// Generated QR code bitmap for display.
+    /// </summary>
+    [ObservableProperty]
+    private Avalonia.Media.Imaging.Bitmap? _qrCodeImage;
+
+    /// <summary>
     /// Zoom presets for the UI.
     /// </summary>
     public double[] ZoomPresets { get; } = { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
@@ -131,6 +145,7 @@ public partial class DocumentViewerViewModel : ViewModelBase
         _documentService = ServiceLocator.GetService<IDocumentService>();
         _fileService = ServiceLocator.GetService<ApiFileService>();
         _annotationService = ServiceLocator.GetService<IAnnotationService>();
+        _qrCodeService = ServiceLocator.GetService<IQrCodeService>();
     }
 
     /// <summary>
@@ -141,6 +156,49 @@ public partial class DocumentViewerViewModel : ViewModelBase
     {
         IsAnnotationMode = !IsAnnotationMode;
     }
+
+    /// <summary>
+    /// Generates and shows the QR code for the current document.
+    /// </summary>
+    [RelayCommand]
+    private void GenerateQrCode()
+    {
+        if (_document == null)
+            return;
+
+        try
+        {
+            QrCodeImage = _qrCodeService.GeneratePrintableQrPage(
+                _document.Id,
+                _document.ReferenceNumber,
+                _document.Barcode,
+                _document.Subject,
+                null // No base URL - QR will contain barcode
+            );
+            IsQrCodeVisible = true;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to generate QR code: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Hides the QR code flyout.
+    /// </summary>
+    [RelayCommand]
+    private void HideQrCode()
+    {
+        IsQrCodeVisible = false;
+        QrCodeImage?.Dispose();
+        QrCodeImage = null;
+    }
+
+    /// <summary>
+    /// Saves the QR code to a file.
+    /// Action to trigger file save dialog from View.
+    /// </summary>
+    public Action<Avalonia.Media.Imaging.Bitmap>? SaveQrCodeAction { get; set; }
 
     /// <summary>
     /// Saves a new annotation to the server.
@@ -246,17 +304,17 @@ public partial class DocumentViewerViewModel : ViewModelBase
         try
         {
             // 1. Fetch document metadata
-            var document = await _documentService.GetByIdAsync(documentId);
-            if (document == null)
+            _document = await _documentService.GetByIdAsync(documentId);
+            if (_document == null)
             {
                 ErrorMessage = "Document not found.";
                 return;
             }
 
-            DocumentTitle = document.Subject;
+            DocumentTitle = _document.Subject;
 
             // 2. Get the latest version
-            var latestVersion = document.Versions
+            var latestVersion = _document.Versions
                 .OrderByDescending(v => v.VersionNumber)
                 .FirstOrDefault();
 

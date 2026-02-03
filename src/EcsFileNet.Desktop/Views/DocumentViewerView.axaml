@@ -12,7 +12,7 @@
         <!-- Toolbar: Title, Annotations, Zoom, Navigation -->
         <Border Grid.Row="0" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
                 Padding="10" BorderThickness="0,0,0,1" BorderBrush="Gray">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
                 <!-- Close button -->
                 <Button Grid.Column="0" Content="Back" Command="{Binding CloseCommand}" Padding="12,6" />
 
@@ -65,6 +65,10 @@
                                VerticalAlignment="Center" />
                     <Button Content="&gt;" Command="{Binding GoToNextPageCommand}" Width="32" Height="32" />
                 </StackPanel>
+
+                <!-- QR Code button -->
+                <Button Grid.Column="5" Content="QR Code" Command="{Binding GenerateQrCodeCommand}"
+                        Padding="12,6" Margin="20,0,0,0" />
             </Grid>
         </Border>
 
@@ -170,6 +174,43 @@
                 </ItemsControl>
             </Panel>
         </ScrollViewer>
+
+        <!-- QR Code Overlay -->
+        <Border Grid.Row="1"
+                IsVisible="{Binding IsQrCodeVisible}"
+                Background="#80000000"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch">
+            <Border Background="White"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    CornerRadius="8"
+                    Padding="20"
+                    BoxShadow="0 4 20 0 #60000000">
+                <StackPanel Spacing="15">
+                    <TextBlock Text="Document QR Code"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+
+                    <Image Source="{Binding QrCodeImage}"
+                           MaxWidth="400"
+                           MaxHeight="500"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Center" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                        <Button Content="Save as PNG"
+                                x:Name="SaveQrCodeButton"
+                                Click="OnSaveQrCodeClick"
+                                Padding="20,8" />
+                        <Button Content="Close"
+                                Command="{Binding HideQrCodeCommand}"
+                                Padding="20,8" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
 
         <!-- Status bar -->
         <Border Grid.Row="2" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
