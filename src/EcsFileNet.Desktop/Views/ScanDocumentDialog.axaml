@@ -1,0 +1,114 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
+        xmlns:svc="using:EcsFileNet.Desktop.Services"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
+        x:Class="EcsFileNet.Desktop.Views.ScanDocumentDialog"
+        x:DataType="vm:ScanDocumentViewModel"
+        Title="Scan Document"
+        Width="500" Height="450"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+  <Design.DataContext>
+    <vm:ScanDocumentViewModel/>
+  </Design.DataContext>
+
+  <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="16">
+    <!-- Scanner Selection -->
+    <StackPanel Grid.Row="0" Spacing="8">
+      <TextBlock Text="Scanner" FontWeight="SemiBold"/>
+      <Grid ColumnDefinitions="*,Auto">
+        <ComboBox Grid.Column="0"
+                  ItemsSource="{Binding Scanners}"
+                  SelectedItem="{Binding SelectedScanner}"
+                  HorizontalAlignment="Stretch">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="svc:ScannerInfo">
+              <TextBlock Text="{Binding Name}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button Grid.Column="1"
+                Content="Refresh"
+                Command="{Binding LoadScannersCommand}"
+                Margin="8,0,0,0"/>
+      </Grid>
+    </StackPanel>
+
+    <!-- Settings Panel -->
+    <ScrollViewer Grid.Row="1" Margin="0,16,0,0">
+      <StackPanel Spacing="16">
+        <!-- Quality -->
+        <StackPanel Spacing="4">
+          <TextBlock Text="Quality" FontWeight="SemiBold"/>
+          <ComboBox ItemsSource="{Binding QualityOptions}"
+                    SelectedItem="{Binding SelectedQuality}"
+                    HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ScanQualityOption">
+                <StackPanel>
+                  <TextBlock Text="{Binding Name}" FontWeight="Medium"/>
+                  <TextBlock Text="{Binding Description}"
+                             FontSize="11" Foreground="Gray"/>
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+
+        <!-- Multi-page Options -->
+        <StackPanel Spacing="8">
+          <TextBlock Text="Multi-Page Options" FontWeight="SemiBold"/>
+          <CheckBox Content="Use Automatic Document Feeder (ADF)"
+                    IsChecked="{Binding UseAdf}"/>
+          <CheckBox Content="Duplex (scan both sides)"
+                    IsChecked="{Binding Duplex}"
+                    IsEnabled="{Binding UseAdf}"/>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Max pages:" VerticalAlignment="Center"/>
+            <NumericUpDown Value="{Binding MaxPages}"
+                           Minimum="0" Maximum="100"
+                           Width="100"
+                           FormatString="0"/>
+            <TextBlock Text="(0 = unlimited)" VerticalAlignment="Center"
+                       Foreground="Gray" FontSize="11"/>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Progress/Status -->
+    <Border Grid.Row="2" Background="#F5F5F5" CornerRadius="4"
+            Padding="12" Margin="0,16,0,0">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"/>
+        <ProgressBar IsIndeterminate="{Binding IsScanning}"
+                     IsVisible="{Binding IsScanning}"/>
+        <StackPanel Orientation="Horizontal" Spacing="4"
+                    IsVisible="{Binding IsScanning}">
+          <TextBlock Text="Page"/>
+          <TextBlock Text="{Binding CurrentPage}"/>
+          <TextBlock Text="of" IsVisible="{Binding TotalPages, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+          <TextBlock Text="{Binding TotalPages}" IsVisible="{Binding TotalPages, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- Action Buttons -->
+    <StackPanel Grid.Row="3" Orientation="Horizontal"
+                HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+      <Button Content="Cancel" Command="{Binding CancelCommand}"
+              IsEnabled="{Binding !IsScanning}"/>
+      <Button Content="Scan" Command="{Binding ScanCommand}"
+              Classes="accent"
+              IsEnabled="{Binding !IsScanning}"/>
+      <Button Content="Use Scanned Pages"
+              Command="{Binding AcceptCommand}"
+              Classes="accent"
+              IsVisible="{Binding HasResult}"/>
+    </StackPanel>
+  </Grid>
+</Window>
