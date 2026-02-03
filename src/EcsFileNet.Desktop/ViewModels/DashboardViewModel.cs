@@ -67,6 +67,9 @@ public partial class DashboardViewModel : ViewModelBase
     private ISeries[] _sourceSeries = [];
 
     [ObservableProperty]
+    private Axis[] _typeXAxes = [];
+
+    [ObservableProperty]
     private Axis[] _sourceXAxes = [];
 
     [ObservableProperty]
@@ -165,6 +168,14 @@ public partial class DashboardViewModel : ViewModelBase
                             Values = analytics.ByType.Select(t => t.Count).ToArray(),
                             Name = "Documents",
                             Fill = new SolidColorPaint(SKColor.Parse("#0078D4"))
+                        }
+                    };
+
+                    TypeXAxes = new Axis[]
+                    {
+                        new Axis
+                        {
+                            Labels = analytics.ByType.Select(t => t.Type).ToArray()
                         }
                     };
 
