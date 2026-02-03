@@ -21,7 +21,7 @@ None (no matching expertise files available)
 - [x] **Phase 7: Server API** - ASP.NET Core Web API, secure file access, JWT auth, Cloudflare Tunnel ready ✓
 - [x] **Phase 8: Extended Metadata** - Document types, urgency, confidentiality, responsible persons, deadlines ✓
 - [x] **Phase 9: Workflow Engine** - Structured stages, assignments, transitions, deadline tracking ✓
-- [ ] **Phase 10: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop
+- [x] **Phase 10: Scanner Integration** - TWAIN/WIA, batch scanning, quality presets, drag-drop ✓
 - [ ] **Phase 11: Barcode System** - Generation, printing, scanning, instant retrieval
 - [ ] **Phase 12: Document Viewer** - In-app viewer, annotations, QR codes
 - [ ] **Phase 13: Electronic Signatures** - Signature roles, placement, routing, verification
@@ -150,19 +150,25 @@ None (no matching expertise files available)
 - DeadlineService queries overdue/due-soon/follow-up documents
 - Dashboard with summary cards and action alerts on startup
 
-### Phase 10: Scanner Integration
+### Phase 10: Scanner Integration ✓ COMPLETE
 **Goal**: Direct scanner capture with batch scanning and quality options
 **Depends on**: Phase 7
-**Research**: Likely (TWAIN/WIA)
-**Research topics**: TWAIN libraries for .NET, WIA COM interop, batch scanning patterns
-**Plans**: TBD
-**Key features**:
-- TWAIN/WIA scanner integration
-- Multi-page scanning
-- Batch scanning mode
-- Quality presets (low/medium/high)
-- Drag-and-drop file import
-- File picker fallback
+**Research**: Complete (NTwain for TWAIN integration)
+**Plans**: 4/4 complete
+- 10-01: Scanner service infrastructure (IScannerService, TwainScannerService, FallbackScannerService) ✓
+- 10-02: Scanner dialog UI (ScanDocumentDialog, quality presets, ADF options) ✓
+- 10-03: Drag-drop file import (DocumentsView drop zone, ImportFilesAsync) ✓
+- 10-04: Scanner integration (ScanDocument command, document creation from scans) ✓
+**Completed**: 2026-02-02
+**Key features implemented**:
+- IScannerService abstraction for platform-aware scanning
+- NTwain 3.7.2 for Windows TWAIN scanner integration
+- FallbackScannerService with file picker for Mac/Linux
+- ScanDocumentDialog with scanner selection, quality presets (100-400 DPI), ADF/duplex options
+- Drag-and-drop file import to DocumentsView
+- Import Files button in toolbar
+- Single page creates document with version
+- Multiple pages create document with attachments
 
 ### Phase 11: Barcode System
 **Goal**: Barcode generation, printing, and scanning for document tracking
@@ -265,7 +271,7 @@ None (no matching expertise files available)
 | 7. Server API | 4/4 | Complete ✓ | 2026-01-26 |
 | 8. Extended Metadata | 3/3 | Complete ✓ | 2026-01-26 |
 | 9. Workflow Engine | 4/4 | Complete ✓ | 2026-02-02 |
-| 10. Scanner Integration | 0/TBD | Not started | - |
+| 10. Scanner Integration | 4/4 | Complete ✓ | 2026-02-02 |
 | 11. Barcode System | 0/TBD | Not started | - |
 | 12. Document Viewer | 0/TBD | Not started | - |
 | 13. Electronic Signatures | 0/TBD | Not started | - |

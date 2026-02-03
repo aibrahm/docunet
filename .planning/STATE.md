@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-16)
 
 **Core value:** Enable staff to find any document instantly, route correspondence reliably, and track approval status transparently
-**Current focus:** Phase 9 complete — Ready for Phase 10 (Scanner Integration)
+**Current focus:** Phase 10 complete — Ready for Phase 11 (Barcode System)
 
 ## Current Position
 
-Phase: 9 of 17 (Workflow Engine - COMPLETE)
+Phase: 10 of 17 (Scanner Integration - COMPLETE)
 Plan: 4 of 4 in current phase
 Status: Complete
-Last activity: 2026-02-02 — Completed Phase 9 via parallel execution (4 plans)
+Last activity: 2026-02-02 — Completed Phase 10 via parallel execution (4 plans)
 
-Progress: ██████░░░░ 56%
+Progress: ██████░░░░ 62%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 24
+- Total plans completed: 28
 - Average duration: 7 min
-- Total execution time: 163 min
+- Total execution time: 183 min
 
 **By Phase:**
 
@@ -36,9 +36,10 @@ Progress: ██████░░░░ 56%
 | 7. Server API | 4 | 28 min | 7 min |
 | 8. Extended Metadata | 3 | 32 min | 11 min |
 | 9. Workflow Engine | 4 | 20 min | 5 min |
+| 10. Scanner Integration | 4 | 20 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 08-03 (12m), 09-01 (5m), 09-02 (5m), 09-03 (5m), 09-04 (5m)
+- Last 5 plans: 09-04 (5m), 10-01 (5m), 10-02 (5m), 10-03 (5m), 10-04 (5m)
 - Trend: Parallel execution via subagents efficient
 
 ## Accumulated Context
@@ -80,6 +81,11 @@ Recent decisions affecting current work:
 - WorkflowTransition entity records full audit trail of stage changes
 - DeadlineService queries overdue, due-soon, and follow-up documents
 - Dashboard shows summary cards (Overdue/DueSoon/FollowUp/MyTasks) on startup
+- NTwain 3.7.2 for Windows TWAIN scanner integration
+- IScannerService abstraction with TwainScannerService (Windows) and FallbackScannerService (Mac/Linux file picker)
+- Platform-aware scanner DI registration following auth service pattern
+- Single scanned page creates single document; multiple pages create document with attachments
+- Drag-drop file import to DocumentsView with visual drop overlay
 
 ### Deferred Issues
 
@@ -92,6 +98,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-02
-Stopped at: Completed Phase 9 (Workflow Engine) via parallel subagent execution
+Stopped at: Completed Phase 10 (Scanner Integration) via parallel subagent execution
 Resume file: None
-Next up: Plan Phase 10 (Scanner Integration) - requires research on TWAIN/WIA
+Next up: Plan Phase 11 (Barcode System)
