@@ -102,6 +102,10 @@ public partial class DocumentsViewModel : ViewModelBase
     [ObservableProperty]
     private WorkflowPanelViewModel? _workflowPanel;
 
+    // Signature panel (Phase 13)
+    [ObservableProperty]
+    private SignaturePanelViewModel? _signaturePanel;
+
     // File import (Phase 10)
     [ObservableProperty]
     private bool _isImporting;
@@ -220,6 +224,9 @@ public partial class DocumentsViewModel : ViewModelBase
 
         // Load workflow panel asynchronously
         _ = LoadWorkflowPanelAsync();
+
+        // Load signature panel asynchronously (Phase 13)
+        _ = LoadSignaturePanelAsync();
     }
 
     private async Task LoadRelatedDocumentsAsync()
@@ -364,6 +371,91 @@ public partial class DocumentsViewModel : ViewModelBase
                 SelectedDocument = updated;
             }
         }
+    }
+
+    // Signature panel methods (Phase 13)
+
+    private async Task LoadSignaturePanelAsync()
+    {
+        if (SelectedDocument == null)
+        {
+            SignaturePanel = null;
+            return;
+        }
+
+        var signatureService = ServiceLocator.GetService<ISignatureService>();
+        var authService = ServiceLocator.GetService<IAuthenticationService>();
+        if (signatureService == null || authService == null) return;
+
+        SignaturePanel = new SignaturePanelViewModel(signatureService, authService);
+        SignaturePanel.SignatureRequested += OnSignatureRequested;
+        SignaturePanel.RejectRequested += OnRejectRequested;
+        SignaturePanel.AddSignatureRequested += OnAddSignatureRequested;
+
+        await SignaturePanel.LoadSignaturesAsync(SelectedDocument.Id);
+    }
+
+    private async void OnSignatureRequested(object? sender, EcsFileNet.Shared.DTOs.DocumentSignatureDto signature)
+    {
+        if (OwnerWindow == null) return;
+
+        var authService = ServiceLocator.GetService<IAuthenticationService>();
+        var currentUserDisplayName = authService?.GetDisplayName() ?? "";
+
+        var dialog = new SignDocumentDialog(signature, currentUserDisplayName);
+        var result = await dialog.ShowDialog<bool>(OwnerWindow);
+
+        if (result && dialog.Result != null)
+        {
+            try
+            {
+                var signatureService = ServiceLocator.GetService<ISignatureService>();
+                if (signatureService != null)
+                {
+                    await signatureService.CaptureSignatureAsync(signature.Id, dialog.Result);
+                    await SignaturePanel!.RefreshAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to capture signature: {ex.Message}");
+            }
+        }
+    }
+
+    private async void OnRejectRequested(object? sender, EcsFileNet.Shared.DTOs.DocumentSignatureDto signature)
+    {
+        if (OwnerWindow == null) return;
+
+        var dialog = new RejectSignatureDialog(signature);
+        var result = await dialog.ShowDialog<bool>(OwnerWindow);
+
+        if (result && !string.IsNullOrWhiteSpace(dialog.RejectionReason))
+        {
+            try
+            {
+                var signatureService = ServiceLocator.GetService<ISignatureService>();
+                if (signatureService != null)
+                {
+                    await signatureService.RejectSignatureAsync(
+                        signature.Id,
+                        new EcsFileNet.Shared.DTOs.RejectSignatureRequest(dialog.RejectionReason));
+                    await SignaturePanel!.RefreshAsync();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to reject signature: {ex.Message}");
+            }
+        }
+    }
+
+    private void OnAddSignatureRequested(object? sender, EventArgs e)
+    {
+        // TODO: Implement add signature requirement dialog
+        // This is a placeholder for future enhancement - allows admin users
+        // to add new signature requirements to a document
+        Console.WriteLine("Add signature requirement requested - feature pending");
     }
 
     // File import and scanner methods (Phase 10)

@@ -195,6 +195,10 @@ public partial class App : Application
         // QR code service (Phase 12)
         services.AddSingleton<IQrCodeService, QrCodeService>();
 
+        // Signature service for electronic signatures (Phase 13)
+        services.AddSingleton<ApiSignatureService>();
+        services.AddSingleton<ISignatureService>(sp => sp.GetRequiredService<ApiSignatureService>());
+
         // MainWindowViewModel for navigation (Phase 12)
         services.AddSingleton<MainWindowViewModel>();
 

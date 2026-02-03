@@ -260,6 +260,11 @@
                                              IsVisible="{Binding $parent[UserControl].((vm:DocumentsViewModel)DataContext).WorkflowPanel, Converter={x:Static ObjectConverters.IsNotNull}}"
                                              Margin="0,8,0,0"/>
 
+                        <!-- Signature Panel (Phase 13) -->
+                        <views:SignaturePanelView DataContext="{Binding SignaturePanel}"
+                                                  IsVisible="{Binding $parent[UserControl].((vm:DocumentsViewModel)DataContext).SignaturePanel, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                  Margin="0,8,0,0"/>
+
                         <!-- Versions -->
                         <StackPanel Spacing="4">
                             <TextBlock Text="Versions" FontWeight="SemiBold"/>

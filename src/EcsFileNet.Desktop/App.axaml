@@ -8,6 +8,8 @@
 
     <Application.Resources>
         <converters:AlertTypeToColorConverter x:Key="AlertTypeToColorConverter"/>
+        <converters:SignatureStatusToColorConverter x:Key="SignatureStatusToColorConverter"/>
+        <converters:StringEqualsConverter x:Key="StringEqualsConverter"/>
     </Application.Resources>
 
     <Application.DataTemplates>
