@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:Class="EcsFileNet.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
@@ -42,36 +43,36 @@
                 <!-- Overdue Card -->
                 <Border Background="#C42B1C" CornerRadius="8" Padding="16" Margin="0,0,8,0">
                     <StackPanel>
-                        <TextBlock Text="OVERDUE" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Static resx:Resources.Overdue}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding OverdueCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
-                        <TextBlock Text="documents" Foreground="#FFCCCC" FontSize="12"/>
+                        <TextBlock Text="{x:Static resx:Resources.DocumentsLabel}" Foreground="#FFCCCC" FontSize="12"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Due Soon Card -->
                 <Border Background="#F7630C" CornerRadius="8" Padding="16" Margin="0,0,8,0">
                     <StackPanel>
-                        <TextBlock Text="DUE SOON" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Static resx:Resources.DueSoon}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding DueSoonCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
-                        <TextBlock Text="within 3 days" Foreground="#FFE0CC" FontSize="12"/>
+                        <TextBlock Text="{x:Static resx:Resources.WithinThreeDays}" Foreground="#FFE0CC" FontSize="12"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Follow-up Card -->
                 <Border Background="#0078D4" CornerRadius="8" Padding="16" Margin="0,0,8,0">
                     <StackPanel>
-                        <TextBlock Text="FOLLOW-UP" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Static resx:Resources.FollowUp}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding FollowUpCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
-                        <TextBlock Text="reminders" Foreground="#CCE4FF" FontSize="12"/>
+                        <TextBlock Text="{x:Static resx:Resources.Reminders}" Foreground="#CCE4FF" FontSize="12"/>
                     </StackPanel>
                 </Border>
 
                 <!-- My Assignments Card -->
                 <Border Background="#107C10" CornerRadius="8" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="MY TASKS" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Static resx:Resources.MyTasks}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding MyAssignmentsCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
-                        <TextBlock Text="assigned to me" Foreground="#CCFFCC" FontSize="12"/>
+                        <TextBlock Text="{x:Static resx:Resources.AssignedToMe}" Foreground="#CCFFCC" FontSize="12"/>
                     </StackPanel>
                 </Border>
 
@@ -82,22 +83,22 @@
                     CornerRadius="8" Padding="16" Margin="0,0,0,16">
                 <StackPanel Orientation="Horizontal" Spacing="32">
                     <StackPanel>
-                        <TextBlock Text="Total Documents" FontSize="11" Foreground="Gray"/>
+                        <TextBlock Text="{x:Static resx:Resources.TotalDocuments}" FontSize="11" Foreground="Gray"/>
                         <TextBlock Text="{Binding TotalDocuments}" FontSize="24" FontWeight="SemiBold"/>
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="This Month" FontSize="11" Foreground="Gray"/>
+                        <TextBlock Text="{x:Static resx:Resources.ThisMonth}" FontSize="11" Foreground="Gray"/>
                         <TextBlock Text="{Binding DocumentsThisMonth}" FontSize="24" FontWeight="SemiBold"/>
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="This Week" FontSize="11" Foreground="Gray"/>
+                        <TextBlock Text="{x:Static resx:Resources.ThisWeek}" FontSize="11" Foreground="Gray"/>
                         <TextBlock Text="{Binding DocumentsThisWeek}" FontSize="24" FontWeight="SemiBold"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
 
             <!-- Charts Section -->
-            <TextBlock Text="Analytics" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,12"/>
+            <TextBlock Text="{x:Static resx:Resources.Analytics}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,12"/>
 
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,0,0,16">
                 <!-- Workflow Stages Pie Chart -->
@@ -105,12 +106,12 @@
                         Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
                         CornerRadius="8" Padding="16" Margin="0,0,8,8">
                     <StackPanel>
-                        <TextBlock Text="By Workflow Stage" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock Text="{x:Static resx:Resources.ByWorkflowStage}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <lvc:PieChart Series="{Binding StageSeries}"
                                       Height="200"
                                       LegendPosition="Right"
                                       IsVisible="{Binding StageSeries.Length}"/>
-                        <TextBlock Text="No data available"
+                        <TextBlock Text="{x:Static resx:Resources.NoDataAvailable}"
                                    HorizontalAlignment="Center"
                                    Foreground="Gray"
                                    IsVisible="{Binding !StageSeries.Length}"/>
@@ -122,12 +123,12 @@
                         Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
                         CornerRadius="8" Padding="16" Margin="8,0,0,8">
                     <StackPanel>
-                        <TextBlock Text="By Document Type" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock Text="{x:Static resx:Resources.ByDocumentType}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <lvc:CartesianChart Series="{Binding TypeSeries}"
                                             XAxes="{Binding TypeXAxes}"
                                             Height="200"
                                             IsVisible="{Binding TypeSeries.Length}"/>
-                        <TextBlock Text="No data available"
+                        <TextBlock Text="{x:Static resx:Resources.NoDataAvailable}"
                                    HorizontalAlignment="Center"
                                    Foreground="Gray"
                                    IsVisible="{Binding !TypeSeries.Length}"/>
@@ -139,13 +140,13 @@
                         Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
                         CornerRadius="8" Padding="16" Margin="0,8,0,0">
                     <StackPanel>
-                        <TextBlock Text="Top Sources" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock Text="{x:Static resx:Resources.TopSources}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <lvc:CartesianChart Series="{Binding SourceSeries}"
                                             XAxes="{Binding SourceXAxes}"
                                             YAxes="{Binding SourceYAxes}"
                                             Height="180"
                                             IsVisible="{Binding SourceSeries.Length}"/>
-                        <TextBlock Text="No data available"
+                        <TextBlock Text="{x:Static resx:Resources.NoDataAvailable}"
                                    HorizontalAlignment="Center"
                                    Foreground="Gray"
                                    IsVisible="{Binding !SourceSeries.Length}"/>
@@ -154,7 +155,7 @@
             </Grid>
 
             <!-- Alerts List -->
-            <TextBlock Text="Action Required" FontSize="18" FontWeight="SemiBold"
+            <TextBlock Text="{x:Static resx:Resources.ActionRequired}" FontSize="18" FontWeight="SemiBold"
                        IsVisible="{Binding Alerts.Count}"/>
 
             <ItemsControl ItemsSource="{Binding Alerts}">
@@ -195,7 +196,7 @@
             </ItemsControl>
 
             <!-- Empty state when no alerts -->
-            <TextBlock Text="No pending deadlines or follow-ups"
+            <TextBlock Text="{x:Static resx:Resources.NoPendingDeadlines}"
                        FontSize="14"
                        Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
                        HorizontalAlignment="Center"
