@@ -168,16 +168,16 @@
 
   <!-- Dashboard -->
   <data name="Overdue" xml:space="preserve">
-    <value>Overdue</value>
+    <value>OVERDUE</value>
   </data>
   <data name="DueSoon" xml:space="preserve">
-    <value>Due Soon</value>
+    <value>DUE SOON</value>
   </data>
   <data name="FollowUp" xml:space="preserve">
-    <value>Follow Up</value>
+    <value>FOLLOW-UP</value>
   </data>
   <data name="MyTasks" xml:space="preserve">
-    <value>My Tasks</value>
+    <value>MY TASKS</value>
   </data>
   <data name="TotalDocuments" xml:space="preserve">
     <value>Total Documents</value>
@@ -202,6 +202,30 @@
   </data>
   <data name="TopSourceEntities" xml:space="preserve">
     <value>Top Source Entities</value>
+  </data>
+  <data name="DocumentsLabel" xml:space="preserve">
+    <value>documents</value>
+  </data>
+  <data name="WithinThreeDays" xml:space="preserve">
+    <value>within 3 days</value>
+  </data>
+  <data name="Reminders" xml:space="preserve">
+    <value>reminders</value>
+  </data>
+  <data name="AssignedToMe" xml:space="preserve">
+    <value>assigned to me</value>
+  </data>
+  <data name="ByWorkflowStage" xml:space="preserve">
+    <value>By Workflow Stage</value>
+  </data>
+  <data name="ByDocumentType" xml:space="preserve">
+    <value>By Document Type</value>
+  </data>
+  <data name="TopSources" xml:space="preserve">
+    <value>Top Sources</value>
+  </data>
+  <data name="ActionRequired" xml:space="preserve">
+    <value>Action Required</value>
   </data>
 
   <!-- Workflow -->
@@ -435,7 +459,7 @@
     <value>No data available</value>
   </data>
   <data name="NoPendingDeadlines" xml:space="preserve">
-    <value>No pending deadlines</value>
+    <value>No pending deadlines or follow-ups</value>
   </data>
   <data name="NoDocumentsFound" xml:space="preserve">
     <value>No documents found</value>
@@ -463,6 +487,86 @@
   </data>
   <data name="BarcodePlaceholder" xml:space="preserve">
     <value>Enter barcode...</value>
+  </data>
+
+  <!-- Documents View -->
+  <data name="SearchDocumentsWatermark" xml:space="preserve">
+    <value>Search documents (Arabic/English)...</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>All Categories</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="ScanDocumentTooltip" xml:space="preserve">
+    <value>Scan document using connected scanner</value>
+  </data>
+  <data name="ImportFilesTooltip" xml:space="preserve">
+    <value>Import document files (or drag and drop)</value>
+  </data>
+  <data name="ScanBarcodeWatermark" xml:space="preserve">
+    <value>Scan barcode...</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="FindByBarcodeTooltip" xml:space="preserve">
+    <value>Find document by barcode</value>
+  </data>
+  <data name="OpenDocumentInViewer" xml:space="preserve">
+    <value>Open document in viewer</value>
+  </data>
+  <data name="FollowUpSoon" xml:space="preserve">
+    <value>Follow-up soon</value>
+  </data>
+  <data name="PrintLabel" xml:space="preserve">
+    <value>Print Label</value>
+  </data>
+  <data name="Received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="ExtendedMetadata" xml:space="preserve">
+    <value>Extended Metadata</value>
+  </data>
+  <data name="SubType" xml:space="preserve">
+    <value>Sub-Type</value>
+  </data>
+  <data name="SourceOrganization" xml:space="preserve">
+    <value>Source Organization</value>
+  </data>
+  <data name="Registration" xml:space="preserve">
+    <value>Registration</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="NoTextExtracted" xml:space="preserve">
+    <value>No text extracted</value>
+  </data>
+  <data name="AddLink" xml:space="preserve">
+    <value>Add Link</value>
+  </data>
+  <data name="LinkedDocuments" xml:space="preserve">
+    <value>Linked Documents</value>
+  </data>
+  <data name="NoLinkedDocuments" xml:space="preserve">
+    <value>No linked documents</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Suggestions" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="NoSuggestionsAvailable" xml:space="preserve">
+    <value>No suggestions available</value>
+  </data>
+  <data name="Keywords" xml:space="preserve">
+    <value>Keywords</value>
+  </data>
+  <data name="DropFilesToImport" xml:space="preserve">
+    <value>Drop files to import</value>
   </data>
 
   <!-- Language -->

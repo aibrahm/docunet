@@ -203,6 +203,30 @@
   <data name="TopSourceEntities" xml:space="preserve">
     <value>أهم جهات المصدر</value>
   </data>
+  <data name="DocumentsLabel" xml:space="preserve">
+    <value>مستندات</value>
+  </data>
+  <data name="WithinThreeDays" xml:space="preserve">
+    <value>خلال 3 أيام</value>
+  </data>
+  <data name="Reminders" xml:space="preserve">
+    <value>تذكيرات</value>
+  </data>
+  <data name="AssignedToMe" xml:space="preserve">
+    <value>مسندة إلي</value>
+  </data>
+  <data name="ByWorkflowStage" xml:space="preserve">
+    <value>حسب مرحلة سير العمل</value>
+  </data>
+  <data name="ByDocumentType" xml:space="preserve">
+    <value>حسب نوع المستند</value>
+  </data>
+  <data name="TopSources" xml:space="preserve">
+    <value>أهم المصادر</value>
+  </data>
+  <data name="ActionRequired" xml:space="preserve">
+    <value>يتطلب إجراء</value>
+  </data>
 
   <!-- Workflow -->
   <data name="WorkflowStage" xml:space="preserve">
@@ -435,7 +459,7 @@
     <value>لا توجد بيانات</value>
   </data>
   <data name="NoPendingDeadlines" xml:space="preserve">
-    <value>لا توجد مواعيد معلقة</value>
+    <value>لا توجد مواعيد أو متابعات معلقة</value>
   </data>
   <data name="NoDocumentsFound" xml:space="preserve">
     <value>لم يتم العثور على مستندات</value>
@@ -463,6 +487,86 @@
   </data>
   <data name="BarcodePlaceholder" xml:space="preserve">
     <value>أدخل الباركود...</value>
+  </data>
+
+  <!-- Documents View -->
+  <data name="SearchDocumentsWatermark" xml:space="preserve">
+    <value>البحث في المستندات (عربي/إنجليزي)...</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>جميع التصنيفات</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="ScanDocumentTooltip" xml:space="preserve">
+    <value>مسح مستند باستخدام الماسح الضوئي</value>
+  </data>
+  <data name="ImportFilesTooltip" xml:space="preserve">
+    <value>استيراد ملفات المستندات (أو السحب والإفلات)</value>
+  </data>
+  <data name="ScanBarcodeWatermark" xml:space="preserve">
+    <value>مسح الباركود...</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="FindByBarcodeTooltip" xml:space="preserve">
+    <value>البحث عن مستند بالباركود</value>
+  </data>
+  <data name="OpenDocumentInViewer" xml:space="preserve">
+    <value>فتح المستند في العارض</value>
+  </data>
+  <data name="FollowUpSoon" xml:space="preserve">
+    <value>متابعة قريبة</value>
+  </data>
+  <data name="PrintLabel" xml:space="preserve">
+    <value>طباعة الملصق</value>
+  </data>
+  <data name="Received" xml:space="preserve">
+    <value>تاريخ الاستلام</value>
+  </data>
+  <data name="ExtendedMetadata" xml:space="preserve">
+    <value>بيانات وصفية إضافية</value>
+  </data>
+  <data name="SubType" xml:space="preserve">
+    <value>النوع الفرعي</value>
+  </data>
+  <data name="SourceOrganization" xml:space="preserve">
+    <value>الجهة المصدرة</value>
+  </data>
+  <data name="Registration" xml:space="preserve">
+    <value>التسجيل</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="NoTextExtracted" xml:space="preserve">
+    <value>لم يتم استخراج نص</value>
+  </data>
+  <data name="AddLink" xml:space="preserve">
+    <value>إضافة رابط</value>
+  </data>
+  <data name="LinkedDocuments" xml:space="preserve">
+    <value>المستندات المرتبطة</value>
+  </data>
+  <data name="NoLinkedDocuments" xml:space="preserve">
+    <value>لا توجد مستندات مرتبطة</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>ربط</value>
+  </data>
+  <data name="Suggestions" xml:space="preserve">
+    <value>اقتراحات</value>
+  </data>
+  <data name="NoSuggestionsAvailable" xml:space="preserve">
+    <value>لا توجد اقتراحات</value>
+  </data>
+  <data name="Keywords" xml:space="preserve">
+    <value>الكلمات المفتاحية</value>
+  </data>
+  <data name="DropFilesToImport" xml:space="preserve">
+    <value>اسحب الملفات للاستيراد</value>
   </data>
 
   <!-- Language -->

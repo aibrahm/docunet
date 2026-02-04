@@ -111,6 +111,14 @@ namespace EcsFileNet.Desktop.Resources {
         public static string WorkflowStageDistribution => ResourceManager.GetString("WorkflowStageDistribution", resourceCulture) ?? "";
         public static string DocumentTypeDistribution => ResourceManager.GetString("DocumentTypeDistribution", resourceCulture) ?? "";
         public static string TopSourceEntities => ResourceManager.GetString("TopSourceEntities", resourceCulture) ?? "";
+        public static string DocumentsLabel => ResourceManager.GetString("DocumentsLabel", resourceCulture) ?? "";
+        public static string WithinThreeDays => ResourceManager.GetString("WithinThreeDays", resourceCulture) ?? "";
+        public static string Reminders => ResourceManager.GetString("Reminders", resourceCulture) ?? "";
+        public static string AssignedToMe => ResourceManager.GetString("AssignedToMe", resourceCulture) ?? "";
+        public static string ByWorkflowStage => ResourceManager.GetString("ByWorkflowStage", resourceCulture) ?? "";
+        public static string ByDocumentType => ResourceManager.GetString("ByDocumentType", resourceCulture) ?? "";
+        public static string TopSources => ResourceManager.GetString("TopSources", resourceCulture) ?? "";
+        public static string ActionRequired => ResourceManager.GetString("ActionRequired", resourceCulture) ?? "";
 
         // Workflow
         public static string WorkflowStage => ResourceManager.GetString("WorkflowStage", resourceCulture) ?? "";
@@ -219,5 +227,33 @@ namespace EcsFileNet.Desktop.Resources {
         public static string Language => ResourceManager.GetString("Language", resourceCulture) ?? "";
         public static string English => ResourceManager.GetString("English", resourceCulture) ?? "";
         public static string Arabic => ResourceManager.GetString("Arabic", resourceCulture) ?? "";
+
+        // Documents View
+        public static string SearchDocumentsWatermark => ResourceManager.GetString("SearchDocumentsWatermark", resourceCulture) ?? "";
+        public static string AllCategories => ResourceManager.GetString("AllCategories", resourceCulture) ?? "";
+        public static string Scan => ResourceManager.GetString("Scan", resourceCulture) ?? "";
+        public static string ScanDocumentTooltip => ResourceManager.GetString("ScanDocumentTooltip", resourceCulture) ?? "";
+        public static string ImportFilesTooltip => ResourceManager.GetString("ImportFilesTooltip", resourceCulture) ?? "";
+        public static string ScanBarcodeWatermark => ResourceManager.GetString("ScanBarcodeWatermark", resourceCulture) ?? "";
+        public static string Find => ResourceManager.GetString("Find", resourceCulture) ?? "";
+        public static string FindByBarcodeTooltip => ResourceManager.GetString("FindByBarcodeTooltip", resourceCulture) ?? "";
+        public static string OpenDocumentInViewer => ResourceManager.GetString("OpenDocumentInViewer", resourceCulture) ?? "";
+        public static string FollowUpSoon => ResourceManager.GetString("FollowUpSoon", resourceCulture) ?? "";
+        public static string PrintLabel => ResourceManager.GetString("PrintLabel", resourceCulture) ?? "";
+        public static string Received => ResourceManager.GetString("Received", resourceCulture) ?? "";
+        public static string ExtendedMetadata => ResourceManager.GetString("ExtendedMetadata", resourceCulture) ?? "";
+        public static string SubType => ResourceManager.GetString("SubType", resourceCulture) ?? "";
+        public static string SourceOrganization => ResourceManager.GetString("SourceOrganization", resourceCulture) ?? "";
+        public static string Registration => ResourceManager.GetString("Registration", resourceCulture) ?? "";
+        public static string Notes => ResourceManager.GetString("Notes", resourceCulture) ?? "";
+        public static string NoTextExtracted => ResourceManager.GetString("NoTextExtracted", resourceCulture) ?? "";
+        public static string AddLink => ResourceManager.GetString("AddLink", resourceCulture) ?? "";
+        public static string LinkedDocuments => ResourceManager.GetString("LinkedDocuments", resourceCulture) ?? "";
+        public static string NoLinkedDocuments => ResourceManager.GetString("NoLinkedDocuments", resourceCulture) ?? "";
+        public static string Link => ResourceManager.GetString("Link", resourceCulture) ?? "";
+        public static string Suggestions => ResourceManager.GetString("Suggestions", resourceCulture) ?? "";
+        public static string NoSuggestionsAvailable => ResourceManager.GetString("NoSuggestionsAvailable", resourceCulture) ?? "";
+        public static string Keywords => ResourceManager.GetString("Keywords", resourceCulture) ?? "";
+        public static string DropFilesToImport => ResourceManager.GetString("DropFilesToImport", resourceCulture) ?? "";
     }
 }
