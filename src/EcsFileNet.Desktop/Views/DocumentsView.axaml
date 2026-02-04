@@ -47,8 +47,8 @@
                         IsEnabled="{Binding !IsImporting}"
                         ToolTip.Tip="{x:Static resx:Resources.ImportFilesTooltip}"/>
 
-                <!-- Barcode Search (Phase 11) -->
-                <Border Width="1" Background="Gray" Margin="8,4"/>
+                <!-- Barcode Search (Phase 11) - Symmetric margin for RTL -->
+                <Border Width="1" Background="Gray" Margin="8,4,8,4"/>
                 <TextBox Text="{Binding BarcodeSearchQuery}"
                          Watermark="{x:Static resx:Resources.ScanBarcodeWatermark}"
                          Width="150">
@@ -62,7 +62,7 @@
 
                 <TextBlock Text="{Binding SearchResultCount, StringFormat='Found {0} documents'}"
                            VerticalAlignment="Center"
-                           Margin="8,0,0,0"
+                           Margin="8,0"
                            IsVisible="{Binding HasSearchResults}"/>
             </StackPanel>
         </Border>

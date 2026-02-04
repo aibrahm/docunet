@@ -37,11 +37,11 @@
             <!-- Loading Indicator -->
             <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}"/>
 
-            <!-- Summary Cards -->
+            <!-- Summary Cards - Use symmetric margins for RTL support -->
             <UniformGrid Columns="4" Margin="0,8">
 
                 <!-- Overdue Card -->
-                <Border Background="#C42B1C" CornerRadius="8" Padding="16" Margin="0,0,8,0">
+                <Border Background="#C42B1C" CornerRadius="8" Padding="16" Margin="4,0">
                     <StackPanel>
                         <TextBlock Text="{x:Static resx:Resources.Overdue}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding OverdueCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
@@ -50,7 +50,7 @@
                 </Border>
 
                 <!-- Due Soon Card -->
-                <Border Background="#F7630C" CornerRadius="8" Padding="16" Margin="0,0,8,0">
+                <Border Background="#F7630C" CornerRadius="8" Padding="16" Margin="4,0">
                     <StackPanel>
                         <TextBlock Text="{x:Static resx:Resources.DueSoon}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding DueSoonCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
@@ -59,7 +59,7 @@
                 </Border>
 
                 <!-- Follow-up Card -->
-                <Border Background="#0078D4" CornerRadius="8" Padding="16" Margin="0,0,8,0">
+                <Border Background="#0078D4" CornerRadius="8" Padding="16" Margin="4,0">
                     <StackPanel>
                         <TextBlock Text="{x:Static resx:Resources.FollowUp}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding FollowUpCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
@@ -68,7 +68,7 @@
                 </Border>
 
                 <!-- My Assignments Card -->
-                <Border Background="#107C10" CornerRadius="8" Padding="16">
+                <Border Background="#107C10" CornerRadius="8" Padding="16" Margin="4,0">
                     <StackPanel>
                         <TextBlock Text="{x:Static resx:Resources.MyTasks}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding MyAssignmentsCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
@@ -100,16 +100,17 @@
             <!-- Charts Section -->
             <TextBlock Text="{x:Static resx:Resources.Analytics}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,12"/>
 
+            <!-- Charts Grid - Use symmetric margins for RTL support -->
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,0,0,16">
                 <!-- Workflow Stages Pie Chart -->
                 <Border Grid.Row="0" Grid.Column="0"
                         Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
-                        CornerRadius="8" Padding="16" Margin="0,0,8,8">
+                        CornerRadius="8" Padding="16" Margin="0,0,4,8">
                     <StackPanel>
                         <TextBlock Text="{x:Static resx:Resources.ByWorkflowStage}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <lvc:PieChart Series="{Binding StageSeries}"
                                       Height="200"
-                                      LegendPosition="Right"
+                                      LegendPosition="Bottom"
                                       IsVisible="{Binding StageSeries.Length}"/>
                         <TextBlock Text="{x:Static resx:Resources.NoDataAvailable}"
                                    HorizontalAlignment="Center"
@@ -121,7 +122,7 @@
                 <!-- Document Types Bar Chart -->
                 <Border Grid.Row="0" Grid.Column="1"
                         Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
-                        CornerRadius="8" Padding="16" Margin="8,0,0,8">
+                        CornerRadius="8" Padding="16" Margin="4,0,0,8">
                     <StackPanel>
                         <TextBlock Text="{x:Static resx:Resources.ByDocumentType}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <lvc:CartesianChart Series="{Binding TypeSeries}"

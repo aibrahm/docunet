@@ -18,11 +18,11 @@
     </Design.DataContext>
 
     <Grid ColumnDefinitions="200,*">
-        <!-- Sidebar Navigation -->
+        <!-- Sidebar Navigation - Use symmetric border for RTL support -->
         <Border Grid.Column="0"
                 Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
                 BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
-                BorderThickness="0,0,1,0">
+                BorderThickness="1,0">
             <DockPanel>
                 <!-- App Title -->
                 <Border DockPanel.Dock="Top" Padding="16"
