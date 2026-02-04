@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="0" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Navigation -->
+  <data name="Dashboard" xml:space="preserve">
+    <value>لوحة التحكم</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>المستندات</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>البحث</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+
+  <!-- Actions -->
+  <data name="Refresh" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>جديد</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>إضافة</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>تحميل</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>رفع</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>طباعة</value>
+  </data>
+  <data name="ImportFiles" xml:space="preserve">
+    <value>استيراد ملفات</value>
+  </data>
+  <data name="ScanDocument" xml:space="preserve">
+    <value>مسح مستند</value>
+  </data>
+
+  <!-- Labels -->
+  <data name="Reference" xml:space="preserve">
+    <value>المرجع</value>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>الموضوع</value>
+  </data>
+  <data name="Sender" xml:space="preserve">
+    <value>المرسل</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>التصنيف</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Barcode" xml:space="preserve">
+    <value>الباركود</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="InternalNumber" xml:space="preserve">
+    <value>الرقم الداخلي</value>
+  </data>
+  <data name="ExternalNumber" xml:space="preserve">
+    <value>الرقم الخارجي</value>
+  </data>
+  <data name="CreatedAt" xml:space="preserve">
+    <value>تاريخ الإنشاء</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>تاريخ التحديث</value>
+  </data>
+
+  <!-- Dashboard -->
+  <data name="Overdue" xml:space="preserve">
+    <value>متأخر</value>
+  </data>
+  <data name="DueSoon" xml:space="preserve">
+    <value>قريب الاستحقاق</value>
+  </data>
+  <data name="FollowUp" xml:space="preserve">
+    <value>متابعة</value>
+  </data>
+  <data name="MyTasks" xml:space="preserve">
+    <value>مهامي</value>
+  </data>
+  <data name="TotalDocuments" xml:space="preserve">
+    <value>إجمالي المستندات</value>
+  </data>
+  <data name="ThisMonth" xml:space="preserve">
+    <value>هذا الشهر</value>
+  </data>
+  <data name="ThisWeek" xml:space="preserve">
+    <value>هذا الأسبوع</value>
+  </data>
+  <data name="Analytics" xml:space="preserve">
+    <value>التحليلات</value>
+  </data>
+  <data name="PendingDeadlines" xml:space="preserve">
+    <value>المواعيد المعلقة</value>
+  </data>
+  <data name="WorkflowStageDistribution" xml:space="preserve">
+    <value>توزيع مراحل سير العمل</value>
+  </data>
+  <data name="DocumentTypeDistribution" xml:space="preserve">
+    <value>توزيع أنواع المستندات</value>
+  </data>
+  <data name="TopSourceEntities" xml:space="preserve">
+    <value>أهم جهات المصدر</value>
+  </data>
+
+  <!-- Workflow -->
+  <data name="WorkflowStage" xml:space="preserve">
+    <value>مرحلة سير العمل</value>
+  </data>
+  <data name="AssignedTo" xml:space="preserve">
+    <value>مسند إلى</value>
+  </data>
+  <data name="Transition" xml:space="preserve">
+    <value>انتقال</value>
+  </data>
+  <data name="Assign" xml:space="preserve">
+    <value>تعيين</value>
+  </data>
+  <data name="Comments" xml:space="preserve">
+    <value>التعليقات</value>
+  </data>
+  <data name="TransitionHistory" xml:space="preserve">
+    <value>سجل الانتقالات</value>
+  </data>
+  <data name="AddComment" xml:space="preserve">
+    <value>إضافة تعليق</value>
+  </data>
+  <data name="TransitionTo" xml:space="preserve">
+    <value>الانتقال إلى</value>
+  </data>
+
+  <!-- Workflow Stages -->
+  <data name="StageDraft" xml:space="preserve">
+    <value>مسودة</value>
+  </data>
+  <data name="StagePendingReview" xml:space="preserve">
+    <value>بانتظار المراجعة</value>
+  </data>
+  <data name="StageUnderReview" xml:space="preserve">
+    <value>قيد المراجعة</value>
+  </data>
+  <data name="StagePendingApproval" xml:space="preserve">
+    <value>بانتظار الموافقة</value>
+  </data>
+  <data name="StageApproved" xml:space="preserve">
+    <value>موافق عليه</value>
+  </data>
+  <data name="StagePendingInstructions" xml:space="preserve">
+    <value>بانتظار التعليمات</value>
+  </data>
+  <data name="StageInExecution" xml:space="preserve">
+    <value>قيد التنفيذ</value>
+  </data>
+  <data name="StageCompleted" xml:space="preserve">
+    <value>مكتمل</value>
+  </data>
+  <data name="StageArchived" xml:space="preserve">
+    <value>مؤرشف</value>
+  </data>
+  <data name="StageRejected" xml:space="preserve">
+    <value>مرفوض</value>
+  </data>
+
+  <!-- Document -->
+  <data name="DocumentDetails" xml:space="preserve">
+    <value>تفاصيل المستند</value>
+  </data>
+  <data name="Versions" xml:space="preserve">
+    <value>الإصدارات</value>
+  </data>
+  <data name="Attachments" xml:space="preserve">
+    <value>المرفقات</value>
+  </data>
+  <data name="ExtractedText" xml:space="preserve">
+    <value>النص المستخرج</value>
+  </data>
+  <data name="RelatedDocuments" xml:space="preserve">
+    <value>مستندات ذات صلة</value>
+  </data>
+  <data name="NewDocument" xml:space="preserve">
+    <value>مستند جديد</value>
+  </data>
+  <data name="EditDocument" xml:space="preserve">
+    <value>تعديل المستند</value>
+  </data>
+  <data name="ViewDocument" xml:space="preserve">
+    <value>عرض المستند</value>
+  </data>
+  <data name="Workflow" xml:space="preserve">
+    <value>سير العمل</value>
+  </data>
+  <data name="Signatures" xml:space="preserve">
+    <value>التوقيعات</value>
+  </data>
+  <data name="Annotations" xml:space="preserve">
+    <value>التعليقات التوضيحية</value>
+  </data>
+
+  <!-- Document Types -->
+  <data name="Incoming" xml:space="preserve">
+    <value>وارد</value>
+  </data>
+  <data name="Outgoing" xml:space="preserve">
+    <value>صادر</value>
+  </data>
+  <data name="Internal" xml:space="preserve">
+    <value>داخلي</value>
+  </data>
+
+  <!-- Urgency Levels -->
+  <data name="Normal" xml:space="preserve">
+    <value>عادي</value>
+  </data>
+  <data name="Urgent" xml:space="preserve">
+    <value>عاجل</value>
+  </data>
+  <data name="Immediate" xml:space="preserve">
+    <value>فوري</value>
+  </data>
+
+  <!-- Confidentiality Levels -->
+  <data name="Public" xml:space="preserve">
+    <value>عام</value>
+  </data>
+  <data name="InternalConfidentiality" xml:space="preserve">
+    <value>داخلي</value>
+  </data>
+  <data name="Confidential" xml:space="preserve">
+    <value>سري</value>
+  </data>
+  <data name="TopSecret" xml:space="preserve">
+    <value>سري للغاية</value>
+  </data>
+
+  <!-- Classification -->
+  <data name="Classification" xml:space="preserve">
+    <value>التصنيف</value>
+  </data>
+  <data name="DocumentType" xml:space="preserve">
+    <value>نوع المستند</value>
+  </data>
+  <data name="Urgency" xml:space="preserve">
+    <value>الاستعجال</value>
+  </data>
+  <data name="Confidentiality" xml:space="preserve">
+    <value>السرية</value>
+  </data>
+  <data name="SourceEntity" xml:space="preserve">
+    <value>الجهة المصدرة</value>
+  </data>
+
+  <!-- Dates -->
+  <data name="ReceiptDate" xml:space="preserve">
+    <value>تاريخ الاستلام</value>
+  </data>
+  <data name="RegistrationDate" xml:space="preserve">
+    <value>تاريخ التسجيل</value>
+  </data>
+  <data name="ExpectedCompletion" xml:space="preserve">
+    <value>الانتهاء المتوقع</value>
+  </data>
+  <data name="ActualCompletion" xml:space="preserve">
+    <value>الانتهاء الفعلي</value>
+  </data>
+  <data name="FollowUpDate" xml:space="preserve">
+    <value>تاريخ المتابعة</value>
+  </data>
+
+  <!-- Responsible Person -->
+  <data name="ResponsiblePerson" xml:space="preserve">
+    <value>الشخص المسؤول</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>الهاتف</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الإلكتروني</value>
+  </data>
+
+  <!-- Signature -->
+  <data name="SignatureRole" xml:space="preserve">
+    <value>دور التوقيع</value>
+  </data>
+  <data name="SignatureStatus" xml:space="preserve">
+    <value>حالة التوقيع</value>
+  </data>
+  <data name="SignedBy" xml:space="preserve">
+    <value>وقّع بواسطة</value>
+  </data>
+  <data name="SignedAt" xml:space="preserve">
+    <value>تاريخ التوقيع</value>
+  </data>
+  <data name="PendingSignature" xml:space="preserve">
+    <value>بانتظار التوقيع</value>
+  </data>
+  <data name="Signed" xml:space="preserve">
+    <value>موقّع</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>مرفوض</value>
+  </data>
+  <data name="SignDocument" xml:space="preserve">
+    <value>توقيع المستند</value>
+  </data>
+  <data name="RejectSignature" xml:space="preserve">
+    <value>رفض التوقيع</value>
+  </data>
+  <data name="RejectionReason" xml:space="preserve">
+    <value>سبب الرفض</value>
+  </data>
+
+  <!-- Signature Roles -->
+  <data name="RoleMinister" xml:space="preserve">
+    <value>الوزير</value>
+  </data>
+  <data name="RoleDirectorGeneral" xml:space="preserve">
+    <value>المدير العام</value>
+  </data>
+  <data name="RoleDepartmentHead" xml:space="preserve">
+    <value>رئيس القسم</value>
+  </data>
+  <data name="RoleOfficer" xml:space="preserve">
+    <value>الموظف</value>
+  </data>
+
+  <!-- Messages -->
+  <data name="Loading" xml:space="preserve">
+    <value>جاري التحميل...</value>
+  </data>
+  <data name="NoDataAvailable" xml:space="preserve">
+    <value>لا توجد بيانات</value>
+  </data>
+  <data name="NoPendingDeadlines" xml:space="preserve">
+    <value>لا توجد مواعيد معلقة</value>
+  </data>
+  <data name="NoDocumentsFound" xml:space="preserve">
+    <value>لم يتم العثور على مستندات</value>
+  </data>
+  <data name="ErrorOccurred" xml:space="preserve">
+    <value>حدث خطأ</value>
+  </data>
+  <data name="SaveSuccessful" xml:space="preserve">
+    <value>تم الحفظ بنجاح</value>
+  </data>
+  <data name="DeleteConfirmation" xml:space="preserve">
+    <value>هل أنت متأكد من حذف هذا العنصر؟</value>
+  </data>
+  <data name="OperationSuccessful" xml:space="preserve">
+    <value>تمت العملية بنجاح</value>
+  </data>
+  <data name="OperationFailed" xml:space="preserve">
+    <value>فشلت العملية</value>
+  </data>
+  <data name="DropFilesHere" xml:space="preserve">
+    <value>اسحب الملفات هنا للاستيراد</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>بحث...</value>
+  </data>
+  <data name="BarcodePlaceholder" xml:space="preserve">
+    <value>أدخل الباركود...</value>
+  </data>
+
+  <!-- Language -->
+  <data name="Language" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>الإنجليزية</value>
+  </data>
+  <data name="Arabic" xml:space="preserve">
+    <value>العربية</value>
+  </data>
+
+</root>
