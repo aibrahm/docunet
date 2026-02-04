@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
              xmlns:dto="using:EcsFileNet.Shared.DTOs"
+             xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
              x:Class="EcsFileNet.Desktop.Views.WorkflowPanel"
              x:DataType="vm:WorkflowPanelViewModel">
 
@@ -11,11 +12,11 @@
 
             <!-- Current Stage Header -->
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="Workflow Stage:" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock Text="{x:Static resx:Resources.WorkflowStageColon}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <Border Background="#0078D4" CornerRadius="4" Padding="8,4">
                     <TextBlock Text="{Binding CurrentStage}" Foreground="White" FontWeight="Bold"/>
                 </Border>
-                <TextBlock Text="Assigned to:" VerticalAlignment="Center" Margin="16,0,0,0"
+                <TextBlock Text="{x:Static resx:Resources.AssignedToColon}" VerticalAlignment="Center" Margin="16,0,0,0"
                            IsVisible="{Binding CurrentAssignee, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 <TextBlock Text="{Binding CurrentAssignee}" FontWeight="SemiBold" VerticalAlignment="Center"
                            IsVisible="{Binding CurrentAssignee, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
@@ -28,46 +29,46 @@
             </Border>
 
             <!-- Transition Section -->
-            <Expander Header="Transition Document" IsExpanded="True">
+            <Expander Header="{x:Static resx:Resources.TransitionDocument}" IsExpanded="True">
                 <StackPanel Spacing="8" Margin="0,8,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <ComboBox ItemsSource="{Binding AllowedTransitions}"
                                   SelectedItem="{Binding SelectedTransition}"
-                                  PlaceholderText="Select next stage..."
+                                  PlaceholderText="{x:Static resx:Resources.SelectNextStage}"
                                   MinWidth="200"/>
-                        <Button Content="Transition" Command="{Binding TransitionCommand}"
+                        <Button Content="{x:Static resx:Resources.Transition}" Command="{Binding TransitionCommand}"
                                 IsEnabled="{Binding SelectedTransition, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                     </StackPanel>
                     <TextBox Text="{Binding TransitionComment}"
-                             Watermark="Comment (required for rejections)..."
+                             Watermark="{x:Static resx:Resources.CommentRequiredForRejections}"
                              AcceptsReturn="True" Height="60"/>
                 </StackPanel>
             </Expander>
 
             <!-- Assignment Section -->
-            <Expander Header="Assign Document" IsExpanded="False">
+            <Expander Header="{x:Static resx:Resources.AssignDocument}" IsExpanded="False">
                 <StackPanel Spacing="8" Margin="0,8,0,0">
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="8">
                         <TextBox Grid.Row="0" Grid.Column="0"
                                  Text="{Binding AssignToUsername}"
-                                 Watermark="Username"/>
+                                 Watermark="{x:Static resx:Resources.Username}"/>
                         <TextBox Grid.Row="0" Grid.Column="1"
                                  Text="{Binding AssignToDisplayName}"
-                                 Watermark="Display Name (optional)"/>
+                                 Watermark="{x:Static resx:Resources.DisplayNameOptional}"/>
                         <TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
                                  Text="{Binding AssignmentNotes}"
-                                 Watermark="Assignment notes..."/>
+                                 Watermark="{x:Static resx:Resources.AssignmentNotes}"/>
                     </Grid>
-                    <Button Content="Assign" Command="{Binding AssignCommand}" HorizontalAlignment="Left"/>
+                    <Button Content="{x:Static resx:Resources.Assign}" Command="{Binding AssignCommand}" HorizontalAlignment="Left"/>
                 </StackPanel>
             </Expander>
 
             <!-- Comments Section -->
-            <Expander Header="Comments" IsExpanded="False">
+            <Expander Header="{x:Static resx:Resources.Comments}" IsExpanded="False">
                 <StackPanel Spacing="8" Margin="0,8,0,0">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Text="{Binding NewComment}" Watermark="Add a comment..." MinWidth="300"/>
-                        <Button Content="Add" Command="{Binding AddCommentCommand}"/>
+                        <TextBox Text="{Binding NewComment}" Watermark="{x:Static resx:Resources.AddAComment}" MinWidth="300"/>
+                        <Button Content="{x:Static resx:Resources.Add}" Command="{Binding AddCommentCommand}"/>
                     </StackPanel>
                     <ItemsControl ItemsSource="{Binding Comments}" Margin="0,8,0,0">
                         <ItemsControl.ItemTemplate>
@@ -90,7 +91,7 @@
             </Expander>
 
             <!-- History Section -->
-            <Expander Header="Transition History" IsExpanded="False">
+            <Expander Header="{x:Static resx:Resources.TransitionHistory}" IsExpanded="False">
                 <ItemsControl ItemsSource="{Binding TransitionHistory}" Margin="0,8,0,0">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="dto:WorkflowTransitionDto">

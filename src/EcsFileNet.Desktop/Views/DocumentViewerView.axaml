@@ -4,6 +4,7 @@
              xmlns:controls="using:EcsFileNet.Desktop.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
              mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
              x:Class="EcsFileNet.Desktop.Views.DocumentViewerView"
              x:DataType="vm:DocumentViewerViewModel">
@@ -14,7 +15,7 @@
                 Padding="10" BorderThickness="0,0,0,1" BorderBrush="Gray">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
                 <!-- Close button -->
-                <Button Grid.Column="0" Content="Back" Command="{Binding CloseCommand}" Padding="12,6" />
+                <Button Grid.Column="0" Content="{x:Static resx:Resources.Back}" Command="{Binding CloseCommand}" Padding="12,6" />
 
                 <!-- Document title -->
                 <TextBlock Grid.Column="1" Text="{Binding DocumentTitle}"
@@ -24,7 +25,7 @@
 
                 <!-- Annotation controls -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" Margin="0,0,20,0">
-                    <ToggleButton IsChecked="{Binding IsAnnotationMode}" Content="Annotate" Padding="12,6" />
+                    <ToggleButton IsChecked="{Binding IsAnnotationMode}" Content="{x:Static resx:Resources.Annotate}" Padding="12,6" />
                     <ComboBox ItemsSource="{Binding AnnotationTools}"
                               SelectedItem="{Binding CurrentTool}"
                               IsVisible="{Binding IsAnnotationMode}"
@@ -67,7 +68,7 @@
                 </StackPanel>
 
                 <!-- QR Code button -->
-                <Button Grid.Column="5" Content="QR Code" Command="{Binding GenerateQrCodeCommand}"
+                <Button Grid.Column="5" Content="{x:Static resx:Resources.QRCode}" Command="{Binding GenerateQrCodeCommand}"
                         Padding="12,6" Margin="20,0,0,0" />
             </Grid>
         </Border>
@@ -99,7 +100,7 @@
                             VerticalAlignment="Center"
                             Spacing="12">
                     <ProgressBar IsIndeterminate="True" Width="100" />
-                    <TextBlock Text="Loading document..."
+                    <TextBlock Text="{x:Static resx:Resources.LoadingDocument}"
                                Foreground="White"
                                FontSize="14"
                                HorizontalAlignment="Center" />
@@ -130,7 +131,7 @@
                                                 VerticalAlignment="Center"
                                                 Spacing="8">
                                         <ProgressBar IsIndeterminate="True" Width="60" />
-                                        <TextBlock Text="Loading page..."
+                                        <TextBlock Text="{x:Static resx:Resources.LoadingPage}"
                                                    FontSize="12"
                                                    Foreground="Gray"
                                                    HorizontalAlignment="Center" />
@@ -188,7 +189,7 @@
                     Padding="20"
                     BoxShadow="0 4 20 0 #60000000">
                 <StackPanel Spacing="15">
-                    <TextBlock Text="Document QR Code"
+                    <TextBlock Text="{x:Static resx:Resources.DocumentQRCode}"
                                FontSize="18"
                                FontWeight="SemiBold"
                                HorizontalAlignment="Center" />
@@ -200,11 +201,11 @@
                            HorizontalAlignment="Center" />
 
                     <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
-                        <Button Content="Save as PNG"
+                        <Button Content="{x:Static resx:Resources.SaveAsPng}"
                                 x:Name="SaveQrCodeButton"
                                 Click="OnSaveQrCodeClick"
                                 Padding="20,8" />
-                        <Button Content="Close"
+                        <Button Content="{x:Static resx:Resources.Close}"
                                 Command="{Binding HideQrCodeCommand}"
                                 Padding="20,8" />
                     </StackPanel>
@@ -216,17 +217,21 @@
         <Border Grid.Row="2" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
                 Padding="10,5" BorderThickness="0,1,0,0" BorderBrush="Gray">
             <Grid ColumnDefinitions="*,Auto,Auto">
-                <TextBlock Text="{Binding CurrentPage, StringFormat='Page {0}'}"
-                           VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1"
-                           Text="{Binding IsAnnotationMode, StringFormat='Annotation Mode: {0}'}"
-                           VerticalAlignment="Center"
-                           Foreground="Gray"
-                           Margin="0,0,20,0" />
-                <TextBlock Grid.Column="2"
-                           Text="{Binding ZoomLevel, StringFormat='Zoom: {0:P0}'}"
-                           VerticalAlignment="Center"
-                           Foreground="Gray" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static resx:Resources.Page}" />
+                    <TextBlock Text=" " />
+                    <TextBlock Text="{Binding CurrentPage}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
+                    <TextBlock Text="{x:Static resx:Resources.AnnotationModeColon}" Foreground="Gray" />
+                    <TextBlock Text=" " />
+                    <TextBlock Text="{Binding IsAnnotationMode}" Foreground="Gray" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Static resx:Resources.ZoomColon}" Foreground="Gray" />
+                    <TextBlock Text=" " />
+                    <TextBlock Text="{Binding ZoomLevel, StringFormat='{}{0:P0}'}" Foreground="Gray" />
+                </StackPanel>
             </Grid>
         </Border>
     </Grid>

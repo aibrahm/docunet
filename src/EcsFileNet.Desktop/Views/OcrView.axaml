@@ -3,6 +3,7 @@
              xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
              x:Class="EcsFileNet.Desktop.Views.OcrView"
              x:DataType="vm:OcrViewModel"
@@ -28,7 +29,7 @@
                         VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="←" FontSize="16" FontWeight="Bold"/>
-                        <TextBlock Text="Back to Documents" FontSize="13"/>
+                        <TextBlock Text="{x:Static resx:Resources.BackToDocuments}" FontSize="13"/>
                     </StackPanel>
                 </Button>
 
@@ -38,7 +39,7 @@
                             Spacing="16"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
-                    <TextBlock Text="OCR TEXT"
+                    <TextBlock Text="{x:Static resx:Resources.OcrText}"
                                FontSize="11"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource PalTextMutedBrush}"
@@ -74,7 +75,7 @@
                             Padding="10,6"
                             VerticalAlignment="Center">
                         <TextBlock FontSize="11" Foreground="{DynamicResource PalTextMutedBrush}">
-                            <Run Text="Status: "/>
+                            <Run Text="{x:Static resx:Resources.StatusColon}"/>
                             <Run Text="{Binding OcrStatus}" Foreground="{DynamicResource PalTextSecondaryBrush}"/>
                         </TextBlock>
                     </Border>
@@ -84,7 +85,7 @@
                             IsEnabled="{Binding HasText}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock Text="📋" FontSize="14"/>
-                            <TextBlock Text="Copy All" FontSize="13"/>
+                            <TextBlock Text="{x:Static resx:Resources.CopyAll}" FontSize="13"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -134,12 +135,12 @@
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"/>
                 </Border>
-                <TextBlock Text="No OCR Text Available"
+                <TextBlock Text="{x:Static resx:Resources.NoOcrTextAvailable}"
                            FontSize="18"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource PalTextSecondaryBrush}"
                            HorizontalAlignment="Center"/>
-                <TextBlock Text="This document hasn't been processed yet or contains no extractable text."
+                <TextBlock Text="{x:Static resx:Resources.OcrNotProcessedMessage}"
                            FontSize="13"
                            Foreground="{DynamicResource PalTextMutedBrush}"
                            HorizontalAlignment="Center"
@@ -151,7 +152,7 @@
                         HorizontalAlignment="Center"
                         Margin="0,8,0,0">
                     <TextBlock FontSize="12" Foreground="{DynamicResource PalTextMutedBrush}">
-                        <Run Text="OCR Status: "/>
+                        <Run Text="{x:Static resx:Resources.OcrStatusColon}"/>
                         <Run Text="{Binding OcrStatus}" FontWeight="Medium"/>
                     </TextBlock>
                 </Border>

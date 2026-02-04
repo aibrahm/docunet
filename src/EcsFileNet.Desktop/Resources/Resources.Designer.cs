@@ -300,6 +300,38 @@ namespace EcsFileNet.Desktop.Resources {
         public static string NoSignatureRequirements => ResourceManager.GetString("NoSignatureRequirements", resourceCulture) ?? "";
         public static string LoadingSignatures => ResourceManager.GetString("LoadingSignatures", resourceCulture) ?? "";
 
+        // Workflow Panel
+        public static string WorkflowStageColon => ResourceManager.GetString("WorkflowStageColon", resourceCulture) ?? "";
+        public static string AssignedToColon => ResourceManager.GetString("AssignedToColon", resourceCulture) ?? "";
+        public static string TransitionDocument => ResourceManager.GetString("TransitionDocument", resourceCulture) ?? "";
+        public static string SelectNextStage => ResourceManager.GetString("SelectNextStage", resourceCulture) ?? "";
+        public static string CommentRequiredForRejections => ResourceManager.GetString("CommentRequiredForRejections", resourceCulture) ?? "";
+        public static string AssignDocument => ResourceManager.GetString("AssignDocument", resourceCulture) ?? "";
+        public static string Username => ResourceManager.GetString("Username", resourceCulture) ?? "";
+        public static string DisplayNameOptional => ResourceManager.GetString("DisplayNameOptional", resourceCulture) ?? "";
+        public static string AssignmentNotes => ResourceManager.GetString("AssignmentNotes", resourceCulture) ?? "";
+        public static string AddAComment => ResourceManager.GetString("AddAComment", resourceCulture) ?? "";
+
+        // Document Viewer
+        public static string Back => ResourceManager.GetString("Back", resourceCulture) ?? "";
+        public static string Annotate => ResourceManager.GetString("Annotate", resourceCulture) ?? "";
+        public static string QRCode => ResourceManager.GetString("QRCode", resourceCulture) ?? "";
+        public static string LoadingDocument => ResourceManager.GetString("LoadingDocument", resourceCulture) ?? "";
+        public static string LoadingPage => ResourceManager.GetString("LoadingPage", resourceCulture) ?? "";
+        public static string DocumentQRCode => ResourceManager.GetString("DocumentQRCode", resourceCulture) ?? "";
+        public static string SaveAsPng => ResourceManager.GetString("SaveAsPng", resourceCulture) ?? "";
+        public static string AnnotationModeColon => ResourceManager.GetString("AnnotationModeColon", resourceCulture) ?? "";
+        public static string ZoomColon => ResourceManager.GetString("ZoomColon", resourceCulture) ?? "";
+
+        // OCR View
+        public static string BackToDocuments => ResourceManager.GetString("BackToDocuments", resourceCulture) ?? "";
+        public static string OcrText => ResourceManager.GetString("OcrText", resourceCulture) ?? "";
+        public static string StatusColon => ResourceManager.GetString("StatusColon", resourceCulture) ?? "";
+        public static string CopyAll => ResourceManager.GetString("CopyAll", resourceCulture) ?? "";
+        public static string NoOcrTextAvailable => ResourceManager.GetString("NoOcrTextAvailable", resourceCulture) ?? "";
+        public static string OcrNotProcessedMessage => ResourceManager.GetString("OcrNotProcessedMessage", resourceCulture) ?? "";
+        public static string OcrStatusColon => ResourceManager.GetString("OcrStatusColon", resourceCulture) ?? "";
+
         // Documents View
         public static string SearchDocumentsWatermark => ResourceManager.GetString("SearchDocumentsWatermark", resourceCulture) ?? "";
         public static string AllCategories => ResourceManager.GetString("AllCategories", resourceCulture) ?? "";

@@ -768,4 +768,88 @@
     <value>Loading signatures...</value>
   </data>
 
+  <!-- Workflow Panel -->
+  <data name="WorkflowStageColon" xml:space="preserve">
+    <value>Workflow Stage:</value>
+  </data>
+  <data name="AssignedToColon" xml:space="preserve">
+    <value>Assigned to:</value>
+  </data>
+  <data name="TransitionDocument" xml:space="preserve">
+    <value>Transition Document</value>
+  </data>
+  <data name="SelectNextStage" xml:space="preserve">
+    <value>Select next stage...</value>
+  </data>
+  <data name="CommentRequiredForRejections" xml:space="preserve">
+    <value>Comment (required for rejections)...</value>
+  </data>
+  <data name="AssignDocument" xml:space="preserve">
+    <value>Assign Document</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="DisplayNameOptional" xml:space="preserve">
+    <value>Display Name (optional)</value>
+  </data>
+  <data name="AssignmentNotes" xml:space="preserve">
+    <value>Assignment notes...</value>
+  </data>
+  <data name="AddAComment" xml:space="preserve">
+    <value>Add a comment...</value>
+  </data>
+
+  <!-- Document Viewer -->
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Annotate" xml:space="preserve">
+    <value>Annotate</value>
+  </data>
+  <data name="QRCode" xml:space="preserve">
+    <value>QR Code</value>
+  </data>
+  <data name="LoadingDocument" xml:space="preserve">
+    <value>Loading document...</value>
+  </data>
+  <data name="LoadingPage" xml:space="preserve">
+    <value>Loading page...</value>
+  </data>
+  <data name="DocumentQRCode" xml:space="preserve">
+    <value>Document QR Code</value>
+  </data>
+  <data name="SaveAsPng" xml:space="preserve">
+    <value>Save as PNG</value>
+  </data>
+  <data name="AnnotationModeColon" xml:space="preserve">
+    <value>Annotation Mode:</value>
+  </data>
+  <data name="ZoomColon" xml:space="preserve">
+    <value>Zoom:</value>
+  </data>
+
+  <!-- OCR View -->
+  <data name="BackToDocuments" xml:space="preserve">
+    <value>Back to Documents</value>
+  </data>
+  <data name="OcrText" xml:space="preserve">
+    <value>OCR TEXT</value>
+  </data>
+  <data name="StatusColon" xml:space="preserve">
+    <value>Status: </value>
+  </data>
+  <data name="CopyAll" xml:space="preserve">
+    <value>Copy All</value>
+  </data>
+  <data name="NoOcrTextAvailable" xml:space="preserve">
+    <value>No OCR Text Available</value>
+  </data>
+  <data name="OcrNotProcessedMessage" xml:space="preserve">
+    <value>This document hasn't been processed yet or contains no extractable text.</value>
+  </data>
+  <data name="OcrStatusColon" xml:space="preserve">
+    <value>OCR Status: </value>
+  </data>
+
 </root>

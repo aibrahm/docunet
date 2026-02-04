@@ -768,4 +768,88 @@
     <value>جاري تحميل التوقيعات...</value>
   </data>
 
+  <!-- Workflow Panel -->
+  <data name="WorkflowStageColon" xml:space="preserve">
+    <value>مرحلة سير العمل:</value>
+  </data>
+  <data name="AssignedToColon" xml:space="preserve">
+    <value>مسند إلى:</value>
+  </data>
+  <data name="TransitionDocument" xml:space="preserve">
+    <value>انتقال المستند</value>
+  </data>
+  <data name="SelectNextStage" xml:space="preserve">
+    <value>اختر المرحلة التالية...</value>
+  </data>
+  <data name="CommentRequiredForRejections" xml:space="preserve">
+    <value>تعليق (مطلوب للرفض)...</value>
+  </data>
+  <data name="AssignDocument" xml:space="preserve">
+    <value>تعيين المستند</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>اسم المستخدم</value>
+  </data>
+  <data name="DisplayNameOptional" xml:space="preserve">
+    <value>الاسم المعروض (اختياري)</value>
+  </data>
+  <data name="AssignmentNotes" xml:space="preserve">
+    <value>ملاحظات التعيين...</value>
+  </data>
+  <data name="AddAComment" xml:space="preserve">
+    <value>أضف تعليقاً...</value>
+  </data>
+
+  <!-- Document Viewer -->
+  <data name="Back" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="Annotate" xml:space="preserve">
+    <value>تعليق توضيحي</value>
+  </data>
+  <data name="QRCode" xml:space="preserve">
+    <value>رمز QR</value>
+  </data>
+  <data name="LoadingDocument" xml:space="preserve">
+    <value>جاري تحميل المستند...</value>
+  </data>
+  <data name="LoadingPage" xml:space="preserve">
+    <value>جاري تحميل الصفحة...</value>
+  </data>
+  <data name="DocumentQRCode" xml:space="preserve">
+    <value>رمز QR للمستند</value>
+  </data>
+  <data name="SaveAsPng" xml:space="preserve">
+    <value>حفظ كـ PNG</value>
+  </data>
+  <data name="AnnotationModeColon" xml:space="preserve">
+    <value>وضع التعليق التوضيحي:</value>
+  </data>
+  <data name="ZoomColon" xml:space="preserve">
+    <value>التكبير:</value>
+  </data>
+
+  <!-- OCR View -->
+  <data name="BackToDocuments" xml:space="preserve">
+    <value>رجوع إلى المستندات</value>
+  </data>
+  <data name="OcrText" xml:space="preserve">
+    <value>نص OCR</value>
+  </data>
+  <data name="StatusColon" xml:space="preserve">
+    <value>الحالة: </value>
+  </data>
+  <data name="CopyAll" xml:space="preserve">
+    <value>نسخ الكل</value>
+  </data>
+  <data name="NoOcrTextAvailable" xml:space="preserve">
+    <value>لا يوجد نص OCR متاح</value>
+  </data>
+  <data name="OcrNotProcessedMessage" xml:space="preserve">
+    <value>لم تتم معالجة هذا المستند بعد أو لا يحتوي على نص قابل للاستخراج.</value>
+  </data>
+  <data name="OcrStatusColon" xml:space="preserve">
+    <value>حالة OCR: </value>
+  </data>
+
 </root>
