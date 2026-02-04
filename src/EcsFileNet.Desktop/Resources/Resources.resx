@@ -59,6 +59,14 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
 
+  <!-- Application -->
+  <data name="AppTitle" xml:space="preserve">
+    <value>ECS FileNet</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>Coming soon</value>
+  </data>
+
   <!-- Navigation -->
   <data name="Dashboard" xml:space="preserve">
     <value>Dashboard</value>

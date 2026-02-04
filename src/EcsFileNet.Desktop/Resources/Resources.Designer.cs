@@ -57,6 +57,10 @@ namespace EcsFileNet.Desktop.Resources {
             }
         }
 
+        // Application
+        public static string AppTitle => ResourceManager.GetString("AppTitle", resourceCulture) ?? "";
+        public static string ComingSoon => ResourceManager.GetString("ComingSoon", resourceCulture) ?? "";
+
         // Navigation
         public static string Dashboard => ResourceManager.GetString("Dashboard", resourceCulture) ?? "";
         public static string Documents => ResourceManager.GetString("Documents", resourceCulture) ?? "";

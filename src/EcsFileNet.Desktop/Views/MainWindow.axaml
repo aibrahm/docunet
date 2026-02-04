@@ -3,11 +3,12 @@
         xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
         mc:Ignorable="d" d:DesignWidth="1024" d:DesignHeight="768"
         x:Class="EcsFileNet.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="ECS FileNet"
+        Title="{x:Static resx:Resources.AppTitle}"
         MinWidth="800"
         MinHeight="600">
 
@@ -25,7 +26,7 @@
                 <!-- App Title -->
                 <Border DockPanel.Dock="Top" Padding="16"
                         Background="{DynamicResource SystemAccentColor}">
-                    <TextBlock Text="ECS FileNet"
+                    <TextBlock Text="{x:Static resx:Resources.AppTitle}"
                                FontSize="18"
                                FontWeight="SemiBold"
                                Foreground="White"/>
@@ -33,7 +34,7 @@
 
                 <!-- Navigation Items -->
                 <StackPanel Margin="8,16">
-                    <Button Content="Dashboard"
+                    <Button Content="{x:Static resx:Resources.Dashboard}"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Dashboard"
                             HorizontalAlignment="Stretch"
@@ -42,7 +43,7 @@
                             Margin="0,4"
                             Classes.selected="{Binding IsDashboardSelected}"/>
 
-                    <Button Content="Documents"
+                    <Button Content="{x:Static resx:Resources.Documents}"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Documents"
                             HorizontalAlignment="Stretch"
@@ -51,7 +52,7 @@
                             Margin="0,4"
                             Classes.selected="{Binding IsDocumentsSelected}"/>
 
-                    <Button Content="Search"
+                    <Button Content="{x:Static resx:Resources.Search}"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Search"
                             HorizontalAlignment="Stretch"
@@ -62,7 +63,7 @@
 
                     <Separator Margin="0,16"/>
 
-                    <Button Content="Settings"
+                    <Button Content="{x:Static resx:Resources.Settings}"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Settings"
                             HorizontalAlignment="Stretch"
@@ -70,7 +71,7 @@
                             Padding="12,10"
                             Margin="0,4"
                             IsEnabled="False"
-                            ToolTip.Tip="Coming soon"/>
+                            ToolTip.Tip="{x:Static resx:Resources.ComingSoon}"/>
                 </StackPanel>
             </DockPanel>
         </Border>
