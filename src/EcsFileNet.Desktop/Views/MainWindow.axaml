@@ -33,6 +33,18 @@
                                Foreground="White"/>
                 </Border>
 
+                <!-- Language Toggle at Bottom -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="8,16">
+                    <Separator Margin="0,0,0,16"/>
+                    <Button Content="{Binding LanguageButtonText}"
+                            Command="{Binding ToggleLanguageCommand}"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            Padding="12,10"
+                            Margin="0,4"
+                            FontWeight="SemiBold"/>
+                </StackPanel>
+
                 <!-- Navigation Items -->
                 <StackPanel Margin="8,16">
                     <Button Content="{x:Static resx:Resources.Dashboard}"
