@@ -9,6 +9,7 @@
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="{x:Static resx:Resources.AppTitle}"
+        FlowDirection="{Binding CurrentFlowDirection}"
         MinWidth="800"
         MinHeight="600">
 

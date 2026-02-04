@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Threading;
+using Avalonia.Media;
 
 namespace EcsFileNet.Desktop.Services;
 
@@ -18,6 +19,9 @@ public class LocalizationService : ILocalizationService
     /// <inheritdoc />
     public bool IsRtl => Array.Exists(RtlLanguages, lang =>
         lang.Equals(_currentCulture.TwoLetterISOLanguageName, StringComparison.OrdinalIgnoreCase));
+
+    /// <inheritdoc />
+    public FlowDirection CurrentFlowDirection => IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
     /// <inheritdoc />
     public event Action? LanguageChanged;

@@ -1,4 +1,5 @@
 using System;
+using Avalonia.Media;
 
 namespace EcsFileNet.Desktop.Services;
 
@@ -16,6 +17,11 @@ public interface ILocalizationService
     /// Gets whether the current language uses RTL (Right-to-Left) layout.
     /// </summary>
     bool IsRtl { get; }
+
+    /// <summary>
+    /// Gets the current FlowDirection based on RTL setting.
+    /// </summary>
+    FlowDirection CurrentFlowDirection { get; }
 
     /// <summary>
     /// Event raised when the language changes.
