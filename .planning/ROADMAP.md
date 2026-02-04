@@ -26,7 +26,7 @@ None (no matching expertise files available)
 - [x] **Phase 12: Document Viewer** - In-app viewer, annotations, QR codes ✓
 - [x] **Phase 13: Electronic Signatures** - Signature roles, placement, routing, verification ✓
 - [x] **Phase 14: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics ✓
-- [ ] **Phase 15: Bilingual UI** - RTL support, Arabic/English switching
+- [x] **Phase 15: Bilingual UI** - RTL support, Arabic/English switching ✓
 - [ ] **Phase 16: Archiving** - Archive module, preservation, retrieval
 - [ ] **Phase 17: System Operations** - Audit trail, backups, server packaging, deployment
 
@@ -251,17 +251,25 @@ None (no matching expertise files available)
 - Horizontal bar chart for top source entities
 - Graceful degradation when analytics unavailable
 
-### Phase 15: Bilingual UI
+### Phase 15: Bilingual UI ✓ COMPLETE
 **Goal**: Full Arabic RTL support with language switching
 **Depends on**: Phase 7
-**Research**: Likely (RTL in Avalonia)
-**Research topics**: Avalonia RTL support, localization patterns, bidirectional text handling
-**Plans**: TBD
-**Key features**:
-- Arabic/English language toggle
-- Full RTL layout support
-- Localized strings and resources
-- Bidirectional text handling
+**Research**: Not needed (standard .NET localization)
+**Plans**: 4/4 complete
+- 15-01: Localization Infrastructure (ResX files, LocalizationService) ✓
+- 15-02: Localize Core Views (MainWindow, DashboardView, DocumentsView) ✓
+- 15-03: Localize Dialogs, Panels, Secondary Views ✓
+- 15-04: RTL Layout Support and Language Toggle ✓
+**Completed**: 2026-02-04
+**Key features implemented**:
+- ResX-based localization with Resources.resx (English) and Resources.ar.resx (Arabic)
+- PublicResXFileCodeGenerator for strongly-typed resource access from XAML
+- LocalizationService for runtime language switching with CultureInfo management
+- FlowDirection binding on MainWindow for automatic RTL layout
+- Language toggle button in sidebar ("عربي" / "English")
+- 200+ bilingual string keys across all views
+- Symmetric margins/borders for LTR/RTL layout compatibility
+- Chart legend positions adjusted for neutral layout
 
 ### Phase 16: Archiving
 **Goal**: Formal archive module for closed documents
@@ -305,6 +313,6 @@ None (no matching expertise files available)
 | 12. Document Viewer | 4/4 | Complete ✓ | 2026-02-03 |
 | 13. Electronic Signatures | 4/4 | Complete ✓ | 2026-02-03 |
 | 14. Dashboard & Analytics | 4/4 | Complete ✓ | 2026-02-03 |
-| 15. Bilingual UI | 0/TBD | Not started | - |
+| 15. Bilingual UI | 4/4 | Complete ✓ | 2026-02-04 |
 | 16. Archiving | 0/TBD | Not started | - |
 | 17. System Operations | 0/TBD | Not started | - |
