@@ -228,6 +228,52 @@ namespace EcsFileNet.Desktop.Resources {
         public static string English => ResourceManager.GetString("English", resourceCulture) ?? "";
         public static string Arabic => ResourceManager.GetString("Arabic", resourceCulture) ?? "";
 
+        // New Document Dialog
+        public static string CreateNewDocument => ResourceManager.GetString("CreateNewDocument", resourceCulture) ?? "";
+        public static string SubjectRequired => ResourceManager.GetString("SubjectRequired", resourceCulture) ?? "";
+        public static string EnterDocumentSubject => ResourceManager.GetString("EnterDocumentSubject", resourceCulture) ?? "";
+        public static string EnterSenderOptional => ResourceManager.GetString("EnterSenderOptional", resourceCulture) ?? "";
+        public static string CategoryRequired => ResourceManager.GetString("CategoryRequired", resourceCulture) ?? "";
+        public static string ReceivedDate => ResourceManager.GetString("ReceivedDate", resourceCulture) ?? "";
+        public static string DocumentFileRequired => ResourceManager.GetString("DocumentFileRequired", resourceCulture) ?? "";
+        public static string SelectPdfOrImageFile => ResourceManager.GetString("SelectPdfOrImageFile", resourceCulture) ?? "";
+        public static string Browse => ResourceManager.GetString("Browse", resourceCulture) ?? "";
+        public static string SelectOrganizationOptional => ResourceManager.GetString("SelectOrganizationOptional", resourceCulture) ?? "";
+        public static string ContactPersonName => ResourceManager.GetString("ContactPersonName", resourceCulture) ?? "";
+        public static string PhoneNumber => ResourceManager.GetString("PhoneNumber", resourceCulture) ?? "";
+        public static string EmailAddress => ResourceManager.GetString("EmailAddress", resourceCulture) ?? "";
+        public static string Dates => ResourceManager.GetString("Dates", resourceCulture) ?? "";
+        public static string FollowUpLabel => ResourceManager.GetString("FollowUpLabel", resourceCulture) ?? "";
+        public static string AdditionalNotesOrInstructions => ResourceManager.GetString("AdditionalNotesOrInstructions", resourceCulture) ?? "";
+        public static string Create => ResourceManager.GetString("Create", resourceCulture) ?? "";
+        public static string CreatingDocument => ResourceManager.GetString("CreatingDocument", resourceCulture) ?? "";
+
+        // Link Document Dialog
+        public static string LinkDocument => ResourceManager.GetString("LinkDocument", resourceCulture) ?? "";
+        public static string SearchForDocument => ResourceManager.GetString("SearchForDocument", resourceCulture) ?? "";
+        public static string FindDocumentToLink => ResourceManager.GetString("FindDocumentToLink", resourceCulture) ?? "";
+        public static string EnterReferenceSubjectKeywords => ResourceManager.GetString("EnterReferenceSubjectKeywords", resourceCulture) ?? "";
+        public static string Searching => ResourceManager.GetString("Searching", resourceCulture) ?? "";
+        public static string LinkType => ResourceManager.GetString("LinkType", resourceCulture) ?? "";
+
+        // Scan Document Dialog
+        public static string Scanner => ResourceManager.GetString("Scanner", resourceCulture) ?? "";
+        public static string Quality => ResourceManager.GetString("Quality", resourceCulture) ?? "";
+        public static string MultiPageOptions => ResourceManager.GetString("MultiPageOptions", resourceCulture) ?? "";
+        public static string UseAdf => ResourceManager.GetString("UseAdf", resourceCulture) ?? "";
+        public static string DuplexScanBothSides => ResourceManager.GetString("DuplexScanBothSides", resourceCulture) ?? "";
+        public static string MaxPages => ResourceManager.GetString("MaxPages", resourceCulture) ?? "";
+        public static string ZeroUnlimited => ResourceManager.GetString("ZeroUnlimited", resourceCulture) ?? "";
+        public static string Page => ResourceManager.GetString("Page", resourceCulture) ?? "";
+        public static string Of => ResourceManager.GetString("Of", resourceCulture) ?? "";
+        public static string UseScannedPages => ResourceManager.GetString("UseScannedPages", resourceCulture) ?? "";
+
+        // Print Barcode Label Dialog
+        public static string PrintBarcodeLabel => ResourceManager.GetString("PrintBarcodeLabel", resourceCulture) ?? "";
+        public static string LabelPreview => ResourceManager.GetString("LabelPreview", resourceCulture) ?? "";
+        public static string LoadingPreview => ResourceManager.GetString("LoadingPreview", resourceCulture) ?? "";
+        public static string SaveLabel => ResourceManager.GetString("SaveLabel", resourceCulture) ?? "";
+
         // Documents View
         public static string SearchDocumentsWatermark => ResourceManager.GetString("SearchDocumentsWatermark", resourceCulture) ?? "";
         public static string AllCategories => ResourceManager.GetString("AllCategories", resourceCulture) ?? "";

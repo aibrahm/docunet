@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
+        xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
         x:Class="EcsFileNet.Desktop.Views.PrintBarcodeLabelDialog"
         x:DataType="vm:PrintBarcodeLabelViewModel"
-        Title="Print Barcode Label"
+        Title="{x:Static resx:Resources.PrintBarcodeLabel}"
         Width="450"
         Height="350"
         WindowStartupLocation="CenterOwner"
@@ -18,12 +19,12 @@
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
             <StackPanel Spacing="12">
-                <TextBlock Text="Label Preview"
+                <TextBlock Text="{x:Static resx:Resources.LabelPreview}"
                            FontWeight="SemiBold"
                            HorizontalAlignment="Center"/>
 
                 <!-- Loading indicator -->
-                <TextBlock Text="Loading preview..."
+                <TextBlock Text="{x:Static resx:Resources.LoadingPreview}"
                            IsVisible="{Binding IsLoading}"
                            HorizontalAlignment="Center"
                            FontStyle="Italic"
@@ -63,11 +64,11 @@
                     HorizontalAlignment="Right"
                     Spacing="8"
                     Margin="0,16,0,0">
-            <Button Content="Save Label..."
+            <Button Content="{x:Static resx:Resources.SaveLabel}"
                     Command="{Binding SaveLabelCommand}"
                     CommandParameter="{Binding $parent[Window]}"
                     IsDefault="True"/>
-            <Button Content="Cancel"
+            <Button Content="{x:Static resx:Resources.Cancel}"
                     Command="{Binding CancelCommand}"
                     CommandParameter="{Binding $parent[Window]}"
                     IsCancel="True"/>

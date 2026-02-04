@@ -4,10 +4,11 @@
         xmlns:models="using:EcsFileNet.Shared.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
         mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="700"
         x:Class="EcsFileNet.Desktop.Views.NewDocumentDialog"
         x:DataType="vm:NewDocumentDialogViewModel"
-        Title="New Document"
+        Title="{x:Static resx:Resources.NewDocument}"
         Width="500"
         Height="700"
         WindowStartupLocation="CenterOwner"
@@ -19,24 +20,24 @@
         <!-- Form Fields -->
         <ScrollViewer Grid.Row="0">
         <StackPanel Spacing="12">
-            <TextBlock Text="Create New Document" FontSize="18" FontWeight="Bold"/>
+            <TextBlock Text="{x:Static resx:Resources.CreateNewDocument}" FontSize="18" FontWeight="Bold"/>
 
             <!-- Basic Information -->
             <!-- Subject -->
             <StackPanel Spacing="4">
-                <TextBlock Text="Subject *" FontWeight="SemiBold"/>
-                <TextBox Text="{Binding Subject}" Watermark="Enter document subject"/>
+                <TextBlock Text="{x:Static resx:Resources.SubjectRequired}" FontWeight="SemiBold"/>
+                <TextBox Text="{Binding Subject}" Watermark="{x:Static resx:Resources.EnterDocumentSubject}"/>
             </StackPanel>
 
             <!-- Sender -->
             <StackPanel Spacing="4">
-                <TextBlock Text="Sender" FontWeight="SemiBold"/>
-                <TextBox Text="{Binding Sender}" Watermark="Enter sender (optional)"/>
+                <TextBlock Text="{x:Static resx:Resources.Sender}" FontWeight="SemiBold"/>
+                <TextBox Text="{Binding Sender}" Watermark="{x:Static resx:Resources.EnterSenderOptional}"/>
             </StackPanel>
 
             <!-- Category -->
             <StackPanel Spacing="4">
-                <TextBlock Text="Category *" FontWeight="SemiBold"/>
+                <TextBlock Text="{x:Static resx:Resources.CategoryRequired}" FontWeight="SemiBold"/>
                 <ComboBox ItemsSource="{Binding Categories}"
                           SelectedItem="{Binding SelectedCategory}"
                           HorizontalAlignment="Stretch">
@@ -50,38 +51,38 @@
 
             <!-- Received Date -->
             <StackPanel Spacing="4">
-                <TextBlock Text="Received Date" FontWeight="SemiBold"/>
+                <TextBlock Text="{x:Static resx:Resources.ReceivedDate}" FontWeight="SemiBold"/>
                 <DatePicker SelectedDate="{Binding ReceivedDate}"/>
             </StackPanel>
 
             <!-- File -->
             <StackPanel Spacing="4">
-                <TextBlock Text="Document File *" FontWeight="SemiBold"/>
+                <TextBlock Text="{x:Static resx:Resources.DocumentFileRequired}" FontWeight="SemiBold"/>
                 <Grid ColumnDefinitions="*,Auto">
                     <TextBox Grid.Column="0"
                              Text="{Binding FileName}"
                              IsReadOnly="True"
-                             Watermark="Select a PDF or image file"/>
+                             Watermark="{x:Static resx:Resources.SelectPdfOrImageFile}"/>
                     <Button Grid.Column="1"
-                            Content="Browse..."
+                            Content="{x:Static resx:Resources.Browse}"
                             Command="{Binding BrowseCommand}"
                             Margin="8,0,0,0"/>
                 </Grid>
             </StackPanel>
 
             <!-- Classification Section -->
-            <Expander Header="Classification" IsExpanded="True" Margin="0,8,0,0">
+            <Expander Header="{x:Static resx:Resources.Classification}" IsExpanded="True" Margin="0,8,0,0">
                 <StackPanel Spacing="8" Margin="0,8,0,0">
                     <!-- Document Type -->
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
                         <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                            <TextBlock Text="Document Type" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="{x:Static resx:Resources.DocumentType}" FontWeight="SemiBold" FontSize="12"/>
                             <ComboBox ItemsSource="{Binding DocumentTypes}"
                                       SelectedItem="{Binding DocumentType}"
                                       HorizontalAlignment="Stretch"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="Sub-Type" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="{x:Static resx:Resources.SubType}" FontWeight="SemiBold" FontSize="12"/>
                             <ComboBox ItemsSource="{Binding SubTypes}"
                                       SelectedItem="{Binding SubType}"
                                       HorizontalAlignment="Stretch"/>
@@ -90,11 +91,11 @@
 
                     <!-- Source Entity -->
                     <StackPanel Spacing="4">
-                        <TextBlock Text="Source Organization" FontWeight="SemiBold" FontSize="12"/>
+                        <TextBlock Text="{x:Static resx:Resources.SourceOrganization}" FontWeight="SemiBold" FontSize="12"/>
                         <ComboBox ItemsSource="{Binding SourceEntities}"
                                   SelectedItem="{Binding SelectedSourceEntity}"
                                   HorizontalAlignment="Stretch"
-                                  PlaceholderText="Select organization (optional)">
+                                  PlaceholderText="{x:Static resx:Resources.SelectOrganizationOptional}">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate x:DataType="models:SourceEntity">
                                     <TextBlock Text="{Binding Name}"/>
@@ -106,13 +107,13 @@
                     <!-- Urgency and Confidentiality -->
                     <Grid ColumnDefinitions="*,*">
                         <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                            <TextBlock Text="Urgency" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="{x:Static resx:Resources.Urgency}" FontWeight="SemiBold" FontSize="12"/>
                             <ComboBox ItemsSource="{Binding UrgencyLevels}"
                                       SelectedItem="{Binding Urgency}"
                                       HorizontalAlignment="Stretch"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="Confidentiality" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="{x:Static resx:Resources.Confidentiality}" FontWeight="SemiBold" FontSize="12"/>
                             <ComboBox ItemsSource="{Binding ConfidentialityLevels}"
                                       SelectedItem="{Binding Confidentiality}"
                                       HorizontalAlignment="Stretch"/>
@@ -122,42 +123,42 @@
             </Expander>
 
             <!-- Responsible Person Section -->
-            <Expander Header="Responsible Person" IsExpanded="False">
+            <Expander Header="{x:Static resx:Resources.ResponsiblePerson}" IsExpanded="False">
                 <StackPanel Spacing="8" Margin="0,8,0,0">
                     <StackPanel Spacing="4">
-                        <TextBlock Text="Name" FontWeight="SemiBold" FontSize="12"/>
+                        <TextBlock Text="{x:Static resx:Resources.Name}" FontWeight="SemiBold" FontSize="12"/>
                         <TextBox Text="{Binding ResponsiblePersonName}"
-                                 Watermark="Contact person name"/>
+                                 Watermark="{x:Static resx:Resources.ContactPersonName}"/>
                     </StackPanel>
                     <Grid ColumnDefinitions="*,*">
                         <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                            <TextBlock Text="Phone" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="{x:Static resx:Resources.Phone}" FontWeight="SemiBold" FontSize="12"/>
                             <TextBox Text="{Binding ResponsiblePersonPhone}"
-                                     Watermark="Phone number"/>
+                                     Watermark="{x:Static resx:Resources.PhoneNumber}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="Email" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="{x:Static resx:Resources.Email}" FontWeight="SemiBold" FontSize="12"/>
                             <TextBox Text="{Binding ResponsiblePersonEmail}"
-                                     Watermark="Email address"/>
+                                     Watermark="{x:Static resx:Resources.EmailAddress}"/>
                         </StackPanel>
                     </Grid>
                 </StackPanel>
             </Expander>
 
             <!-- Dates Section -->
-            <Expander Header="Dates" IsExpanded="False">
+            <Expander Header="{x:Static resx:Resources.Dates}" IsExpanded="False">
                 <StackPanel Spacing="8" Margin="0,8,0,0">
                     <Grid ColumnDefinitions="*,*,*">
                         <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,4,0">
-                            <TextBlock Text="Registration" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="{x:Static resx:Resources.Registration}" FontWeight="SemiBold" FontSize="12"/>
                             <DatePicker SelectedDate="{Binding RegistrationDate}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="4" Margin="4,0,4,0">
-                            <TextBlock Text="Expected Completion" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="{x:Static resx:Resources.ExpectedCompletion}" FontWeight="SemiBold" FontSize="12"/>
                             <DatePicker SelectedDate="{Binding ExpectedCompletionDate}"/>
                         </StackPanel>
                         <StackPanel Grid.Column="2" Spacing="4" Margin="4,0,0,0">
-                            <TextBlock Text="Follow-up" FontWeight="SemiBold" FontSize="12"/>
+                            <TextBlock Text="{x:Static resx:Resources.FollowUpLabel}" FontWeight="SemiBold" FontSize="12"/>
                             <DatePicker SelectedDate="{Binding FollowUpDate}"/>
                         </StackPanel>
                     </Grid>
@@ -165,10 +166,10 @@
             </Expander>
 
             <!-- Notes Section -->
-            <Expander Header="Notes" IsExpanded="False">
+            <Expander Header="{x:Static resx:Resources.Notes}" IsExpanded="False">
                 <StackPanel Spacing="4" Margin="0,8,0,0">
                     <TextBox Text="{Binding Notes}"
-                             Watermark="Additional notes or instructions..."
+                             Watermark="{x:Static resx:Resources.AdditionalNotesOrInstructions}"
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
                              Height="80"/>
@@ -185,8 +186,8 @@
 
         <!-- Buttons -->
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-            <Button Content="Cancel" Click="OnCancel" Width="80"/>
-            <Button Content="Create"
+            <Button Content="{x:Static resx:Resources.Cancel}" Click="OnCancel" Width="80"/>
+            <Button Content="{x:Static resx:Resources.Create}"
                     Command="{Binding CreateCommand}"
                     IsEnabled="{Binding !IsCreating}"
                     Width="80"
@@ -197,7 +198,7 @@
         <Border Grid.RowSpan="2"
                 Background="#80000000"
                 IsVisible="{Binding IsCreating}">
-            <TextBlock Text="Creating document..."
+            <TextBlock Text="{x:Static resx:Resources.CreatingDocument}"
                        Foreground="White"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"/>

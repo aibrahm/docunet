@@ -4,10 +4,11 @@
         xmlns:models="using:EcsFileNet.Shared.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
         mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
         x:Class="EcsFileNet.Desktop.Views.LinkDocumentDialog"
         x:DataType="vm:LinkDocumentDialogViewModel"
-        Title="Link Document"
+        Title="{x:Static resx:Resources.LinkDocument}"
         Width="500"
         Height="500"
         WindowStartupLocation="CenterOwner"
@@ -16,20 +17,20 @@
     <Grid Margin="20" RowDefinitions="Auto,*,Auto,Auto">
         <!-- Search Section -->
         <StackPanel Grid.Row="0" Spacing="8">
-            <TextBlock Text="Search for Document" FontSize="18" FontWeight="Bold"/>
-            <TextBlock Text="Find a document to link to the selected document." Foreground="Gray" FontSize="12"/>
+            <TextBlock Text="{x:Static resx:Resources.SearchForDocument}" FontSize="18" FontWeight="Bold"/>
+            <TextBlock Text="{x:Static resx:Resources.FindDocumentToLink}" Foreground="Gray" FontSize="12"/>
 
             <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
                 <TextBox Grid.Column="0"
                          Text="{Binding SearchQuery}"
-                         Watermark="Enter reference number, subject, or keywords..."
+                         Watermark="{x:Static resx:Resources.EnterReferenceSubjectKeywords}"
                          IsEnabled="{Binding !IsSearching}">
                     <TextBox.KeyBindings>
                         <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/>
                     </TextBox.KeyBindings>
                 </TextBox>
                 <Button Grid.Column="1"
-                        Content="Search"
+                        Content="{x:Static resx:Resources.Search}"
                         Command="{Binding SearchCommand}"
                         IsEnabled="{Binding !IsSearching}"
                         Margin="8,0,0,0"
@@ -64,14 +65,14 @@
                 <StackPanel HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             IsVisible="{Binding IsSearching}">
-                    <TextBlock Text="Searching..." FontStyle="Italic" Foreground="Gray"/>
+                    <TextBlock Text="{x:Static resx:Resources.Searching}" FontStyle="Italic" Foreground="Gray"/>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Link Type Selection -->
         <StackPanel Grid.Row="2" Spacing="4" Margin="0,12,0,0">
-            <TextBlock Text="Link Type" FontWeight="SemiBold"/>
+            <TextBlock Text="{x:Static resx:Resources.LinkType}" FontWeight="SemiBold"/>
             <ComboBox ItemsSource="{Binding LinkTypes}"
                       SelectedItem="{Binding SelectedLinkType}"
                       HorizontalAlignment="Stretch"/>
@@ -86,8 +87,8 @@
                        IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-                <Button Content="Cancel" Click="OnCancel" Width="80"/>
-                <Button Content="Link"
+                <Button Content="{x:Static resx:Resources.Cancel}" Click="OnCancel" Width="80"/>
+                <Button Content="{x:Static resx:Resources.Link}"
                         Command="{Binding ConfirmCommand}"
                         Width="80"
                         Classes="accent"/>

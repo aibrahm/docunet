@@ -580,4 +580,126 @@
     <value>Arabic</value>
   </data>
 
+  <!-- New Document Dialog -->
+  <data name="CreateNewDocument" xml:space="preserve">
+    <value>Create New Document</value>
+  </data>
+  <data name="SubjectRequired" xml:space="preserve">
+    <value>Subject *</value>
+  </data>
+  <data name="EnterDocumentSubject" xml:space="preserve">
+    <value>Enter document subject</value>
+  </data>
+  <data name="EnterSenderOptional" xml:space="preserve">
+    <value>Enter sender (optional)</value>
+  </data>
+  <data name="CategoryRequired" xml:space="preserve">
+    <value>Category *</value>
+  </data>
+  <data name="ReceivedDate" xml:space="preserve">
+    <value>Received Date</value>
+  </data>
+  <data name="DocumentFileRequired" xml:space="preserve">
+    <value>Document File *</value>
+  </data>
+  <data name="SelectPdfOrImageFile" xml:space="preserve">
+    <value>Select a PDF or image file</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="SelectOrganizationOptional" xml:space="preserve">
+    <value>Select organization (optional)</value>
+  </data>
+  <data name="ContactPersonName" xml:space="preserve">
+    <value>Contact person name</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="Dates" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="FollowUpLabel" xml:space="preserve">
+    <value>Follow-up</value>
+  </data>
+  <data name="AdditionalNotesOrInstructions" xml:space="preserve">
+    <value>Additional notes or instructions...</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="CreatingDocument" xml:space="preserve">
+    <value>Creating document...</value>
+  </data>
+
+  <!-- Link Document Dialog -->
+  <data name="LinkDocument" xml:space="preserve">
+    <value>Link Document</value>
+  </data>
+  <data name="SearchForDocument" xml:space="preserve">
+    <value>Search for Document</value>
+  </data>
+  <data name="FindDocumentToLink" xml:space="preserve">
+    <value>Find a document to link to the selected document.</value>
+  </data>
+  <data name="EnterReferenceSubjectKeywords" xml:space="preserve">
+    <value>Enter reference number, subject, or keywords...</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Searching...</value>
+  </data>
+  <data name="LinkType" xml:space="preserve">
+    <value>Link Type</value>
+  </data>
+
+  <!-- Scan Document Dialog -->
+  <data name="Scanner" xml:space="preserve">
+    <value>Scanner</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="MultiPageOptions" xml:space="preserve">
+    <value>Multi-Page Options</value>
+  </data>
+  <data name="UseAdf" xml:space="preserve">
+    <value>Use Automatic Document Feeder (ADF)</value>
+  </data>
+  <data name="DuplexScanBothSides" xml:space="preserve">
+    <value>Duplex (scan both sides)</value>
+  </data>
+  <data name="MaxPages" xml:space="preserve">
+    <value>Max pages:</value>
+  </data>
+  <data name="ZeroUnlimited" xml:space="preserve">
+    <value>(0 = unlimited)</value>
+  </data>
+  <data name="Page" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="Of" xml:space="preserve">
+    <value>of</value>
+  </data>
+  <data name="UseScannedPages" xml:space="preserve">
+    <value>Use Scanned Pages</value>
+  </data>
+
+  <!-- Print Barcode Label Dialog -->
+  <data name="PrintBarcodeLabel" xml:space="preserve">
+    <value>Print Barcode Label</value>
+  </data>
+  <data name="LabelPreview" xml:space="preserve">
+    <value>Label Preview</value>
+  </data>
+  <data name="LoadingPreview" xml:space="preserve">
+    <value>Loading preview...</value>
+  </data>
+  <data name="SaveLabel" xml:space="preserve">
+    <value>Save Label...</value>
+  </data>
+
 </root>

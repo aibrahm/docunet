@@ -4,10 +4,11 @@
         xmlns:svc="using:EcsFileNet.Desktop.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
         mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
         x:Class="EcsFileNet.Desktop.Views.ScanDocumentDialog"
         x:DataType="vm:ScanDocumentViewModel"
-        Title="Scan Document"
+        Title="{x:Static resx:Resources.ScanDocument}"
         Width="500" Height="450"
         WindowStartupLocation="CenterOwner"
         CanResize="False">
@@ -19,7 +20,7 @@
   <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="16">
     <!-- Scanner Selection -->
     <StackPanel Grid.Row="0" Spacing="8">
-      <TextBlock Text="Scanner" FontWeight="SemiBold"/>
+      <TextBlock Text="{x:Static resx:Resources.Scanner}" FontWeight="SemiBold"/>
       <Grid ColumnDefinitions="*,Auto">
         <ComboBox Grid.Column="0"
                   ItemsSource="{Binding Scanners}"
@@ -32,7 +33,7 @@
           </ComboBox.ItemTemplate>
         </ComboBox>
         <Button Grid.Column="1"
-                Content="Refresh"
+                Content="{x:Static resx:Resources.Refresh}"
                 Command="{Binding LoadScannersCommand}"
                 Margin="8,0,0,0"/>
       </Grid>
@@ -43,7 +44,7 @@
       <StackPanel Spacing="16">
         <!-- Quality -->
         <StackPanel Spacing="4">
-          <TextBlock Text="Quality" FontWeight="SemiBold"/>
+          <TextBlock Text="{x:Static resx:Resources.Quality}" FontWeight="SemiBold"/>
           <ComboBox ItemsSource="{Binding QualityOptions}"
                     SelectedItem="{Binding SelectedQuality}"
                     HorizontalAlignment="Stretch">
@@ -61,19 +62,19 @@
 
         <!-- Multi-page Options -->
         <StackPanel Spacing="8">
-          <TextBlock Text="Multi-Page Options" FontWeight="SemiBold"/>
-          <CheckBox Content="Use Automatic Document Feeder (ADF)"
+          <TextBlock Text="{x:Static resx:Resources.MultiPageOptions}" FontWeight="SemiBold"/>
+          <CheckBox Content="{x:Static resx:Resources.UseAdf}"
                     IsChecked="{Binding UseAdf}"/>
-          <CheckBox Content="Duplex (scan both sides)"
+          <CheckBox Content="{x:Static resx:Resources.DuplexScanBothSides}"
                     IsChecked="{Binding Duplex}"
                     IsEnabled="{Binding UseAdf}"/>
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <TextBlock Text="Max pages:" VerticalAlignment="Center"/>
+            <TextBlock Text="{x:Static resx:Resources.MaxPages}" VerticalAlignment="Center"/>
             <NumericUpDown Value="{Binding MaxPages}"
                            Minimum="0" Maximum="100"
                            Width="100"
                            FormatString="0"/>
-            <TextBlock Text="(0 = unlimited)" VerticalAlignment="Center"
+            <TextBlock Text="{x:Static resx:Resources.ZeroUnlimited}" VerticalAlignment="Center"
                        Foreground="Gray" FontSize="11"/>
           </StackPanel>
         </StackPanel>
@@ -89,9 +90,9 @@
                      IsVisible="{Binding IsScanning}"/>
         <StackPanel Orientation="Horizontal" Spacing="4"
                     IsVisible="{Binding IsScanning}">
-          <TextBlock Text="Page"/>
+          <TextBlock Text="{x:Static resx:Resources.Page}"/>
           <TextBlock Text="{Binding CurrentPage}"/>
-          <TextBlock Text="of" IsVisible="{Binding TotalPages, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+          <TextBlock Text="{x:Static resx:Resources.Of}" IsVisible="{Binding TotalPages, Converter={x:Static ObjectConverters.IsNotNull}}"/>
           <TextBlock Text="{Binding TotalPages}" IsVisible="{Binding TotalPages, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         </StackPanel>
       </StackPanel>
@@ -100,12 +101,12 @@
     <!-- Action Buttons -->
     <StackPanel Grid.Row="3" Orientation="Horizontal"
                 HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-      <Button Content="Cancel" Command="{Binding CancelCommand}"
+      <Button Content="{x:Static resx:Resources.Cancel}" Command="{Binding CancelCommand}"
               IsEnabled="{Binding !IsScanning}"/>
-      <Button Content="Scan" Command="{Binding ScanCommand}"
+      <Button Content="{x:Static resx:Resources.Scan}" Command="{Binding ScanCommand}"
               Classes="accent"
               IsEnabled="{Binding !IsScanning}"/>
-      <Button Content="Use Scanned Pages"
+      <Button Content="{x:Static resx:Resources.UseScannedPages}"
               Command="{Binding AcceptCommand}"
               Classes="accent"
               IsVisible="{Binding HasResult}"/>

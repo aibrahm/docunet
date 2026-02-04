@@ -580,4 +580,126 @@
     <value>العربية</value>
   </data>
 
+  <!-- New Document Dialog -->
+  <data name="CreateNewDocument" xml:space="preserve">
+    <value>إنشاء مستند جديد</value>
+  </data>
+  <data name="SubjectRequired" xml:space="preserve">
+    <value>الموضوع *</value>
+  </data>
+  <data name="EnterDocumentSubject" xml:space="preserve">
+    <value>أدخل موضوع المستند</value>
+  </data>
+  <data name="EnterSenderOptional" xml:space="preserve">
+    <value>أدخل المرسل (اختياري)</value>
+  </data>
+  <data name="CategoryRequired" xml:space="preserve">
+    <value>التصنيف *</value>
+  </data>
+  <data name="ReceivedDate" xml:space="preserve">
+    <value>تاريخ الاستلام</value>
+  </data>
+  <data name="DocumentFileRequired" xml:space="preserve">
+    <value>ملف المستند *</value>
+  </data>
+  <data name="SelectPdfOrImageFile" xml:space="preserve">
+    <value>اختر ملف PDF أو صورة</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>تصفح...</value>
+  </data>
+  <data name="SelectOrganizationOptional" xml:space="preserve">
+    <value>اختر الجهة (اختياري)</value>
+  </data>
+  <data name="ContactPersonName" xml:space="preserve">
+    <value>اسم جهة الاتصال</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>رقم الهاتف</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>عنوان البريد الإلكتروني</value>
+  </data>
+  <data name="Dates" xml:space="preserve">
+    <value>التواريخ</value>
+  </data>
+  <data name="FollowUpLabel" xml:space="preserve">
+    <value>المتابعة</value>
+  </data>
+  <data name="AdditionalNotesOrInstructions" xml:space="preserve">
+    <value>ملاحظات أو تعليمات إضافية...</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>إنشاء</value>
+  </data>
+  <data name="CreatingDocument" xml:space="preserve">
+    <value>جاري إنشاء المستند...</value>
+  </data>
+
+  <!-- Link Document Dialog -->
+  <data name="LinkDocument" xml:space="preserve">
+    <value>ربط مستند</value>
+  </data>
+  <data name="SearchForDocument" xml:space="preserve">
+    <value>البحث عن مستند</value>
+  </data>
+  <data name="FindDocumentToLink" xml:space="preserve">
+    <value>ابحث عن مستند لربطه بالمستند المحدد.</value>
+  </data>
+  <data name="EnterReferenceSubjectKeywords" xml:space="preserve">
+    <value>أدخل رقم المرجع أو الموضوع أو الكلمات المفتاحية...</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>جاري البحث...</value>
+  </data>
+  <data name="LinkType" xml:space="preserve">
+    <value>نوع الربط</value>
+  </data>
+
+  <!-- Scan Document Dialog -->
+  <data name="Scanner" xml:space="preserve">
+    <value>الماسح الضوئي</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>الجودة</value>
+  </data>
+  <data name="MultiPageOptions" xml:space="preserve">
+    <value>خيارات الصفحات المتعددة</value>
+  </data>
+  <data name="UseAdf" xml:space="preserve">
+    <value>استخدام وحدة تغذية المستندات التلقائية (ADF)</value>
+  </data>
+  <data name="DuplexScanBothSides" xml:space="preserve">
+    <value>مسح الوجهين</value>
+  </data>
+  <data name="MaxPages" xml:space="preserve">
+    <value>الحد الأقصى للصفحات:</value>
+  </data>
+  <data name="ZeroUnlimited" xml:space="preserve">
+    <value>(0 = بلا حدود)</value>
+  </data>
+  <data name="Page" xml:space="preserve">
+    <value>صفحة</value>
+  </data>
+  <data name="Of" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="UseScannedPages" xml:space="preserve">
+    <value>استخدام الصفحات الممسوحة</value>
+  </data>
+
+  <!-- Print Barcode Label Dialog -->
+  <data name="PrintBarcodeLabel" xml:space="preserve">
+    <value>طباعة ملصق الباركود</value>
+  </data>
+  <data name="LabelPreview" xml:space="preserve">
+    <value>معاينة الملصق</value>
+  </data>
+  <data name="LoadingPreview" xml:space="preserve">
+    <value>جاري تحميل المعاينة...</value>
+  </data>
+  <data name="SaveLabel" xml:space="preserve">
+    <value>حفظ الملصق...</value>
+  </data>
+
 </root>
