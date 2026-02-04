@@ -3,6 +3,7 @@
              xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
              xmlns:dto="using:EcsFileNet.Shared.DTOs"
              xmlns:converters="using:EcsFileNet.Desktop.Converters"
+             xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
              x:Class="EcsFileNet.Desktop.Views.SignaturePanelView"
              x:DataType="vm:SignaturePanelViewModel">
 
@@ -22,25 +23,25 @@
               Margin="0,0,0,8">
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel>
-            <TextBlock Text="Signatures" FontWeight="Bold" FontSize="14" />
+            <TextBlock Text="{x:Static resx:Resources.Signatures}" FontWeight="Bold" FontSize="14" />
             <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4,0,0"
                         IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}">
               <TextBlock>
-                <Run Text="Pending: " Foreground="Gray" />
+                <Run Text="{x:Static resx:Resources.PendingColon}" Foreground="Gray" />
                 <Run Text="{Binding Summary.Pending}" FontWeight="SemiBold" Foreground="#F7630C" />
               </TextBlock>
               <TextBlock>
-                <Run Text="Signed: " Foreground="Gray" />
+                <Run Text="{x:Static resx:Resources.SignedColon}" Foreground="Gray" />
                 <Run Text="{Binding Summary.Signed}" Foreground="#107C10" FontWeight="SemiBold" />
               </TextBlock>
               <TextBlock>
-                <Run Text="Rejected: " Foreground="Gray" />
+                <Run Text="{x:Static resx:Resources.RejectedColon}" Foreground="Gray" />
                 <Run Text="{Binding Summary.Rejected}" Foreground="#C42B1C" FontWeight="SemiBold" />
               </TextBlock>
             </StackPanel>
           </StackPanel>
           <Button Grid.Column="1"
-                  Content="+ Add"
+                  Content="{x:Static resx:Resources.AddSignature}"
                   Command="{Binding AddSignatureCommand}"
                   VerticalAlignment="Center"
                   Padding="12,6" />
@@ -92,17 +93,17 @@
                                IsVisible="{Binding AssignedToDisplayName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                     <StackPanel Orientation="Horizontal" Spacing="4"
                                 IsVisible="{Binding SignerName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Text="Signed by:" Foreground="Gray" FontSize="11" />
+                      <TextBlock Text="{x:Static resx:Resources.SignedByColon}" Foreground="Gray" FontSize="11" />
                       <TextBlock Text="{Binding SignerName}" Foreground="#107C10" FontSize="12" FontWeight="SemiBold" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="4"
                                 IsVisible="{Binding SignedAt, Converter={x:Static ObjectConverters.IsNotNull}}">
-                      <TextBlock Text="on" Foreground="Gray" FontSize="11" />
+                      <TextBlock Text="{x:Static resx:Resources.On}" Foreground="Gray" FontSize="11" />
                       <TextBlock Text="{Binding SignedAt, StringFormat='{}{0:g}'}" Foreground="Gray" FontSize="11" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="4"
                                 IsVisible="{Binding RejectionReason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                      <TextBlock Text="Reason:" Foreground="#C42B1C" FontSize="11" />
+                      <TextBlock Text="{x:Static resx:Resources.ReasonColon}" Foreground="#C42B1C" FontSize="11" />
                       <TextBlock Text="{Binding RejectionReason}" Foreground="#C42B1C" FontSize="11" TextWrapping="Wrap" />
                     </StackPanel>
                   </StackPanel>
@@ -113,13 +114,13 @@
                               Spacing="8"
                               VerticalAlignment="Center"
                               IsVisible="{Binding Status, Converter={StaticResource StringEqualsConverter}, ConverterParameter=Pending}">
-                    <Button Content="Sign"
+                    <Button Content="{x:Static resx:Resources.Sign}"
                             Command="{Binding $parent[UserControl].((vm:SignaturePanelViewModel)DataContext).SignCommand}"
                             CommandParameter="{Binding}"
                             Padding="12,6"
                             Background="#107C10"
                             Foreground="White" />
-                    <Button Content="Reject"
+                    <Button Content="{x:Static resx:Resources.Reject}"
                             Command="{Binding $parent[UserControl].((vm:SignaturePanelViewModel)DataContext).RejectCommand}"
                             CommandParameter="{Binding}"
                             Padding="12,6" />
@@ -133,7 +134,7 @@
 
       <!-- Empty state -->
       <TextBlock Grid.Row="1"
-                 Text="No signature requirements"
+                 Text="{x:Static resx:Resources.NoSignatureRequirements}"
                  FontStyle="Italic"
                  Foreground="Gray"
                  HorizontalAlignment="Center"
@@ -146,7 +147,7 @@
               IsVisible="{Binding IsLoading}">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
           <ProgressBar IsIndeterminate="True" Width="100" />
-          <TextBlock Text="Loading signatures..."
+          <TextBlock Text="{x:Static resx:Resources.LoadingSignatures}"
                      HorizontalAlignment="Center"
                      Margin="0,8,0,0" />
         </StackPanel>

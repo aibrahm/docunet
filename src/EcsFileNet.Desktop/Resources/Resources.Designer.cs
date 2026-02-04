@@ -274,6 +274,32 @@ namespace EcsFileNet.Desktop.Resources {
         public static string LoadingPreview => ResourceManager.GetString("LoadingPreview", resourceCulture) ?? "";
         public static string SaveLabel => ResourceManager.GetString("SaveLabel", resourceCulture) ?? "";
 
+        // Sign Document Dialog
+        public static string NameColon => ResourceManager.GetString("NameColon", resourceCulture) ?? "";
+        public static string YourFullName => ResourceManager.GetString("YourFullName", resourceCulture) ?? "";
+        public static string EmailColon => ResourceManager.GetString("EmailColon", resourceCulture) ?? "";
+        public static string EmailOptional => ResourceManager.GetString("EmailOptional", resourceCulture) ?? "";
+        public static string NotesColon => ResourceManager.GetString("NotesColon", resourceCulture) ?? "";
+        public static string AdditionalNotesOptional => ResourceManager.GetString("AdditionalNotesOptional", resourceCulture) ?? "";
+
+        // Reject Signature Dialog
+        public static string ProvideRejectionReason => ResourceManager.GetString("ProvideRejectionReason", resourceCulture) ?? "";
+        public static string RejectionReasonColon => ResourceManager.GetString("RejectionReasonColon", resourceCulture) ?? "";
+        public static string EnterRejectionReason => ResourceManager.GetString("EnterRejectionReason", resourceCulture) ?? "";
+        public static string Reject => ResourceManager.GetString("Reject", resourceCulture) ?? "";
+
+        // Signature Panel
+        public static string PendingColon => ResourceManager.GetString("PendingColon", resourceCulture) ?? "";
+        public static string SignedColon => ResourceManager.GetString("SignedColon", resourceCulture) ?? "";
+        public static string RejectedColon => ResourceManager.GetString("RejectedColon", resourceCulture) ?? "";
+        public static string AddSignature => ResourceManager.GetString("AddSignature", resourceCulture) ?? "";
+        public static string SignedByColon => ResourceManager.GetString("SignedByColon", resourceCulture) ?? "";
+        public static string On => ResourceManager.GetString("On", resourceCulture) ?? "";
+        public static string ReasonColon => ResourceManager.GetString("ReasonColon", resourceCulture) ?? "";
+        public static string Sign => ResourceManager.GetString("Sign", resourceCulture) ?? "";
+        public static string NoSignatureRequirements => ResourceManager.GetString("NoSignatureRequirements", resourceCulture) ?? "";
+        public static string LoadingSignatures => ResourceManager.GetString("LoadingSignatures", resourceCulture) ?? "";
+
         // Documents View
         public static string SearchDocumentsWatermark => ResourceManager.GetString("SearchDocumentsWatermark", resourceCulture) ?? "";
         public static string AllCategories => ResourceManager.GetString("AllCategories", resourceCulture) ?? "";

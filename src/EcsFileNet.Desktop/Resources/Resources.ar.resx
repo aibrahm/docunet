@@ -702,4 +702,70 @@
     <value>حفظ الملصق...</value>
   </data>
 
+  <!-- Sign Document Dialog -->
+  <data name="NameColon" xml:space="preserve">
+    <value>الاسم:</value>
+  </data>
+  <data name="YourFullName" xml:space="preserve">
+    <value>اسمك الكامل</value>
+  </data>
+  <data name="EmailColon" xml:space="preserve">
+    <value>البريد الإلكتروني:</value>
+  </data>
+  <data name="EmailOptional" xml:space="preserve">
+    <value>بريدك@email.com (اختياري)</value>
+  </data>
+  <data name="NotesColon" xml:space="preserve">
+    <value>ملاحظات:</value>
+  </data>
+  <data name="AdditionalNotesOptional" xml:space="preserve">
+    <value>ملاحظات إضافية (اختياري)</value>
+  </data>
+
+  <!-- Reject Signature Dialog -->
+  <data name="ProvideRejectionReason" xml:space="preserve">
+    <value>يرجى تقديم سبب لرفض طلب التوقيع هذا.</value>
+  </data>
+  <data name="RejectionReasonColon" xml:space="preserve">
+    <value>سبب الرفض:</value>
+  </data>
+  <data name="EnterRejectionReason" xml:space="preserve">
+    <value>أدخل سبب الرفض...</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>رفض</value>
+  </data>
+
+  <!-- Signature Panel -->
+  <data name="PendingColon" xml:space="preserve">
+    <value>معلق: </value>
+  </data>
+  <data name="SignedColon" xml:space="preserve">
+    <value>موقّع: </value>
+  </data>
+  <data name="RejectedColon" xml:space="preserve">
+    <value>مرفوض: </value>
+  </data>
+  <data name="AddSignature" xml:space="preserve">
+    <value>+ إضافة</value>
+  </data>
+  <data name="SignedByColon" xml:space="preserve">
+    <value>وقّع بواسطة:</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>في</value>
+  </data>
+  <data name="ReasonColon" xml:space="preserve">
+    <value>السبب:</value>
+  </data>
+  <data name="Sign" xml:space="preserve">
+    <value>توقيع</value>
+  </data>
+  <data name="NoSignatureRequirements" xml:space="preserve">
+    <value>لا توجد متطلبات توقيع</value>
+  </data>
+  <data name="LoadingSignatures" xml:space="preserve">
+    <value>جاري تحميل التوقيعات...</value>
+  </data>
+
 </root>

@@ -702,4 +702,70 @@
     <value>Save Label...</value>
   </data>
 
+  <!-- Sign Document Dialog -->
+  <data name="NameColon" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="YourFullName" xml:space="preserve">
+    <value>Your full name</value>
+  </data>
+  <data name="EmailColon" xml:space="preserve">
+    <value>Email:</value>
+  </data>
+  <data name="EmailOptional" xml:space="preserve">
+    <value>your@email.com (optional)</value>
+  </data>
+  <data name="NotesColon" xml:space="preserve">
+    <value>Notes:</value>
+  </data>
+  <data name="AdditionalNotesOptional" xml:space="preserve">
+    <value>Additional notes (optional)</value>
+  </data>
+
+  <!-- Reject Signature Dialog -->
+  <data name="ProvideRejectionReason" xml:space="preserve">
+    <value>Please provide a reason for rejecting this signature request.</value>
+  </data>
+  <data name="RejectionReasonColon" xml:space="preserve">
+    <value>Rejection Reason:</value>
+  </data>
+  <data name="EnterRejectionReason" xml:space="preserve">
+    <value>Enter the reason for rejection...</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+
+  <!-- Signature Panel -->
+  <data name="PendingColon" xml:space="preserve">
+    <value>Pending: </value>
+  </data>
+  <data name="SignedColon" xml:space="preserve">
+    <value>Signed: </value>
+  </data>
+  <data name="RejectedColon" xml:space="preserve">
+    <value>Rejected: </value>
+  </data>
+  <data name="AddSignature" xml:space="preserve">
+    <value>+ Add</value>
+  </data>
+  <data name="SignedByColon" xml:space="preserve">
+    <value>Signed by:</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="ReasonColon" xml:space="preserve">
+    <value>Reason:</value>
+  </data>
+  <data name="Sign" xml:space="preserve">
+    <value>Sign</value>
+  </data>
+  <data name="NoSignatureRequirements" xml:space="preserve">
+    <value>No signature requirements</value>
+  </data>
+  <data name="LoadingSignatures" xml:space="preserve">
+    <value>Loading signatures...</value>
+  </data>
+
 </root>

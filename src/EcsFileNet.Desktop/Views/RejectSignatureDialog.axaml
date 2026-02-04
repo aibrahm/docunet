@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
         x:Class="EcsFileNet.Desktop.Views.RejectSignatureDialog"
-        Title="Reject Signature"
+        Title="{x:Static resx:Resources.RejectSignature}"
         Width="450"
         Height="280"
         WindowStartupLocation="CenterOwner"
@@ -10,9 +11,9 @@
   <Grid RowDefinitions="Auto,*,Auto" Margin="20">
     <!-- Header -->
     <StackPanel Grid.Row="0" Margin="0,0,0,16">
-      <TextBlock Text="Reject Signature" FontSize="20" FontWeight="Bold" />
+      <TextBlock Text="{x:Static resx:Resources.RejectSignature}" FontSize="20" FontWeight="Bold" />
       <TextBlock x:Name="RoleText" Foreground="Gray" Margin="0,8,0,0" />
-      <TextBlock Text="Please provide a reason for rejecting this signature request."
+      <TextBlock Text="{x:Static resx:Resources.ProvideRejectionReason}"
                  Foreground="Gray"
                  FontSize="12"
                  Margin="0,8,0,0"
@@ -22,14 +23,14 @@
     <!-- Rejection reason -->
     <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="0,0,0,20">
       <TextBlock Grid.Row="0"
-                 Text="Rejection Reason:"
+                 Text="{x:Static resx:Resources.RejectionReasonColon}"
                  FontWeight="SemiBold"
                  Margin="0,0,0,8" />
       <TextBox x:Name="ReasonBox"
                Grid.Row="1"
                AcceptsReturn="True"
                TextWrapping="Wrap"
-               Watermark="Enter the reason for rejection..."
+               Watermark="{x:Static resx:Resources.EnterRejectionReason}"
                VerticalContentAlignment="Top" />
     </Grid>
 
@@ -38,12 +39,12 @@
                 Orientation="Horizontal"
                 HorizontalAlignment="Right"
                 Spacing="12">
-      <Button Content="Cancel"
+      <Button Content="{x:Static resx:Resources.Cancel}"
               Click="OnCancelClick"
               Padding="24,10"
               MinWidth="100" />
       <Button x:Name="RejectButton"
-              Content="Reject"
+              Content="{x:Static resx:Resources.Reject}"
               Click="OnRejectClick"
               Padding="24,10"
               MinWidth="100"
