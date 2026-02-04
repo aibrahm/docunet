@@ -87,6 +87,10 @@ public partial class App : Application
             builder.SetMinimumLevel(LogLevel.Information);
         });
 
+        // Register localization service early (Phase 15 - Bilingual UI)
+        // This must be registered before other services that may depend on localized strings
+        services.AddSingleton<ILocalizationService, LocalizationService>();
+
         if (useApiMode)
         {
             // === API MODE ===
