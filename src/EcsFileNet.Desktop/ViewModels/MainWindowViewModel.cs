@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using EcsFileNet.Desktop.Resources;
 using EcsFileNet.Desktop.Services;
 
 namespace EcsFileNet.Desktop.ViewModels;
@@ -30,6 +31,14 @@ public partial class MainWindowViewModel : ViewModelBase
     /// </summary>
     public string LanguageButtonText => _localizationService.CurrentLanguage == "ar" ? "English" : "العربية";
 
+    // Navigation labels - dynamically updated when language changes
+    public string AppTitle => Resources.Resources.AppTitle;
+    public string DashboardLabel => Resources.Resources.Dashboard;
+    public string DocumentsLabel => Resources.Resources.Documents;
+    public string SearchLabel => Resources.Resources.Search;
+    public string SettingsLabel => Resources.Resources.Settings;
+    public string ComingSoonLabel => Resources.Resources.ComingSoon;
+
     public MainWindowViewModel() : this(ServiceLocator.GetService<ILocalizationService>())
     {
     }
@@ -49,6 +58,29 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(CurrentFlowDirection));
         OnPropertyChanged(nameof(LanguageButtonText));
+
+        // Update navigation labels
+        OnPropertyChanged(nameof(AppTitle));
+        OnPropertyChanged(nameof(DashboardLabel));
+        OnPropertyChanged(nameof(DocumentsLabel));
+        OnPropertyChanged(nameof(SearchLabel));
+        OnPropertyChanged(nameof(SettingsLabel));
+        OnPropertyChanged(nameof(ComingSoonLabel));
+
+        // Recreate current view to reload localized strings
+        // x:Static bindings are resolved at load time, so views must be recreated
+        RefreshCurrentView();
+    }
+
+    private void RefreshCurrentView()
+    {
+        CurrentView = CurrentView switch
+        {
+            DashboardViewModel => new DashboardViewModel(),
+            DocumentsViewModel => new DocumentsViewModel(),
+            SearchViewModel => new SearchViewModel(),
+            _ => CurrentView
+        };
     }
 
     [RelayCommand]

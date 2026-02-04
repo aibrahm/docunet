@@ -11,6 +11,8 @@
         <converters:AlertTypeToColorConverter x:Key="AlertTypeToColorConverter"/>
         <converters:SignatureStatusToColorConverter x:Key="SignatureStatusToColorConverter"/>
         <converters:StringEqualsConverter x:Key="StringEqualsConverter"/>
+        <!-- Font family with Arabic support: Segoe UI (Windows), SF Arabic (macOS), Noto Sans Arabic (Linux) -->
+        <FontFamily x:Key="DefaultFontFamily">Segoe UI, SF Arabic, Geeza Pro, Noto Sans Arabic, Arial, sans-serif</FontFamily>
     </Application.Resources>
 
     <Application.DataTemplates>
@@ -20,5 +22,9 @@
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+        <!-- Apply Arabic-compatible font family globally -->
+        <Style Selector="Window">
+            <Setter Property="FontFamily" Value="{StaticResource DefaultFontFamily}"/>
+        </Style>
     </Application.Styles>
 </Application>
