@@ -112,6 +112,7 @@ builder.Services.AddScoped<IDocumentLinkingService, DocumentLinkingService>();
 builder.Services.AddScoped<ISourceEntityService, SourceEntityService>();
 builder.Services.AddScoped<IAnnotationService, AnnotationService>();
 builder.Services.AddScoped<ISignatureService, SignatureService>();
+builder.Services.AddScoped<IArchiveService, ArchiveService>();
 
 // Barcode service
 builder.Services.AddSingleton<IBarcodeService, BarcodeService>();
