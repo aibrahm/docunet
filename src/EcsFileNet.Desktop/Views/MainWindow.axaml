@@ -74,6 +74,15 @@
                             Margin="0,4"
                             Classes.selected="{Binding IsSearchSelected}"/>
 
+                    <Button Content="{Binding ArchiveLabel}"
+                            Command="{Binding NavigateCommand}"
+                            CommandParameter="Archive"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Left"
+                            Padding="12,10"
+                            Margin="0,4"
+                            Classes.selected="{Binding IsArchiveSelected}"/>
+
                     <Separator Margin="0,16"/>
 
                     <Button Content="{Binding SettingsLabel}"

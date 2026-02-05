@@ -14,11 +14,13 @@ public partial class MainWindowViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(IsDashboardSelected))]
     [NotifyPropertyChangedFor(nameof(IsDocumentsSelected))]
     [NotifyPropertyChangedFor(nameof(IsSearchSelected))]
+    [NotifyPropertyChangedFor(nameof(IsArchiveSelected))]
     private ViewModelBase? _currentView;
 
     public bool IsDashboardSelected => CurrentView is DashboardViewModel;
     public bool IsDocumentsSelected => CurrentView is DocumentsViewModel;
     public bool IsSearchSelected => CurrentView is SearchViewModel;
+    public bool IsArchiveSelected => CurrentView is ArchiveViewModel;
 
     /// <summary>
     /// Gets the current FlowDirection for RTL/LTR layout.
@@ -36,6 +38,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public string DashboardLabel => Resources.Resources.Dashboard;
     public string DocumentsLabel => Resources.Resources.Documents;
     public string SearchLabel => Resources.Resources.Search;
+    public string ArchiveLabel => Resources.Resources.Archive;
     public string SettingsLabel => Resources.Resources.Settings;
     public string ComingSoonLabel => Resources.Resources.ComingSoon;
 
@@ -64,6 +67,7 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(DashboardLabel));
         OnPropertyChanged(nameof(DocumentsLabel));
         OnPropertyChanged(nameof(SearchLabel));
+        OnPropertyChanged(nameof(ArchiveLabel));
         OnPropertyChanged(nameof(SettingsLabel));
         OnPropertyChanged(nameof(ComingSoonLabel));
 
@@ -79,6 +83,7 @@ public partial class MainWindowViewModel : ViewModelBase
             DashboardViewModel => new DashboardViewModel(),
             DocumentsViewModel => new DocumentsViewModel(),
             SearchViewModel => new SearchViewModel(),
+            ArchiveViewModel => new ArchiveViewModel(),
             _ => CurrentView
         };
     }
@@ -98,6 +103,7 @@ public partial class MainWindowViewModel : ViewModelBase
             "Dashboard" => new DashboardViewModel(),
             "Documents" => new DocumentsViewModel(),
             "Search" => new SearchViewModel(),
+            "Archive" => new ArchiveViewModel(),
             _ => CurrentView
         };
     }

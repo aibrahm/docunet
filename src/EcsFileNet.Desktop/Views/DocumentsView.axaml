@@ -94,9 +94,19 @@
                     IsVisible="{Binding SelectedDocument, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <ScrollViewer>
                     <StackPanel Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
                             <TextBlock Text="{x:Static resx:Resources.DocumentDetails}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
                             <Button Grid.Column="1"
+                                    Content="{x:Static resx:Resources.ArchiveDocument}"
+                                    Command="{Binding ArchiveDocumentCommand}"
+                                    IsVisible="{Binding CanArchiveDocument}"
+                                    Padding="12,6"
+                                    Margin="0,0,8,0"
+                                    Background="#4CAF50"
+                                    Foreground="White"
+                                    FontWeight="SemiBold"
+                                    ToolTip.Tip="{x:Static resx:Resources.ArchiveConfirmMessage}"/>
+                            <Button Grid.Column="2"
                                     Content="{x:Static resx:Resources.ViewDocument}"
                                     Command="{Binding OpenDocumentViewerCommand}"
                                     Padding="12,6"

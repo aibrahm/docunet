@@ -65,7 +65,13 @@ public partial class DocumentsViewModel : ViewModelBase
     private ObservableCollection<Category> _categories = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanArchiveDocument))]
     private Document? _selectedDocument;
+
+    /// <summary>
+    /// True if the selected document can be archived (must be in Completed stage).
+    /// </summary>
+    public bool CanArchiveDocument => SelectedDocument?.WorkflowStage == WorkflowStage.Completed;
 
     [ObservableProperty]
     private string _searchQuery = string.Empty;
@@ -730,6 +736,52 @@ public partial class DocumentsViewModel : ViewModelBase
         finally
         {
             IsImporting = false;
+        }
+    }
+
+    // Archive methods (Phase 16)
+
+    /// <summary>
+    /// Archives the selected document after showing the archive dialog.
+    /// Only available when document is in Completed stage.
+    /// </summary>
+    [RelayCommand]
+    private async Task ArchiveDocumentAsync()
+    {
+        if (SelectedDocument == null || OwnerWindow == null) return;
+
+        // Verify document is in Completed stage
+        if (SelectedDocument.WorkflowStage != WorkflowStage.Completed)
+        {
+            Console.WriteLine("Cannot archive document: Document must be in Completed stage");
+            return;
+        }
+
+        // Show archive dialog
+        var dialog = new ArchiveDocumentDialog(
+            SelectedDocument.Subject,
+            SelectedDocument.ReferenceNumber);
+
+        var result = await dialog.ShowDialog<bool>(OwnerWindow);
+
+        if (result && dialog.Result != null)
+        {
+            try
+            {
+                var archiveService = ServiceLocator.GetService<IArchiveService>();
+                await archiveService.ArchiveAsync(
+                    SelectedDocument.Id,
+                    dialog.Result.Reason,
+                    dialog.Result.RetentionPolicyMonths);
+
+                // Refresh the document list
+                await LoadDocumentsAsync();
+                SelectedDocument = null;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Failed to archive document: {ex.Message}");
+            }
         }
     }
 }

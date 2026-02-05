@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
+        x:Class="EcsFileNet.Desktop.Views.ArchiveDocumentDialog"
+        Title="{x:Static resx:Resources.ArchiveDocumentTitle}"
+        Width="450"
+        Height="320"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="{x:Static resx:Resources.ArchiveDocumentTitle}"
+                       FontSize="20"
+                       FontWeight="Bold"/>
+            <TextBlock x:Name="DocumentSubjectText"
+                       Foreground="Gray"
+                       Margin="0,8,0,0"
+                       TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{x:Static resx:Resources.ArchiveConfirmMessage}"
+                       Foreground="Gray"
+                       FontSize="12"
+                       Margin="0,8,0,0"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- Form Fields -->
+        <StackPanel Grid.Row="1" Spacing="16">
+            <!-- Archive Reason -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="{x:Static resx:Resources.ArchiveReasonLabel}"
+                           FontWeight="SemiBold"/>
+                <TextBox x:Name="ReasonBox"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         Height="80"
+                         VerticalContentAlignment="Top"/>
+            </StackPanel>
+
+            <!-- Retention Policy -->
+            <StackPanel Spacing="4">
+                <TextBlock Text="{x:Static resx:Resources.RetentionPolicyLabel}"
+                           FontWeight="SemiBold"/>
+                <NumericUpDown x:Name="RetentionMonthsUpDown"
+                               Value="60"
+                               Minimum="12"
+                               Maximum="120"
+                               Increment="12"
+                               FormatString="0"
+                               Width="150"
+                               HorizontalAlignment="Left"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="12"
+                    Margin="0,16,0,0">
+            <Button Content="{x:Static resx:Resources.Cancel}"
+                    Click="OnCancelClick"
+                    Padding="24,10"
+                    MinWidth="100"/>
+            <Button x:Name="ArchiveButton"
+                    Content="{x:Static resx:Resources.ArchiveDocument}"
+                    Click="OnArchiveClick"
+                    Padding="24,10"
+                    MinWidth="100"
+                    Background="#4CAF50"
+                    Foreground="White"
+                    FontWeight="SemiBold"/>
+        </StackPanel>
+    </Grid>
+</Window>
