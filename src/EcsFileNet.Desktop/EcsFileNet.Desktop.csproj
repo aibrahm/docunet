@@ -7,6 +7,25 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
+  <!-- Application metadata for Windows -->
+  <PropertyGroup>
+    <ApplicationIcon>Assets\avalonia-logo.ico</ApplicationIcon>
+    <AssemblyTitle>ECS FileNet</AssemblyTitle>
+    <Product>ECS FileNet Document Management</Product>
+    <Company>Egyptian Commercial Service</Company>
+    <Copyright>Copyright 2026 Egyptian Commercial Service</Copyright>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <!-- Release configuration for Windows deployment -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
