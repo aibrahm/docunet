@@ -123,6 +123,7 @@ builder.Services.AddScoped<IAnnotationService, AnnotationService>();
 builder.Services.AddScoped<ISignatureService, SignatureService>();
 builder.Services.AddScoped<IArchiveService, ArchiveService>();
 builder.Services.AddScoped<IBackupService, BackupService>();
+builder.Services.AddScoped<IAuditService, AuditService>();
 
 // Barcode service
 builder.Services.AddSingleton<IBarcodeService, BarcodeService>();
