@@ -922,6 +922,41 @@
     <value>No archived documents found</value>
   </data>
 
+  <!-- Backup -->
+  <data name="Backup_Title" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Backup_CreateBackup" xml:space="preserve">
+    <value>Create Backup</value>
+  </data>
+  <data name="Backup_RestoreBackup" xml:space="preserve">
+    <value>Restore Backup</value>
+  </data>
+  <data name="Backup_LastBackup" xml:space="preserve">
+    <value>Last Backup</value>
+  </data>
+  <data name="Backup_BackupInProgress" xml:space="preserve">
+    <value>Backup in progress...</value>
+  </data>
+  <data name="Backup_BackupComplete" xml:space="preserve">
+    <value>Backup completed successfully</value>
+  </data>
+  <data name="Backup_BackupFailed" xml:space="preserve">
+    <value>Backup failed</value>
+  </data>
+  <data name="Backup_IncludeDatabase" xml:space="preserve">
+    <value>Include Database</value>
+  </data>
+  <data name="Backup_IncludeFiles" xml:space="preserve">
+    <value>Include Files</value>
+  </data>
+  <data name="Backup_RetentionDays" xml:space="preserve">
+    <value>Retention (days)</value>
+  </data>
+  <data name="Backup_NoBackupsFound" xml:space="preserve">
+    <value>No backups found</value>
+  </data>
+
   <!-- OCR View -->
   <data name="BackToDocuments" xml:space="preserve">
     <value>Back to Documents</value>

@@ -922,6 +922,41 @@
     <value>لم يتم العثور على مستندات مؤرشفة</value>
   </data>
 
+  <!-- Backup -->
+  <data name="Backup_Title" xml:space="preserve">
+    <value>النسخ الاحتياطي</value>
+  </data>
+  <data name="Backup_CreateBackup" xml:space="preserve">
+    <value>إنشاء نسخة احتياطية</value>
+  </data>
+  <data name="Backup_RestoreBackup" xml:space="preserve">
+    <value>استعادة نسخة احتياطية</value>
+  </data>
+  <data name="Backup_LastBackup" xml:space="preserve">
+    <value>آخر نسخة احتياطية</value>
+  </data>
+  <data name="Backup_BackupInProgress" xml:space="preserve">
+    <value>جاري النسخ الاحتياطي...</value>
+  </data>
+  <data name="Backup_BackupComplete" xml:space="preserve">
+    <value>اكتمل النسخ الاحتياطي بنجاح</value>
+  </data>
+  <data name="Backup_BackupFailed" xml:space="preserve">
+    <value>فشل النسخ الاحتياطي</value>
+  </data>
+  <data name="Backup_IncludeDatabase" xml:space="preserve">
+    <value>تضمين قاعدة البيانات</value>
+  </data>
+  <data name="Backup_IncludeFiles" xml:space="preserve">
+    <value>تضمين الملفات</value>
+  </data>
+  <data name="Backup_RetentionDays" xml:space="preserve">
+    <value>مدة الاحتفاظ (أيام)</value>
+  </data>
+  <data name="Backup_NoBackupsFound" xml:space="preserve">
+    <value>لا توجد نسخ احتياطية</value>
+  </data>
+
   <!-- OCR View -->
   <data name="BackToDocuments" xml:space="preserve">
     <value>رجوع إلى المستندات</value>
