@@ -103,6 +103,9 @@ builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("Sto
 // Configure OCR settings
 builder.Services.Configure<OcrSettings>(builder.Configuration.GetSection("Ocr"));
 
+// Configure Backup options
+builder.Services.Configure<BackupOptions>(builder.Configuration.GetSection("Backup"));
+
 // Register services
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<IOcrService, OcrService>();
@@ -119,6 +122,7 @@ builder.Services.AddScoped<ISourceEntityService, SourceEntityService>();
 builder.Services.AddScoped<IAnnotationService, AnnotationService>();
 builder.Services.AddScoped<ISignatureService, SignatureService>();
 builder.Services.AddScoped<IArchiveService, ArchiveService>();
+builder.Services.AddScoped<IBackupService, BackupService>();
 
 // Barcode service
 builder.Services.AddSingleton<IBarcodeService, BarcodeService>();
