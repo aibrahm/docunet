@@ -829,6 +829,99 @@
     <value>Zoom:</value>
   </data>
 
+  <!-- Archive Navigation -->
+  <data name="Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+
+  <!-- Archive View -->
+  <data name="ArchivedDocuments" xml:space="preserve">
+    <value>Archived Documents</value>
+  </data>
+  <data name="SearchArchiveWatermark" xml:space="preserve">
+    <value>Search archived documents...</value>
+  </data>
+  <data name="TotalArchived" xml:space="preserve">
+    <value>Total Archived</value>
+  </data>
+  <data name="ArchivedThisMonth" xml:space="preserve">
+    <value>Archived This Month</value>
+  </data>
+  <data name="ArchivedThisYear" xml:space="preserve">
+    <value>Archived This Year</value>
+  </data>
+  <data name="NearingExpiry" xml:space="preserve">
+    <value>Nearing Expiry</value>
+  </data>
+  <data name="ArchivedDate" xml:space="preserve">
+    <value>Archived Date</value>
+  </data>
+  <data name="ArchivedBy" xml:space="preserve">
+    <value>Archived By</value>
+  </data>
+  <data name="RetentionExpiry" xml:space="preserve">
+    <value>Retention Expiry</value>
+  </data>
+  <data name="ArchiveReason" xml:space="preserve">
+    <value>Archive Reason</value>
+  </data>
+  <data name="RetentionPolicy" xml:space="preserve">
+    <value>Retention Policy (Months)</value>
+  </data>
+
+  <!-- Archive Actions -->
+  <data name="ArchiveDocument" xml:space="preserve">
+    <value>Archive Document</value>
+  </data>
+  <data name="Unarchive" xml:space="preserve">
+    <value>Unarchive</value>
+  </data>
+  <data name="RestoreDocument" xml:space="preserve">
+    <value>Restore Document</value>
+  </data>
+
+  <!-- Archive Dialog -->
+  <data name="ArchiveDocumentTitle" xml:space="preserve">
+    <value>Archive Document</value>
+  </data>
+  <data name="ArchiveReasonLabel" xml:space="preserve">
+    <value>Reason for archiving (optional):</value>
+  </data>
+  <data name="RetentionPolicyLabel" xml:space="preserve">
+    <value>Retention period (months):</value>
+  </data>
+  <data name="ArchiveConfirmMessage" xml:space="preserve">
+    <value>Are you sure you want to archive this document?</value>
+  </data>
+  <data name="UnarchiveConfirmMessage" xml:space="preserve">
+    <value>Are you sure you want to restore this document from archive?</value>
+  </data>
+
+  <!-- Archive Status Messages -->
+  <data name="DocumentArchived" xml:space="preserve">
+    <value>Document archived successfully</value>
+  </data>
+  <data name="DocumentUnarchived" xml:space="preserve">
+    <value>Document restored from archive</value>
+  </data>
+  <data name="ArchiveError" xml:space="preserve">
+    <value>Failed to archive document</value>
+  </data>
+  <data name="UnarchiveError" xml:space="preserve">
+    <value>Failed to restore document</value>
+  </data>
+
+  <!-- Archive Details -->
+  <data name="ArchiveDetails" xml:space="preserve">
+    <value>Archive Details</value>
+  </data>
+  <data name="NotArchived" xml:space="preserve">
+    <value>Not Archived</value>
+  </data>
+  <data name="NoArchivedDocuments" xml:space="preserve">
+    <value>No archived documents found</value>
+  </data>
+
   <!-- OCR View -->
   <data name="BackToDocuments" xml:space="preserve">
     <value>Back to Documents</value>

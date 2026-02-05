@@ -359,5 +359,44 @@ namespace EcsFileNet.Desktop.Resources {
         public static string NoSuggestionsAvailable => ResourceManager.GetString("NoSuggestionsAvailable", resourceCulture) ?? "";
         public static string Keywords => ResourceManager.GetString("Keywords", resourceCulture) ?? "";
         public static string DropFilesToImport => ResourceManager.GetString("DropFilesToImport", resourceCulture) ?? "";
+
+        // Archive Navigation
+        public static string Archive => ResourceManager.GetString("Archive", resourceCulture) ?? "";
+
+        // Archive View
+        public static string ArchivedDocuments => ResourceManager.GetString("ArchivedDocuments", resourceCulture) ?? "";
+        public static string SearchArchiveWatermark => ResourceManager.GetString("SearchArchiveWatermark", resourceCulture) ?? "";
+        public static string TotalArchived => ResourceManager.GetString("TotalArchived", resourceCulture) ?? "";
+        public static string ArchivedThisMonth => ResourceManager.GetString("ArchivedThisMonth", resourceCulture) ?? "";
+        public static string ArchivedThisYear => ResourceManager.GetString("ArchivedThisYear", resourceCulture) ?? "";
+        public static string NearingExpiry => ResourceManager.GetString("NearingExpiry", resourceCulture) ?? "";
+        public static string ArchivedDate => ResourceManager.GetString("ArchivedDate", resourceCulture) ?? "";
+        public static string ArchivedBy => ResourceManager.GetString("ArchivedBy", resourceCulture) ?? "";
+        public static string RetentionExpiry => ResourceManager.GetString("RetentionExpiry", resourceCulture) ?? "";
+        public static string ArchiveReason => ResourceManager.GetString("ArchiveReason", resourceCulture) ?? "";
+        public static string RetentionPolicy => ResourceManager.GetString("RetentionPolicy", resourceCulture) ?? "";
+
+        // Archive Actions
+        public static string ArchiveDocument => ResourceManager.GetString("ArchiveDocument", resourceCulture) ?? "";
+        public static string Unarchive => ResourceManager.GetString("Unarchive", resourceCulture) ?? "";
+        public static string RestoreDocument => ResourceManager.GetString("RestoreDocument", resourceCulture) ?? "";
+
+        // Archive Dialog
+        public static string ArchiveDocumentTitle => ResourceManager.GetString("ArchiveDocumentTitle", resourceCulture) ?? "";
+        public static string ArchiveReasonLabel => ResourceManager.GetString("ArchiveReasonLabel", resourceCulture) ?? "";
+        public static string RetentionPolicyLabel => ResourceManager.GetString("RetentionPolicyLabel", resourceCulture) ?? "";
+        public static string ArchiveConfirmMessage => ResourceManager.GetString("ArchiveConfirmMessage", resourceCulture) ?? "";
+        public static string UnarchiveConfirmMessage => ResourceManager.GetString("UnarchiveConfirmMessage", resourceCulture) ?? "";
+
+        // Archive Status Messages
+        public static string DocumentArchived => ResourceManager.GetString("DocumentArchived", resourceCulture) ?? "";
+        public static string DocumentUnarchived => ResourceManager.GetString("DocumentUnarchived", resourceCulture) ?? "";
+        public static string ArchiveError => ResourceManager.GetString("ArchiveError", resourceCulture) ?? "";
+        public static string UnarchiveError => ResourceManager.GetString("UnarchiveError", resourceCulture) ?? "";
+
+        // Archive Details
+        public static string ArchiveDetails => ResourceManager.GetString("ArchiveDetails", resourceCulture) ?? "";
+        public static string NotArchived => ResourceManager.GetString("NotArchived", resourceCulture) ?? "";
+        public static string NoArchivedDocuments => ResourceManager.GetString("NoArchivedDocuments", resourceCulture) ?? "";
     }
 }
