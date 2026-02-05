@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using EcsFileNet.Server.Services;
 using EcsFileNet.Shared.DTOs;
+using EcsFileNet.Shared.Models;
 using System.Security.Claims;
 
 namespace EcsFileNet.Server.Controllers;
@@ -15,10 +16,17 @@ namespace EcsFileNet.Server.Controllers;
 public class ArchiveController : ControllerBase
 {
     private readonly IArchiveService _archiveService;
+    private readonly IDocumentService _documentService;
+    private readonly IAuditService _auditService;
 
-    public ArchiveController(IArchiveService archiveService)
+    public ArchiveController(
+        IArchiveService archiveService,
+        IDocumentService documentService,
+        IAuditService auditService)
     {
         _archiveService = archiveService;
+        _documentService = documentService;
+        _auditService = auditService;
     }
 
     /// <summary>
@@ -39,12 +47,30 @@ public class ArchiveController : ControllerBase
 
         try
         {
+            // Get document subject before archiving for audit
+            var document = await _documentService.GetByIdAsync(id);
+            var subject = document?.Subject ?? "Unknown";
+
             var result = await _archiveService.ArchiveAsync(
                 id,
                 request.Reason,
                 request.RetentionPolicyMonths,
                 username,
                 displayName);
+
+            // Fire-and-forget audit log
+            var (_, _, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.DocumentArchived,
+                "Document",
+                id,
+                subject,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new { Reason = request.Reason, RetentionPolicyMonths = request.RetentionPolicyMonths });
+
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
         catch (KeyNotFoundException ex)
@@ -72,7 +98,24 @@ public class ArchiveController : ControllerBase
 
         try
         {
+            // Get document subject before unarchiving for audit
+            var document = await _documentService.GetByIdAsync(id);
+            var subject = document?.Subject ?? "Unknown";
+
             var result = await _archiveService.UnarchiveAsync(id, username, displayName);
+
+            // Fire-and-forget audit log
+            var (_, _, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.DocumentUnarchived,
+                "Document",
+                id,
+                subject,
+                username,
+                displayName,
+                ip,
+                userAgent);
+
             return Ok(result);
         }
         catch (KeyNotFoundException ex)
@@ -157,5 +200,17 @@ public class ArchiveController : ControllerBase
             ?? User.FindFirst(ClaimTypes.GivenName)?.Value
             ?? username;
         return (username, displayName);
+    }
+
+    private (string Username, string? DisplayName, string? Ip, string? UserAgent) GetUserContext()
+    {
+        var username = User.FindFirst(ClaimTypes.Name)?.Value
+            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? "unknown";
+        var displayName = User.FindFirst("display_name")?.Value
+            ?? User.FindFirst(ClaimTypes.GivenName)?.Value;
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var userAgent = Request.Headers.UserAgent.ToString();
+        return (username, displayName, ip, userAgent);
     }
 }

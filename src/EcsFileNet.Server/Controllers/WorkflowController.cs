@@ -13,10 +13,17 @@ namespace EcsFileNet.Server.Controllers;
 public class WorkflowController : ControllerBase
 {
     private readonly IWorkflowService _workflowService;
+    private readonly IDocumentService _documentService;
+    private readonly IAuditService _auditService;
 
-    public WorkflowController(IWorkflowService workflowService)
+    public WorkflowController(
+        IWorkflowService workflowService,
+        IDocumentService documentService,
+        IAuditService auditService)
     {
         _workflowService = workflowService;
+        _documentService = documentService;
+        _auditService = auditService;
     }
 
     // POST /api/workflow/{documentId}/transition
@@ -32,8 +39,27 @@ public class WorkflowController : ControllerBase
 
         try
         {
+            // Get document for audit logging
+            var document = await _documentService.GetByIdAsync(documentId);
+            var fromStage = document?.WorkflowStage.ToString() ?? "Unknown";
+            var subject = document?.Subject ?? "Unknown";
+
             var result = await _workflowService.TransitionAsync(
                 documentId, toStage, username, displayName, request.Comment);
+
+            // Fire-and-forget audit log
+            var (_, _, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.WorkflowTransitioned,
+                "Document",
+                documentId,
+                subject,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new { FromStage = fromStage, ToStage = toStage.ToString(), Comment = request.Comment });
+
             return Ok(result);
         }
         catch (KeyNotFoundException ex)
@@ -68,6 +94,10 @@ public class WorkflowController : ControllerBase
 
         try
         {
+            // Get document for audit logging
+            var document = await _documentService.GetByIdAsync(documentId);
+            var subject = document?.Subject ?? "Unknown";
+
             var result = await _workflowService.AssignAsync(
                 documentId,
                 request.AssignedToUsername,
@@ -75,6 +105,25 @@ public class WorkflowController : ControllerBase
                 username,
                 displayName,
                 request.AssignmentNotes);
+
+            // Fire-and-forget audit log
+            var (_, _, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.WorkflowAssigned,
+                "Document",
+                documentId,
+                subject,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new
+                {
+                    AssignedTo = request.AssignedToUsername,
+                    AssignedToDisplayName = request.AssignedToDisplayName,
+                    Notes = request.AssignmentNotes
+                });
+
             return Ok(result);
         }
         catch (KeyNotFoundException ex)
@@ -113,8 +162,26 @@ public class WorkflowController : ControllerBase
 
         try
         {
+            // Get document for audit logging
+            var document = await _documentService.GetByIdAsync(documentId);
+            var subject = document?.Subject ?? "Unknown";
+
             var result = await _workflowService.AddCommentAsync(
                 documentId, request.Content, commentType, username, displayName);
+
+            // Fire-and-forget audit log
+            var (_, _, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.WorkflowCommentAdded,
+                "Document",
+                documentId,
+                subject,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new { CommentType = commentType.ToString() });
+
             return Ok(result);
         }
         catch (KeyNotFoundException ex)
@@ -162,5 +229,17 @@ public class WorkflowController : ControllerBase
             ?? User.FindFirst(ClaimTypes.GivenName)?.Value
             ?? username;
         return (username, displayName);
+    }
+
+    private (string Username, string? DisplayName, string? Ip, string? UserAgent) GetUserContext()
+    {
+        var username = User.FindFirst(ClaimTypes.Name)?.Value
+            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? "unknown";
+        var displayName = User.FindFirst("display_name")?.Value
+            ?? User.FindFirst(ClaimTypes.GivenName)?.Value;
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var userAgent = Request.Headers.UserAgent.ToString();
+        return (username, displayName, ip, userAgent);
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using EcsFileNet.Server.Services;
 using EcsFileNet.Shared.DTOs;
+using EcsFileNet.Shared.Models;
 using System.Security.Claims;
 
 namespace EcsFileNet.Server.Controllers;
@@ -15,10 +16,17 @@ namespace EcsFileNet.Server.Controllers;
 public class SignaturesController : ControllerBase
 {
     private readonly ISignatureService _signatureService;
+    private readonly IDocumentService _documentService;
+    private readonly IAuditService _auditService;
 
-    public SignaturesController(ISignatureService signatureService)
+    public SignaturesController(
+        ISignatureService signatureService,
+        IDocumentService documentService,
+        IAuditService auditService)
     {
         _signatureService = signatureService;
+        _documentService = documentService;
+        _auditService = auditService;
     }
 
     /// <summary>
@@ -87,8 +95,32 @@ public class SignaturesController : ControllerBase
         try
         {
             var (username, displayName) = GetCurrentUser();
+
+            // Get document for audit logging
+            var document = await _documentService.GetByIdAsync(documentId);
+            var subject = document?.Subject ?? "Unknown";
+
             var signature = await _signatureService.CreateSignatureRequirementAsync(
                 documentId, request, username, displayName);
+
+            // Fire-and-forget audit log
+            var (_, _, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.SignatureRequested,
+                "Document",
+                documentId,
+                subject,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new
+                {
+                    SignatureId = signature.Id,
+                    RequiredRole = request.RequiredRole,
+                    AssignedTo = request.AssignedToUsername,
+                    AssignedToDisplayName = request.AssignedToDisplayName
+                });
 
             return CreatedAtAction(nameof(GetSignature), new { signatureId = signature.Id }, signature);
         }
@@ -116,7 +148,38 @@ public class SignaturesController : ControllerBase
         try
         {
             var username = GetCurrentUsername();
+
+            // Get signature for audit logging
+            var existingSignature = await _signatureService.GetSignatureAsync(signatureId);
+            if (existingSignature == null)
+            {
+                return NotFound();
+            }
+
+            // Get document for audit logging
+            var document = await _documentService.GetByIdAsync(existingSignature.DocumentId);
+            var subject = document?.Subject ?? "Unknown";
+            var (_, displayName, ip, userAgent) = GetUserContext();
+
             var signature = await _signatureService.CaptureSignatureAsync(signatureId, request, username);
+
+            // Fire-and-forget audit log
+            _ = _auditService.LogAsync(
+                AuditAction.SignatureSigned,
+                "Document",
+                existingSignature.DocumentId,
+                subject,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new
+                {
+                    SignatureId = signatureId,
+                    SignerName = signature.SignerName,
+                    RequiredRole = signature.RequiredRole
+                });
+
             return Ok(signature);
         }
         catch (InvalidOperationException ex)
@@ -139,7 +202,38 @@ public class SignaturesController : ControllerBase
         try
         {
             var username = GetCurrentUsername();
+
+            // Get signature for audit logging
+            var existingSignature = await _signatureService.GetSignatureAsync(signatureId);
+            if (existingSignature == null)
+            {
+                return NotFound();
+            }
+
+            // Get document for audit logging
+            var document = await _documentService.GetByIdAsync(existingSignature.DocumentId);
+            var subject = document?.Subject ?? "Unknown";
+            var (_, displayName, ip, userAgent) = GetUserContext();
+
             var signature = await _signatureService.RejectSignatureAsync(signatureId, request, username);
+
+            // Fire-and-forget audit log
+            _ = _auditService.LogAsync(
+                AuditAction.SignatureRejected,
+                "Document",
+                existingSignature.DocumentId,
+                subject,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new
+                {
+                    SignatureId = signatureId,
+                    RejectionReason = request.RejectionReason,
+                    AssignedTo = signature.AssignedToUsername
+                });
+
             return Ok(signature);
         }
         catch (InvalidOperationException ex)
@@ -204,5 +298,17 @@ public class SignaturesController : ControllerBase
             ?? User.FindFirst(ClaimTypes.GivenName)?.Value
             ?? username;
         return (username, displayName);
+    }
+
+    private (string Username, string? DisplayName, string? Ip, string? UserAgent) GetUserContext()
+    {
+        var username = User.FindFirst(ClaimTypes.Name)?.Value
+            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? "unknown";
+        var displayName = User.FindFirst("display_name")?.Value
+            ?? User.FindFirst(ClaimTypes.GivenName)?.Value;
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var userAgent = Request.Headers.UserAgent.ToString();
+        return (username, displayName, ip, userAgent);
     }
 }
