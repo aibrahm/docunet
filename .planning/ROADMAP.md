@@ -27,7 +27,7 @@ None (no matching expertise files available)
 - [x] **Phase 13: Electronic Signatures** - Signature roles, placement, routing, verification ✓
 - [x] **Phase 14: Dashboard & Analytics** - Pending counts, charts, overdue alerts, flow analytics ✓
 - [x] **Phase 15: Bilingual UI** - RTL support, Arabic/English switching ✓
-- [ ] **Phase 16: Archiving** - Archive module, preservation, retrieval
+- [x] **Phase 16: Archiving** - Archive module, preservation, retrieval ✓
 - [ ] **Phase 17: System Operations** - Audit trail, backups, server packaging, deployment
 
 ## Phase Details
@@ -271,17 +271,24 @@ None (no matching expertise files available)
 - Symmetric margins/borders for LTR/RTL layout compatibility
 - Chart legend positions adjusted for neutral layout
 
-### Phase 16: Archiving
+### Phase 16: Archiving ✓ COMPLETE
 **Goal**: Formal archive module for closed documents
 **Depends on**: Phase 9
-**Research**: Unlikely (standard patterns)
-**Plans**: TBD
-**Key features**:
-- Archive closed documents
-- Preserve all metadata, attachments, OCR text
-- Preserve signature logs and workflow history
-- Archive search and retrieval
-- Retention policies
+**Research**: Not needed (standard patterns)
+**Plans**: 4/4 complete
+- 16-01: Archive database schema (ArchivedAt, ArchivedBy, ArchiveReason, RetentionPolicyMonths) ✓
+- 16-02: Archive service and API (IArchiveService, ArchiveController) ✓
+- 16-03: Archive desktop UI (ArchiveView, ArchiveDocumentDialog, sidebar navigation) ✓
+- 16-04: Archive localization (English/Arabic strings) ✓
+**Completed**: 2026-02-05
+**Key features implemented**:
+- Archive metadata fields on Document entity
+- 60-month default retention policy (Egyptian government standard)
+- ArchiveService with archive/unarchive tied to WorkflowStage.Archived
+- REST API at /api/archive with JWT authorization
+- ArchiveView with statistics, search, and category filter
+- ArchiveDocumentDialog for reason and retention policy capture
+- Full bilingual support (English/Arabic)
 
 ### Phase 17: System Operations
 **Goal**: Production-ready deployment with audit and backups
@@ -314,5 +321,5 @@ None (no matching expertise files available)
 | 13. Electronic Signatures | 4/4 | Complete ✓ | 2026-02-03 |
 | 14. Dashboard & Analytics | 4/4 | Complete ✓ | 2026-02-03 |
 | 15. Bilingual UI | 4/4 | Complete ✓ | 2026-02-04 |
-| 16. Archiving | 0/TBD | Not started | - |
+| 16. Archiving | 4/4 | Complete ✓ | 2026-02-05 |
 | 17. System Operations | 0/TBD | Not started | - |
