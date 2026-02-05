@@ -232,4 +232,38 @@ public class Document
     /// Electronic signatures for this document.
     /// </summary>
     public ICollection<DocumentSignature> Signatures { get; set; } = new List<DocumentSignature>();
+
+    // === Archive Metadata (Phase 16) ===
+
+    /// <summary>
+    /// When the document was archived (null if not archived).
+    /// </summary>
+    public DateTime? ArchivedAt { get; set; }
+
+    /// <summary>
+    /// Username of who archived the document.
+    /// </summary>
+    public string? ArchivedBy { get; set; }
+
+    /// <summary>
+    /// Display name of who archived the document.
+    /// </summary>
+    public string? ArchivedByDisplayName { get; set; }
+
+    /// <summary>
+    /// Reason or notes for archiving.
+    /// </summary>
+    public string? ArchiveReason { get; set; }
+
+    /// <summary>
+    /// Retention period in months (how long to keep before eligible for deletion).
+    /// Default is 60 months (5 years) per Egyptian government document retention standards.
+    /// </summary>
+    public int RetentionPolicyMonths { get; set; } = 60;
+
+    /// <summary>
+    /// Calculated date when document is eligible for deletion based on ArchivedAt + RetentionPolicyMonths.
+    /// Null if not archived.
+    /// </summary>
+    public DateTime? RetentionExpiryDate => ArchivedAt?.AddMonths(RetentionPolicyMonths);
 }

@@ -153,6 +153,22 @@ public class EcsFileNetDbContext : DbContext
             entity.HasIndex(e => e.DocumentType);
             entity.HasIndex(e => e.Urgency);
             entity.HasIndex(e => e.ExpectedCompletionDate);
+
+            // Archive metadata (Phase 16)
+            entity.Property(e => e.ArchivedBy)
+                .HasMaxLength(256);
+
+            entity.Property(e => e.ArchivedByDisplayName)
+                .HasMaxLength(256);
+
+            entity.Property(e => e.ArchiveReason)
+                .HasMaxLength(1000);
+
+            entity.Property(e => e.RetentionPolicyMonths)
+                .HasDefaultValue(60);
+
+            // Ignore computed property - not stored in database
+            entity.Ignore(e => e.RetentionExpiryDate);
         });
 
         // Configure DocumentVersion entity
