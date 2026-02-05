@@ -216,6 +216,10 @@ public partial class App : Application
         services.AddSingleton<ApiAnalyticsService>();
         services.AddSingleton<IAnalyticsService>(sp => sp.GetRequiredService<ApiAnalyticsService>());
 
+        // Archive service for document archiving (Phase 16)
+        services.AddSingleton<ApiArchiveService>();
+        services.AddSingleton<IArchiveService>(sp => sp.GetRequiredService<ApiArchiveService>());
+
         // MainWindowViewModel for navigation (Phase 12)
         services.AddSingleton<MainWindowViewModel>();
 

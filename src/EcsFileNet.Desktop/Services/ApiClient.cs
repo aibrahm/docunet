@@ -103,6 +103,16 @@ public class ApiClient
     }
 
     /// <summary>
+    /// Performs a DELETE request and deserializes the response.
+    /// </summary>
+    public async Task<T?> DeleteWithResponseAsync<T>(string endpoint, CancellationToken ct = default)
+    {
+        var response = await _httpClient.DeleteAsync(endpoint, ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<T>(_jsonOptions, ct);
+    }
+
+    /// <summary>
     /// Performs a GET request and returns the response as a stream.
     /// </summary>
     public async Task<Stream> GetStreamAsync(string endpoint, CancellationToken ct = default)
