@@ -829,6 +829,99 @@
     <value>التكبير:</value>
   </data>
 
+  <!-- Archive Navigation -->
+  <data name="Archive" xml:space="preserve">
+    <value>الأرشيف</value>
+  </data>
+
+  <!-- Archive View -->
+  <data name="ArchivedDocuments" xml:space="preserve">
+    <value>المستندات المؤرشفة</value>
+  </data>
+  <data name="SearchArchiveWatermark" xml:space="preserve">
+    <value>البحث في الأرشيف...</value>
+  </data>
+  <data name="TotalArchived" xml:space="preserve">
+    <value>إجمالي المؤرشف</value>
+  </data>
+  <data name="ArchivedThisMonth" xml:space="preserve">
+    <value>مؤرشف هذا الشهر</value>
+  </data>
+  <data name="ArchivedThisYear" xml:space="preserve">
+    <value>مؤرشف هذا العام</value>
+  </data>
+  <data name="NearingExpiry" xml:space="preserve">
+    <value>قرب انتهاء الصلاحية</value>
+  </data>
+  <data name="ArchivedDate" xml:space="preserve">
+    <value>تاريخ الأرشفة</value>
+  </data>
+  <data name="ArchivedBy" xml:space="preserve">
+    <value>أرشف بواسطة</value>
+  </data>
+  <data name="RetentionExpiry" xml:space="preserve">
+    <value>انتهاء فترة الاحتفاظ</value>
+  </data>
+  <data name="ArchiveReason" xml:space="preserve">
+    <value>سبب الأرشفة</value>
+  </data>
+  <data name="RetentionPolicy" xml:space="preserve">
+    <value>فترة الاحتفاظ (بالأشهر)</value>
+  </data>
+
+  <!-- Archive Actions -->
+  <data name="ArchiveDocument" xml:space="preserve">
+    <value>أرشفة المستند</value>
+  </data>
+  <data name="Unarchive" xml:space="preserve">
+    <value>إلغاء الأرشفة</value>
+  </data>
+  <data name="RestoreDocument" xml:space="preserve">
+    <value>استعادة المستند</value>
+  </data>
+
+  <!-- Archive Dialog -->
+  <data name="ArchiveDocumentTitle" xml:space="preserve">
+    <value>أرشفة المستند</value>
+  </data>
+  <data name="ArchiveReasonLabel" xml:space="preserve">
+    <value>سبب الأرشفة (اختياري):</value>
+  </data>
+  <data name="RetentionPolicyLabel" xml:space="preserve">
+    <value>فترة الاحتفاظ (بالأشهر):</value>
+  </data>
+  <data name="ArchiveConfirmMessage" xml:space="preserve">
+    <value>هل أنت متأكد من أرشفة هذا المستند؟</value>
+  </data>
+  <data name="UnarchiveConfirmMessage" xml:space="preserve">
+    <value>هل أنت متأكد من استعادة هذا المستند من الأرشيف؟</value>
+  </data>
+
+  <!-- Archive Status Messages -->
+  <data name="DocumentArchived" xml:space="preserve">
+    <value>تم أرشفة المستند بنجاح</value>
+  </data>
+  <data name="DocumentUnarchived" xml:space="preserve">
+    <value>تم استعادة المستند من الأرشيف</value>
+  </data>
+  <data name="ArchiveError" xml:space="preserve">
+    <value>فشل في أرشفة المستند</value>
+  </data>
+  <data name="UnarchiveError" xml:space="preserve">
+    <value>فشل في استعادة المستند</value>
+  </data>
+
+  <!-- Archive Details -->
+  <data name="ArchiveDetails" xml:space="preserve">
+    <value>تفاصيل الأرشيف</value>
+  </data>
+  <data name="NotArchived" xml:space="preserve">
+    <value>غير مؤرشف</value>
+  </data>
+  <data name="NoArchivedDocuments" xml:space="preserve">
+    <value>لم يتم العثور على مستندات مؤرشفة</value>
+  </data>
+
   <!-- OCR View -->
   <data name="BackToDocuments" xml:space="preserve">
     <value>رجوع إلى المستندات</value>
