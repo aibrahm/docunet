@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using EcsFileNet.Server.Services;
 using EcsFileNet.Shared.DTOs;
@@ -20,10 +21,12 @@ namespace EcsFileNet.Server.Controllers;
 public class DocumentsController : ControllerBase
 {
     private readonly IDocumentService _documentService;
+    private readonly IAuditService _auditService;
 
-    public DocumentsController(IDocumentService documentService)
+    public DocumentsController(IDocumentService documentService, IAuditService auditService)
     {
         _documentService = documentService;
+        _auditService = auditService;
     }
 
     /// <summary>
@@ -53,6 +56,19 @@ public class DocumentsController : ControllerBase
         {
             return NotFound();
         }
+
+        // Fire-and-forget audit log
+        var (username, displayName, ip, userAgent) = GetUserContext();
+        _ = _auditService.LogAsync(
+            AuditAction.DocumentViewed,
+            "Document",
+            document.Id,
+            document.Subject,
+            username,
+            displayName,
+            ip,
+            userAgent);
+
         return Ok(DocumentDto.FromEntity(document));
     }
 
@@ -82,6 +98,20 @@ public class DocumentsController : ControllerBase
         try
         {
             var document = await _documentService.CreateAsync(request);
+
+            // Fire-and-forget audit log
+            var (username, displayName, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.DocumentCreated,
+                "Document",
+                document.Id,
+                document.Subject,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new { DocumentType = document.DocumentType.ToString(), CategoryId = document.CategoryId });
+
             return CreatedAtAction(nameof(GetById), new { id = document.Id }, DocumentDto.FromEntity(document));
         }
         catch (ArgumentException ex)
@@ -104,6 +134,26 @@ public class DocumentsController : ControllerBase
         try
         {
             var document = await _documentService.UpdateAsync(id, request);
+
+            // Fire-and-forget audit log with changed fields
+            var (username, displayName, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.DocumentUpdated,
+                "Document",
+                document.Id,
+                document.Subject,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new
+                {
+                    SubjectChanged = request.Subject != null,
+                    CategoryChanged = request.CategoryId.HasValue,
+                    UrgencyChanged = request.Urgency.HasValue,
+                    ConfidentialityChanged = request.Confidentiality.HasValue
+                });
+
             return Ok(DocumentDto.FromEntity(document));
         }
         catch (InvalidOperationException)
@@ -124,7 +174,24 @@ public class DocumentsController : ControllerBase
     {
         try
         {
+            // Get document info before deletion for audit
+            var document = await _documentService.GetByIdAsync(id);
+            var subject = document?.Subject ?? "Unknown";
+
             await _documentService.DeleteAsync(id);
+
+            // Fire-and-forget audit log
+            var (username, displayName, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.DocumentDeleted,
+                "Document",
+                id,
+                subject,
+                username,
+                displayName,
+                ip,
+                userAgent);
+
             return NoContent();
         }
         catch (InvalidOperationException)
@@ -167,6 +234,20 @@ public class DocumentsController : ControllerBase
         {
             using var stream = file.OpenReadStream();
             var version = await _documentService.AddVersionAsync(id, stream, file.FileName);
+
+            // Fire-and-forget audit log
+            var (username, displayName, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.AttachmentUploaded,
+                "DocumentVersion",
+                version.Id,
+                file.FileName,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new { DocumentId = id, VersionNumber = version.VersionNumber });
+
             return CreatedAtAction(nameof(GetVersions), new { id }, DocumentVersionDto.FromEntity(version));
         }
         catch (InvalidOperationException)
@@ -210,6 +291,20 @@ public class DocumentsController : ControllerBase
         {
             using var stream = file.OpenReadStream();
             var attachment = await _documentService.AddAttachmentAsync(id, stream, file.FileName, description);
+
+            // Fire-and-forget audit log
+            var (username, displayName, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.AttachmentUploaded,
+                "Attachment",
+                attachment.Id,
+                file.FileName,
+                username,
+                displayName,
+                ip,
+                userAgent,
+                new { DocumentId = id, Description = description });
+
             return CreatedAtAction(nameof(GetAttachments), new { id }, AttachmentDto.FromEntity(attachment));
         }
         catch (InvalidOperationException)
@@ -231,6 +326,19 @@ public class DocumentsController : ControllerBase
         try
         {
             await _documentService.DeleteAttachmentAsync(attachmentId);
+
+            // Fire-and-forget audit log
+            var (username, displayName, ip, userAgent) = GetUserContext();
+            _ = _auditService.LogAsync(
+                AuditAction.AttachmentDeleted,
+                "Attachment",
+                attachmentId,
+                null,
+                username,
+                displayName,
+                ip,
+                userAgent);
+
             return NoContent();
         }
         catch (InvalidOperationException)
@@ -250,5 +358,17 @@ public class DocumentsController : ControllerBase
     {
         var referenceNumber = await _documentService.GenerateReferenceNumberAsync(isOutgoing);
         return Ok(referenceNumber);
+    }
+
+    private (string Username, string? DisplayName, string? Ip, string? UserAgent) GetUserContext()
+    {
+        var username = User.FindFirst(ClaimTypes.Name)?.Value
+            ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? "unknown";
+        var displayName = User.FindFirst("display_name")?.Value
+            ?? User.FindFirst(ClaimTypes.GivenName)?.Value;
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var userAgent = Request.Headers.UserAgent.ToString();
+        return (username, displayName, ip, userAgent);
     }
 }
