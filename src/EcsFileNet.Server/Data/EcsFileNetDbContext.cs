@@ -33,6 +33,9 @@ public class EcsFileNetDbContext : DbContext
     // Signature DbSet
     public DbSet<DocumentSignature> DocumentSignatures => Set<DocumentSignature>();
 
+    // Audit DbSet
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -468,6 +471,55 @@ public class EcsFileNetDbContext : DbContext
 
             entity.Property(s => s.CreatedAt)
                 .HasDefaultValueSql("GETUTCDATE()");
+        });
+
+        // Configure AuditLog entity
+        modelBuilder.Entity<AuditLog>(entity =>
+        {
+            entity.ToTable("AuditLogs");
+
+            entity.HasKey(e => e.Id);
+
+            // Required fields
+            entity.Property(e => e.Action)
+                .IsRequired();
+
+            entity.Property(e => e.EntityType)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(e => e.Username)
+                .IsRequired()
+                .HasMaxLength(256);
+
+            entity.Property(e => e.Timestamp)
+                .IsRequired();
+
+            // Optional fields with max lengths
+            entity.Property(e => e.EntityDescription)
+                .HasMaxLength(500);
+
+            entity.Property(e => e.UserDisplayName)
+                .HasMaxLength(256);
+
+            entity.Property(e => e.IpAddress)
+                .HasMaxLength(50);
+
+            entity.Property(e => e.UserAgent)
+                .HasMaxLength(500);
+
+            entity.Property(e => e.AdditionalData)
+                .HasMaxLength(4000);
+
+            // Indexes for efficient querying
+            // Index on (Username, Timestamp) for "my activity" queries
+            entity.HasIndex(e => new { e.Username, e.Timestamp });
+
+            // Index on (EntityType, EntityId) for "entity history" queries
+            entity.HasIndex(e => new { e.EntityType, e.EntityId });
+
+            // Index on Timestamp for chronological queries
+            entity.HasIndex(e => e.Timestamp);
         });
     }
 }
