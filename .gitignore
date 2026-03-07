@@ -57,3 +57,19 @@ src/EcsFileNet.Server/storage/
 
 # Tesseract data files (large binary files - download separately)
 *.traineddata
+
+# SQLite database files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# Backup files
+backups/
+
+# Blazor client-side libraries (LibMan)
+wwwroot/lib/
+
+# Python virtual environments (PaddleOCR)
+.venv-qari/
+__pycache__/
