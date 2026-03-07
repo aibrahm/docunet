@@ -99,6 +99,7 @@ builder.Services.Configure<BackupOptions>(builder.Configuration.GetSection("Back
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ISourceEntityService, SourceEntityService>();
+builder.Services.AddScoped<IConfidentialityService, ConfidentialityService>();
 
 // TODO: Phase 3 — Re-add IBarcodeService
 // TODO: Phase 4 — Re-add IDocumentService, IWorkflowService, IDeadlineService
