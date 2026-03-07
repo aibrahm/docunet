@@ -1,0 +1,25 @@
+@page "/"
+@using Microsoft.EntityFrameworkCore
+@inject EcsFileNet.Server.Data.EcsFileNetDbContext DbContext
+
+<h1>ECS FileNet - Document Management System</h1>
+
+<p>System is running. Phase 1 foundation complete.</p>
+
+<div class="card mt-4" style="max-width: 400px;">
+    <div class="card-body">
+        <h5 class="card-title">Database Status</h5>
+        <p class="card-text">
+            Categories in database: <strong>@_categoryCount</strong>
+        </p>
+    </div>
+</div>
+
+@code {
+    private int _categoryCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _categoryCount = await DbContext.Categories.CountAsync();
+    }
+}
