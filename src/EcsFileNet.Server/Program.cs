@@ -57,7 +57,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 .AddEntityFrameworkStores<EcsFileNetDbContext>()
 .AddDefaultTokenProviders();
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"))
+    .AddPolicy("ClerkOrAdmin", policy => policy.RequireRole("Admin", "Clerk"));
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -111,13 +113,36 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<EcsFileNetDbContext>();
-    db.Database.EnsureCreated();
+    await db.Database.EnsureCreatedAsync();
 
     // Enable WAL mode for better concurrent read performance
-    db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
+    await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
+
+    // Seed roles
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    string[] roles = { "Admin", "Clerk" };
+    foreach (var role in roles)
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+            await roleManager.CreateAsync(new IdentityRole(role));
+    }
+
+    // Seed default admin user
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    if (await userManager.FindByNameAsync("admin") == null)
+    {
+        var admin = new ApplicationUser
+        {
+            UserName = "admin",
+            DisplayName = "Administrator",
+            IsActive = true
+        };
+        await userManager.CreateAsync(admin, "admin");
+        await userManager.AddToRolesAsync(admin, new[] { "Admin", "Clerk" });
+    }
 
     // Seed default categories if empty
-    if (!db.Categories.Any())
+    if (!await db.Categories.AnyAsync())
     {
         db.Categories.AddRange(
             new EcsFileNet.Shared.Models.Category { Name = "General", IsActive = true },
@@ -128,7 +153,7 @@ using (var scope = app.Services.CreateScope())
             new EcsFileNet.Shared.Models.Category { Name = "Legal", IsActive = true },
             new EcsFileNet.Shared.Models.Category { Name = "Other", IsActive = true }
         );
-        db.SaveChanges();
+        await db.SaveChangesAsync();
     }
 }
 
