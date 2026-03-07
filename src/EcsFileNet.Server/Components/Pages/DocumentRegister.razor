@@ -1,0 +1,351 @@
+@page "/documents/register"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IDocumentService DocumentService
+@inject ICategoryService CategoryService
+@inject ISourceEntityService SourceEntityService
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Register Document - ECS FileNet</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-file-earmark-plus me-2"></i>Register New Document</h2>
+    </div>
+
+    @if (!string.IsNullOrEmpty(_message))
+    {
+        <div class="alert @(_isError ? "alert-danger" : "alert-success") alert-dismissible fade show" role="alert">
+            @_message
+            <button type="button" class="btn-close" @onclick="() => _message = string.Empty"></button>
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Document Details</h5>
+        </div>
+        <div class="card-body">
+            @* Direction Selector *@
+            <div class="mb-4">
+                <label class="form-label fw-bold">Direction</label>
+                <div class="btn-group" role="group">
+                    <input type="radio" class="btn-check" name="direction" id="dirIncoming"
+                           checked="@(_direction == DocumentDirection.Incoming)"
+                           @onchange="() => _direction = DocumentDirection.Incoming" />
+                    <label class="btn btn-outline-primary" for="dirIncoming">
+                        <i class="bi bi-box-arrow-in-down me-1"></i> Incoming
+                    </label>
+
+                    <input type="radio" class="btn-check" name="direction" id="dirOutgoing"
+                           checked="@(_direction == DocumentDirection.Outgoing)"
+                           @onchange="() => _direction = DocumentDirection.Outgoing" />
+                    <label class="btn btn-outline-primary" for="dirOutgoing">
+                        <i class="bi bi-box-arrow-up me-1"></i> Outgoing
+                    </label>
+
+                    <input type="radio" class="btn-check" name="direction" id="dirInternal"
+                           checked="@(_direction == DocumentDirection.Internal)"
+                           @onchange="() => _direction = DocumentDirection.Internal" />
+                    <label class="btn btn-outline-primary" for="dirInternal">
+                        <i class="bi bi-arrow-left-right me-1"></i> Internal
+                    </label>
+                </div>
+            </div>
+
+            @* Common Fields *@
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Subject <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" @bind="_subject" placeholder="Document subject" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Category <span class="text-danger">*</span></label>
+                    <select class="form-select" @bind="_categoryId">
+                        <option value="0">-- Select Category --</option>
+                        @if (_categories != null)
+                        {
+                            @foreach (var cat in _categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Confidentiality</label>
+                    <select class="form-select" @bind="_confidentiality">
+                        @foreach (var level in Enum.GetValues<ConfidentialityLevel>())
+                        {
+                            <option value="@level">@level</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Urgency</label>
+                    <select class="form-select" @bind="_urgency">
+                        @foreach (var level in Enum.GetValues<UrgencyLevel>())
+                        {
+                            <option value="@level">@level</option>
+                        }
+                    </select>
+                </div>
+
+                @if (_urgency == UrgencyLevel.Custom)
+                {
+                    <div class="col-md-3">
+                        <label class="form-label">Custom Days <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" @bind="_customDays" min="1" placeholder="Number of days" />
+                    </div>
+                }
+            </div>
+
+            @* Incoming-specific fields *@
+            @if (_direction == DocumentDirection.Incoming)
+            {
+                <hr class="my-4" />
+                <h6 class="text-muted mb-3">Incoming Document Details</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Source Organization</label>
+                        <select class="form-select" @bind="_sourceEntityId">
+                            <option value="0">-- None --</option>
+                            @if (_sourceEntities != null)
+                            {
+                                @foreach (var org in _sourceEntities)
+                                {
+                                    <option value="@org.Id">@org.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Sender Name</label>
+                        <input type="text" class="form-control" @bind="_senderName" placeholder="Name of sender" />
+                    </div>
+                </div>
+            }
+
+            @* Outgoing-specific fields *@
+            @if (_direction == DocumentDirection.Outgoing)
+            {
+                <hr class="my-4" />
+                <h6 class="text-muted mb-3">Outgoing Document Details</h6>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Recipient Organization</label>
+                        <select class="form-select" @bind="_recipientOrgId">
+                            <option value="0">-- None --</option>
+                            @if (_sourceEntities != null)
+                            {
+                                @foreach (var org in _sourceEntities)
+                                {
+                                    <option value="@org.Id">@org.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Recipient Person Name</label>
+                        <input type="text" class="form-control" @bind="_recipientPersonName" placeholder="Recipient name" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Prepared By Department</label>
+                        <input type="text" class="form-control" @bind="_preparedByDepartment" placeholder="Department" />
+                    </div>
+                </div>
+            }
+
+            @* File Upload *@
+            <hr class="my-4" />
+            <h6 class="text-muted mb-3">File Attachment</h6>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">PDF Document</label>
+                    <InputFile class="form-control" accept=".pdf" OnChange="OnFileSelected" />
+                    @if (_selectedFile != null)
+                    {
+                        <div class="mt-2 text-success">
+                            <i class="bi bi-file-earmark-pdf me-1"></i>
+                            @_selectedFile.Name (@FormatFileSize(_selectedFile.Size))
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @* Submit *@
+            <div class="mt-4">
+                <button class="btn btn-success btn-lg me-2" @onclick="SubmitDocument" disabled="@_isSubmitting">
+                    @if (_isSubmitting)
+                    {
+                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        <span>Registering...</span>
+                    }
+                    else
+                    {
+                        <i class="bi bi-check-lg me-1"></i>
+                        <span>Register Document</span>
+                    }
+                </button>
+                <a href="/documents" class="btn btn-secondary btn-lg">Cancel</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private const long MaxFileSize = 50 * 1024 * 1024; // 50 MB
+
+    // Form state
+    private DocumentDirection _direction = DocumentDirection.Incoming;
+    private string _subject = string.Empty;
+    private int _categoryId;
+    private UrgencyLevel _urgency = UrgencyLevel.Normal;
+    private int? _customDays;
+    private ConfidentialityLevel _confidentiality = ConfidentialityLevel.Public;
+
+    // Incoming fields
+    private int _sourceEntityId;
+    private string _senderName = string.Empty;
+
+    // Outgoing fields
+    private int _recipientOrgId;
+    private string _recipientPersonName = string.Empty;
+    private string _preparedByDepartment = string.Empty;
+
+    // File upload
+    private IBrowserFile? _selectedFile;
+
+    // Dropdown data
+    private IReadOnlyList<Category>? _categories;
+    private IReadOnlyList<SourceEntity>? _sourceEntities;
+
+    // UI state
+    private string _message = string.Empty;
+    private bool _isError;
+    private bool _isSubmitting;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _categories = await CategoryService.GetActiveAsync();
+        _sourceEntities = await SourceEntityService.GetActiveAsync();
+    }
+
+    private void OnFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file.Size > MaxFileSize)
+        {
+            SetMessage($"File size exceeds the maximum allowed size of {FormatFileSize(MaxFileSize)}.", true);
+            _selectedFile = null;
+            return;
+        }
+        _selectedFile = file;
+        _message = string.Empty;
+    }
+
+    private async Task SubmitDocument()
+    {
+        // Validation
+        if (string.IsNullOrWhiteSpace(_subject))
+        {
+            SetMessage("Subject is required.", true);
+            return;
+        }
+
+        if (_categoryId <= 0)
+        {
+            SetMessage("Please select a category.", true);
+            return;
+        }
+
+        if (_urgency == UrgencyLevel.Custom && (!_customDays.HasValue || _customDays.Value <= 0))
+        {
+            SetMessage("Custom days must be provided and greater than 0 when urgency is Custom.", true);
+            return;
+        }
+
+        _isSubmitting = true;
+        _message = string.Empty;
+        StateHasChanged();
+
+        try
+        {
+            var document = new Document
+            {
+                Direction = _direction,
+                Subject = _subject.Trim(),
+                CategoryId = _categoryId,
+                Urgency = _urgency,
+                CustomDays = _urgency == UrgencyLevel.Custom ? _customDays : null,
+                Confidentiality = _confidentiality,
+                Status = _direction == DocumentDirection.Outgoing ? DocumentStatus.Draft : DocumentStatus.Registered
+            };
+
+            // Direction-specific fields
+            if (_direction == DocumentDirection.Incoming)
+            {
+                document.SourceEntityId = _sourceEntityId > 0 ? _sourceEntityId : null;
+                document.SenderName = string.IsNullOrWhiteSpace(_senderName) ? null : _senderName.Trim();
+            }
+            else if (_direction == DocumentDirection.Outgoing)
+            {
+                document.RecipientOrgId = _recipientOrgId > 0 ? _recipientOrgId : null;
+                document.RecipientPersonName = string.IsNullOrWhiteSpace(_recipientPersonName) ? null : _recipientPersonName.Trim();
+                document.PreparedByDepartment = string.IsNullOrWhiteSpace(_preparedByDepartment) ? null : _preparedByDepartment.Trim();
+            }
+
+            // Get current user
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var username = authState.User.Identity?.Name ?? "unknown";
+
+            // File stream
+            Stream? fileStream = null;
+            string? fileName = null;
+            if (_selectedFile != null)
+            {
+                fileStream = _selectedFile.OpenReadStream(MaxFileSize);
+                fileName = _selectedFile.Name;
+            }
+
+            try
+            {
+                await DocumentService.CreateAsync(document, fileStream, fileName, username);
+            }
+            finally
+            {
+                if (fileStream != null)
+                    await fileStream.DisposeAsync();
+            }
+
+            Navigation.NavigateTo("/documents");
+        }
+        catch (Exception ex)
+        {
+            SetMessage($"Error registering document: {ex.Message}", true);
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+
+    private void SetMessage(string msg, bool isError)
+    {
+        _message = msg;
+        _isError = isError;
+    }
+
+    private static string FormatFileSize(long bytes)
+    {
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024 * 1024) return $"{bytes / 1024.0:F1} KB";
+        return $"{bytes / (1024.0 * 1024.0):F1} MB";
+    }
+}
