@@ -36,6 +36,11 @@ public interface IDocumentService
         int page, int pageSize, DocumentDirection? direction = null);
 
     /// <summary>
+    /// Adds a new file version to a document.
+    /// </summary>
+    Task<DocumentVersion> AddVersionAsync(Guid documentId, Stream fileStream, string fileName, string contentType, string createdBy);
+
+    /// <summary>
     /// Updates a document's metadata.
     /// </summary>
     Task<Document> UpdateAsync(Document document, string updatedBy);

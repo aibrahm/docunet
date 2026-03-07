@@ -17,12 +17,14 @@ public class DocumentsController : ControllerBase
     private readonly IDocumentService _documentService;
     private readonly IBarcodeService _barcodeService;
     private readonly IFileStorageService _fileStorageService;
+    private readonly IPdfService _pdfService;
 
-    public DocumentsController(IDocumentService documentService, IBarcodeService barcodeService, IFileStorageService fileStorageService)
+    public DocumentsController(IDocumentService documentService, IBarcodeService barcodeService, IFileStorageService fileStorageService, IPdfService pdfService)
     {
         _documentService = documentService;
         _barcodeService = barcodeService;
         _fileStorageService = fileStorageService;
+        _pdfService = pdfService;
     }
 
     /// <summary>
@@ -201,6 +203,58 @@ public class DocumentsController : ControllerBase
     }
 
     /// <summary>
+    /// Stamps the document barcode onto page 1 of the PDF at the given coordinates.
+    /// Creates a new document version with the stamped PDF.
+    /// </summary>
+    [HttpPost("{id:guid}/stamp-barcode")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> StampBarcode(Guid id, [FromBody] StampBarcodeRequest request)
+    {
+        var document = await _documentService.GetByIdAsync(id);
+        if (document == null)
+            return NotFound();
+
+        if (!document.Versions.Any())
+            return BadRequest("Document has no file versions to stamp.");
+
+        // Get latest version file
+        var latestVersion = document.Versions.OrderByDescending(v => v.VersionNumber).First();
+        var pdfStream = await _fileStorageService.GetFileAsync(latestVersion.FilePath);
+
+        // Generate barcode image
+        var barcodeImage = _barcodeService.GenerateBarcode(document.Barcode);
+
+        // Stamp barcode onto PDF
+        var stampedPdf = await _pdfService.StampBarcodeAsync(
+            pdfStream, barcodeImage,
+            request.XPercent, request.YPercent,
+            request.WidthPercent, request.HeightPercent);
+
+        // Save as new version
+        var createdBy = User.Identity?.Name ?? "system";
+        var newVersion = await _documentService.AddVersionAsync(
+            id, stampedPdf, latestVersion.FileName, "application/pdf", createdBy);
+
+        // Add timeline entry
+        // Access DbContext through the document service isn't ideal, so we add it here via the controller
+        // using a direct approach — the plan calls for timeline entry in the endpoint
+        var db = HttpContext.RequestServices.GetRequiredService<EcsFileNet.Server.Data.EcsFileNetDbContext>();
+        db.TimelineEntries.Add(new EcsFileNet.Shared.Models.TimelineEntry
+        {
+            DocumentId = id,
+            EntryType = EcsFileNet.Shared.Models.TimelineEntryType.BarcodeStamped,
+            Content = $"Barcode stamped on page 1 (v{newVersion.VersionNumber})",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = createdBy
+        });
+        await db.SaveChangesAsync();
+
+        return Ok(new { newVersion.VersionNumber, newVersion.FileName, newVersion.FileSize });
+    }
+
+    /// <summary>
     /// Deletes a document (Admin only).
     /// </summary>
     [HttpDelete("{id:guid}")]
@@ -219,6 +273,18 @@ public class DocumentsController : ControllerBase
             return NotFound();
         }
     }
+}
+
+/// <summary>
+/// Request DTO for stamping a barcode at specific coordinates on page 1.
+/// All values are percentages (0-1 range) of the page dimensions.
+/// </summary>
+public class StampBarcodeRequest
+{
+    public double XPercent { get; set; }
+    public double YPercent { get; set; }
+    public double WidthPercent { get; set; }
+    public double HeightPercent { get; set; }
 }
 
 /// <summary>

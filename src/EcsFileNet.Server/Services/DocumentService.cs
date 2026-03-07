@@ -212,6 +212,41 @@ public class DocumentService : IDocumentService
     }
 
     /// <inheritdoc />
+    public async Task<DocumentVersion> AddVersionAsync(Guid documentId, Stream fileStream, string fileName, string contentType, string createdBy)
+    {
+        var document = await _db.Documents
+            .Include(d => d.Versions)
+            .FirstOrDefaultAsync(d => d.Id == documentId)
+            ?? throw new KeyNotFoundException($"Document with ID {documentId} not found.");
+
+        // Calculate next version number
+        var nextVersion = document.Versions.Any()
+            ? document.Versions.Max(v => v.VersionNumber) + 1
+            : 1;
+
+        // Save file via storage service
+        var filePath = await _fileStorage.SaveDocumentVersionAsync(documentId, nextVersion, fileStream, fileName);
+
+        // Create version record
+        var version = new DocumentVersion
+        {
+            DocumentId = documentId,
+            VersionNumber = nextVersion,
+            FilePath = filePath,
+            FileName = fileName,
+            FileSize = fileStream.Length,
+            ContentType = contentType,
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = createdBy
+        };
+
+        _db.DocumentVersions.Add(version);
+        await _db.SaveChangesAsync();
+
+        return version;
+    }
+
+    /// <inheritdoc />
     public async Task<Document> UpdateAsync(Document document, string updatedBy)
     {
         document.UpdatedAt = DateTime.UtcNow;
