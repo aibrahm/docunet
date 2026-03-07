@@ -102,6 +102,7 @@ builder.Services.AddScoped<ISourceEntityService, SourceEntityService>();
 builder.Services.AddScoped<IConfidentialityService, ConfidentialityService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddSingleton<IBarcodeService, BarcodeService>();
+builder.Services.AddScoped<IPdfService, PdfService>();
 
 // TODO: Phase 5 — Re-add IWorkflowService, IDeadlineService
 // TODO: Phase 5 — Re-add ISearchService, IAnalyticsService
