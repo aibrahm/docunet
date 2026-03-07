@@ -11,7 +11,7 @@ None
 ## Phases
 
 - [x] **Phase 1: Cleanup & Foundation** - Remove Avalonia, scaffold Blazor Server, restructure domain models + EF Core
-- [ ] **Phase 2: Authentication & Authorization** - ASP.NET Identity, cookie auth, roles, confidentiality access control
+- [x] **Phase 2: Authentication & Authorization** - ASP.NET Identity, cookie auth, roles, confidentiality access control
 - [ ] **Phase 3: Document Registration** - Incoming document form, file upload, ref number + barcode generation
 - [ ] **Phase 4: PDF Operations** - PDF.js viewer, barcode drag-to-place, page 1 replacement, PDFSharp integration
 - [ ] **Phase 5: Document Workflow** - Outgoing flow (Draft/Approved/Sent), admin review, status transitions, timeline
@@ -41,8 +41,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 02-01: ASP.NET Identity setup with cookie auth, login/logout pages
-- [ ] 02-02: Role system (Admin/Clerk), user management UI, confidentiality access control
+- [x] 02-01: ASP.NET Identity setup with cookie auth, login/logout pages
+- [x] 02-02: Role system (Admin/Clerk), user management UI, confidentiality access control
 
 ### Phase 3: Document Registration
 **Goal**: Clerk can register incoming documents with all required fields, auto-generated ref numbers (XXXX/و/YYYY) and barcodes (ECS-YYYY-NNNNNN), file upload
@@ -140,7 +140,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Cleanup & Foundation | 3/3 | Complete | 2026-03-06 |
-| 2. Authentication & Authorization | 0/2 | Not started | - |
+| 2. Authentication & Authorization | 2/2 | Complete | 2026-03-06 |
 | 3. Document Registration | 0/3 | Not started | - |
 | 4. PDF Operations | 0/3 | Not started | - |
 | 5. Document Workflow | 0/3 | Not started | - |
