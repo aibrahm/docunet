@@ -586,14 +586,20 @@
         {
             var file = e.File;
             // Allow up to 50 MB for scanned pages
-            using var uploadStream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024);
+            // Copy to MemoryStream because Blazor's IBrowserFile stream doesn't support synchronous reads (required by PDFSharp)
+            using var uploadMs = new MemoryStream();
+            await using (var browserStream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024))
+            {
+                await browserStream.CopyToAsync(uploadMs);
+            }
+            uploadMs.Position = 0;
 
             // Get latest version file
             var latestVersion = _document.Versions.OrderByDescending(v => v.VersionNumber).First();
             using var pdfStream = await FileStorageService.GetFileAsync(latestVersion.FilePath);
 
             // Replace page 1
-            using var replacedPdf = await PdfService.ReplacePageOneAsync(pdfStream, uploadStream);
+            using var replacedPdf = await PdfService.ReplacePageOneAsync(pdfStream, uploadMs);
 
             // Save as new version
             var createdBy = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
