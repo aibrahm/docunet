@@ -255,6 +255,80 @@ public class DocumentsController : ControllerBase
     }
 
     /// <summary>
+    /// Replaces page 1 of the document PDF with an uploaded file (scanned signed page).
+    /// Creates a new document version with the replacement.
+    /// </summary>
+    [HttpPost("{id:guid}/replace-page1")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ReplacePage1(Guid id, [FromForm] IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest("No file uploaded.");
+
+        var document = await _documentService.GetByIdAsync(id);
+        if (document == null)
+            return NotFound();
+
+        if (!document.Versions.Any())
+            return BadRequest("Document has no file versions.");
+
+        // Get latest version file
+        var latestVersion = document.Versions.OrderByDescending(v => v.VersionNumber).First();
+        var pdfStream = await _fileStorageService.GetFileAsync(latestVersion.FilePath);
+
+        // Replace page 1
+        await using var uploadStream = file.OpenReadStream();
+        var replacedPdf = await _pdfService.ReplacePageOneAsync(pdfStream, uploadStream);
+
+        // Save as new version
+        var createdBy = User.Identity?.Name ?? "system";
+        var newVersion = await _documentService.AddVersionAsync(
+            id, replacedPdf, latestVersion.FileName, "application/pdf", createdBy);
+
+        // Add timeline entry
+        var db = HttpContext.RequestServices.GetRequiredService<EcsFileNet.Server.Data.EcsFileNetDbContext>();
+        db.TimelineEntries.Add(new EcsFileNet.Shared.Models.TimelineEntry
+        {
+            DocumentId = id,
+            EntryType = EcsFileNet.Shared.Models.TimelineEntryType.PageReplaced,
+            Content = $"Page 1 replaced with re-scanned version (v{newVersion.VersionNumber})",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = createdBy
+        });
+        await db.SaveChangesAsync();
+
+        return Ok(new { newVersion.VersionNumber, newVersion.FileName, newVersion.FileSize });
+    }
+
+    /// <summary>
+    /// Extracts and returns page 1 of the document PDF as a separate single-page PDF.
+    /// </summary>
+    [HttpGet("{id:guid}/page1")]
+    [ProducesResponseType(typeof(FileStreamResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPage1(Guid id)
+    {
+        var document = await _documentService.GetByIdAsync(id);
+        if (document == null || !document.Versions.Any())
+            return NotFound();
+
+        var latestVersion = document.Versions.OrderByDescending(v => v.VersionNumber).First();
+
+        try
+        {
+            var pdfStream = await _fileStorageService.GetFileAsync(latestVersion.FilePath);
+            var page1Stream = await _pdfService.ExtractPageOneAsync(pdfStream);
+            return File(page1Stream, "application/pdf");
+        }
+        catch (FileNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    /// <summary>
     /// Deletes a document (Admin only).
     /// </summary>
     [HttpDelete("{id:guid}")]

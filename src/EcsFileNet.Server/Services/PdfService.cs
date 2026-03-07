@@ -55,4 +55,95 @@ public class PdfService : IPdfService
             return (Stream)outputStream;
         });
     }
+
+    /// <inheritdoc />
+    public Task<Stream> ReplacePageOneAsync(Stream originalPdf, Stream newPageContent)
+    {
+        return Task.Run(() =>
+        {
+            // Copy newPageContent into a MemoryStream so we can try parsing it as PDF
+            var contentMs = new MemoryStream();
+            newPageContent.CopyTo(contentMs);
+            contentMs.Position = 0;
+
+            PdfDocument newPageDoc;
+            bool isImage = false;
+
+            try
+            {
+                // Try to open as PDF
+                newPageDoc = PdfReader.Open(contentMs, PdfDocumentOpenMode.Import);
+                if (newPageDoc.PageCount == 0)
+                    throw new InvalidOperationException("Replacement PDF has no pages.");
+            }
+            catch (Exception)
+            {
+                // Not a valid PDF — treat as image
+                isImage = true;
+                contentMs.Position = 0;
+
+                // Create a temporary PDF with the image drawn to fill the page
+                newPageDoc = new PdfDocument();
+                var imgPage = newPageDoc.AddPage();
+
+                // Get original page 1 dimensions to match size
+                originalPdf.Position = 0;
+                var tempOriginal = PdfReader.Open(originalPdf, PdfDocumentOpenMode.Import);
+                imgPage.Width = tempOriginal.Pages[0].Width;
+                imgPage.Height = tempOriginal.Pages[0].Height;
+                originalPdf.Position = 0;
+
+                using var gfx = XGraphics.FromPdfPage(imgPage);
+                var xImage = XImage.FromStream(contentMs);
+                gfx.DrawImage(xImage, 0, 0, imgPage.Width.Point, imgPage.Height.Point);
+
+                // Save the temp doc to a stream and re-open for import
+                var tempStream = new MemoryStream();
+                newPageDoc.Save(tempStream, false);
+                tempStream.Position = 0;
+                newPageDoc = PdfReader.Open(tempStream, PdfDocumentOpenMode.Import);
+            }
+
+            // Open original for modification
+            var document = PdfReader.Open(originalPdf, PdfDocumentOpenMode.Modify);
+
+            // Get the replacement page (first page of the new content)
+            var replacementPage = newPageDoc.Pages[0];
+
+            // Remove original page 1 and insert the new one
+            document.Pages.RemoveAt(0);
+            document.Pages.Insert(0, replacementPage);
+
+            _logger.LogInformation("Replaced page 1 of PDF ({PageCount} total pages, image source: {IsImage})",
+                document.PageCount, isImage);
+
+            var outputStream = new MemoryStream();
+            document.Save(outputStream, false);
+            outputStream.Position = 0;
+
+            return (Stream)outputStream;
+        });
+    }
+
+    /// <inheritdoc />
+    public Task<Stream> ExtractPageOneAsync(Stream pdfStream)
+    {
+        return Task.Run(() =>
+        {
+            var source = PdfReader.Open(pdfStream, PdfDocumentOpenMode.Import);
+            if (source.PageCount == 0)
+                throw new InvalidOperationException("PDF has no pages to extract.");
+
+            var extractedDoc = new PdfDocument();
+            extractedDoc.AddPage(source.Pages[0]);
+
+            _logger.LogInformation("Extracted page 1 from PDF ({SourcePages} total pages)", source.PageCount);
+
+            var outputStream = new MemoryStream();
+            extractedDoc.Save(outputStream, false);
+            outputStream.Position = 0;
+
+            return (Stream)outputStream;
+        });
+    }
 }
