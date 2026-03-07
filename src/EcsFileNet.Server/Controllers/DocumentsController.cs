@@ -16,11 +16,13 @@ public class DocumentsController : ControllerBase
 {
     private readonly IDocumentService _documentService;
     private readonly IBarcodeService _barcodeService;
+    private readonly IFileStorageService _fileStorageService;
 
-    public DocumentsController(IDocumentService documentService, IBarcodeService barcodeService)
+    public DocumentsController(IDocumentService documentService, IBarcodeService barcodeService, IFileStorageService fileStorageService)
     {
         _documentService = documentService;
         _barcodeService = barcodeService;
+        _fileStorageService = fileStorageService;
     }
 
     /// <summary>
@@ -162,6 +164,40 @@ public class DocumentsController : ControllerBase
 
         var imageBytes = _barcodeService.GenerateBarcode(document.Barcode);
         return File(imageBytes, "image/png", $"{document.Barcode}.png");
+    }
+
+    /// <summary>
+    /// Streams a document file for inline viewing or download.
+    /// </summary>
+    [HttpGet("{id:guid}/file")]
+    [ProducesResponseType(typeof(FileStreamResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetFile(Guid id, [FromQuery] int? version = null, [FromQuery] bool download = false)
+    {
+        var document = await _documentService.GetByIdAsync(id);
+        if (document == null || !document.Versions.Any())
+            return NotFound();
+
+        var docVersion = version.HasValue
+            ? document.Versions.FirstOrDefault(v => v.VersionNumber == version.Value)
+            : document.Versions.OrderByDescending(v => v.VersionNumber).First();
+
+        if (docVersion == null)
+            return NotFound();
+
+        try
+        {
+            var stream = await _fileStorageService.GetFileAsync(docVersion.FilePath);
+
+            if (download)
+                return File(stream, docVersion.ContentType, docVersion.FileName);
+
+            return File(stream, docVersion.ContentType);
+        }
+        catch (FileNotFoundException)
+        {
+            return NotFound();
+        }
     }
 
     /// <summary>
