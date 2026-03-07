@@ -5,8 +5,9 @@ namespace EcsFileNet.Shared.Models;
 /// </summary>
 public enum ConfidentialityLevel
 {
-    Public = 0,         // عام
-    Internal = 1,       // داخلي
-    Confidential = 2,   // سري
-    TopSecret = 3       // سري للغاية
+    Public = 0,
+    Internal = 1,
+    Confidential = 2,
+    Secret = 3,
+    TopSecret = 4
 }

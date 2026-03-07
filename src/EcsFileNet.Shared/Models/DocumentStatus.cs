@@ -1,25 +1,32 @@
-using System;
-
 namespace EcsFileNet.Shared.Models;
 
 /// <summary>
 /// Document status in the workflow lifecycle.
 /// </summary>
-[Obsolete("Use WorkflowStage instead for workflow tracking. DocumentStatus kept for backward compatibility.")]
 public enum DocumentStatus
 {
     /// <summary>
-    /// Document is being drafted, not yet finalized.
+    /// Incoming document registered (terminal state for incoming).
     /// </summary>
-    Draft = 0,
+    Registered = 0,
 
     /// <summary>
-    /// Document is active and available for routing/approval.
+    /// Outgoing document initial state.
     /// </summary>
-    Active = 1,
+    Draft = 1,
 
     /// <summary>
-    /// Document has been archived.
+    /// Admin approved the outgoing document.
     /// </summary>
-    Archived = 2
+    Approved = 2,
+
+    /// <summary>
+    /// Admin rejected the outgoing document.
+    /// </summary>
+    Rejected = 3,
+
+    /// <summary>
+    /// Finalized outgoing document (terminal state for outgoing).
+    /// </summary>
+    Sent = 4
 }
