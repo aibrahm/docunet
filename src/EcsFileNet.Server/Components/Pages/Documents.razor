@@ -1,0 +1,257 @@
+@page "/documents"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IDocumentService DocumentService
+@inject NavigationManager Navigation
+
+<PageTitle>Documents - ECS FileNet</PageTitle>
+
+<div class="container-fluid py-4">
+    @* Header *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Documents</h2>
+        <div class="d-flex gap-2">
+            <div class="btn-group" role="group">
+                <button class="btn @(IsTableView ? "btn-primary" : "btn-outline-primary")"
+                        @onclick="SetTableView" title="Table View">
+                    <i class="bi bi-table"></i>
+                </button>
+                <button class="btn @(IsCardView ? "btn-primary" : "btn-outline-primary")"
+                        @onclick="SetCardView" title="Card View">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                </button>
+            </div>
+            <button class="btn btn-primary" @onclick="GoToRegister">
+                <i class="bi bi-plus-lg me-1"></i> Register Document
+            </button>
+        </div>
+    </div>
+
+    @* Direction Filter Tabs *@
+    <div class="btn-group mb-3" role="group">
+        <button class="btn @(_directionFilter == null ? "btn-dark" : "btn-outline-dark")"
+                @onclick="() => SetDirectionFilter(null)">All</button>
+        <button class="btn @(_directionFilter == DocumentDirection.Incoming ? "btn-primary" : "btn-outline-primary")"
+                @onclick="() => SetDirectionFilter(DocumentDirection.Incoming)">Incoming</button>
+        <button class="btn @(_directionFilter == DocumentDirection.Outgoing ? "btn-success" : "btn-outline-success")"
+                @onclick="() => SetDirectionFilter(DocumentDirection.Outgoing)">Outgoing</button>
+        <button class="btn @(_directionFilter == DocumentDirection.Internal ? "btn-secondary" : "btn-outline-secondary")"
+                @onclick="() => SetDirectionFilter(DocumentDirection.Internal)">Internal</button>
+    </div>
+
+    @if (_loading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading documents...</p>
+        </div>
+    }
+    else if (_documents == null || !_documents.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-folder2-open display-4 text-muted"></i>
+            <p class="mt-3 text-muted">No documents found.</p>
+            <a href="/documents/register" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i> Register your first document
+            </a>
+        </div>
+    }
+    else
+    {
+        @* Table View *@
+        @if (IsTableView)
+        {
+            <div class="card">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ref#</th>
+                                <th>Subject</th>
+                                <th>Direction</th>
+                                <th>Status</th>
+                                <th>Category</th>
+                                <th>Organization</th>
+                                <th>Date</th>
+                                <th>Urgency</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var doc in _documents)
+                            {
+                                <tr style="cursor: pointer" @onclick="() => NavigateToDetail(doc.Id)">
+                                    <td><code>@doc.ReferenceNumber</code></td>
+                                    <td>@doc.Subject</td>
+                                    <td><span class="badge @GetDirectionBadgeClass(doc.Direction)">@doc.Direction</span></td>
+                                    <td><span class="badge @GetStatusBadgeClass(doc.Status)">@doc.Status</span></td>
+                                    <td>@(doc.Category?.Name ?? "-")</td>
+                                    <td>@GetOrganizationName(doc)</td>
+                                    <td>@doc.ReceivedDate.ToString("yyyy-MM-dd")</td>
+                                    <td><span class="badge @GetUrgencyBadgeClass(doc.Urgency)">@FormatUrgency(doc.Urgency)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+        else
+        {
+            @* Card View *@
+            <div class="row">
+                @foreach (var doc in _documents)
+                {
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100" style="cursor: pointer" @onclick="() => NavigateToDetail(doc.Id)">
+                            <div class="card-body">
+                                <h6 class="card-title mb-2">@doc.Subject</h6>
+                                <p class="text-muted small mb-2">
+                                    <code>@doc.ReferenceNumber</code>
+                                </p>
+                                <div class="d-flex gap-1 flex-wrap mb-2">
+                                    <span class="badge @GetDirectionBadgeClass(doc.Direction)">@doc.Direction</span>
+                                    <span class="badge @GetStatusBadgeClass(doc.Status)">@doc.Status</span>
+                                    <span class="badge @GetUrgencyBadgeClass(doc.Urgency)">@FormatUrgency(doc.Urgency)</span>
+                                </div>
+                                <p class="small mb-1">
+                                    <i class="bi bi-folder me-1"></i> @(doc.Category?.Name ?? "-")
+                                </p>
+                                <p class="small text-muted mb-0">
+                                    <i class="bi bi-calendar me-1"></i> @doc.ReceivedDate.ToString("yyyy-MM-dd")
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @* Pagination *@
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <span class="text-muted small">
+                Showing @((_currentPage - 1) * _pageSize + 1)-@Math.Min(_currentPage * _pageSize, _totalCount) of @_totalCount documents
+            </span>
+            <div class="btn-group">
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(_currentPage <= 1)"
+                        @onclick="PreviousPage">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </button>
+                <button class="btn btn-outline-secondary btn-sm disabled">
+                    Page @_currentPage of @TotalPages
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(_currentPage >= TotalPages)"
+                        @onclick="NextPage">
+                    Next <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<Document>? _documents;
+    private bool _loading = true;
+    private string _viewMode = "table";
+    private DocumentDirection? _directionFilter;
+    private int _currentPage = 1;
+    private int _pageSize = 20;
+    private int _totalCount;
+
+    private bool IsTableView => _viewMode == "table";
+    private bool IsCardView => _viewMode == "card";
+    private int TotalPages => _totalCount == 0 ? 1 : (int)Math.Ceiling((double)_totalCount / _pageSize);
+
+    private void SetTableView() => _viewMode = "table";
+    private void SetCardView() => _viewMode = "card";
+    private void GoToRegister() => Navigation.NavigateTo("/documents/register");
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDocuments();
+    }
+
+    private async Task LoadDocuments()
+    {
+        _loading = true;
+        var (items, total) = await DocumentService.GetListAsync(_currentPage, _pageSize, _directionFilter);
+        _documents = items;
+        _totalCount = total;
+        _loading = false;
+    }
+
+    private async Task SetDirectionFilter(DocumentDirection? direction)
+    {
+        _directionFilter = direction;
+        _currentPage = 1;
+        await LoadDocuments();
+    }
+
+    private async Task PreviousPage()
+    {
+        if (_currentPage > 1)
+        {
+            _currentPage--;
+            await LoadDocuments();
+        }
+    }
+
+    private async Task NextPage()
+    {
+        if (_currentPage < TotalPages)
+        {
+            _currentPage++;
+            await LoadDocuments();
+        }
+    }
+
+    private void NavigateToDetail(Guid id)
+    {
+        Navigation.NavigateTo($"/documents/{id}");
+    }
+
+    private static string GetDirectionBadgeClass(DocumentDirection direction) => direction switch
+    {
+        DocumentDirection.Incoming => "bg-primary",
+        DocumentDirection.Outgoing => "bg-success",
+        DocumentDirection.Internal => "bg-secondary",
+        _ => "bg-secondary"
+    };
+
+    private static string GetStatusBadgeClass(DocumentStatus status) => status switch
+    {
+        DocumentStatus.Registered => "bg-info",
+        DocumentStatus.Draft => "bg-warning text-dark",
+        DocumentStatus.Approved => "bg-success",
+        DocumentStatus.Rejected => "bg-danger",
+        DocumentStatus.Sent => "bg-primary",
+        _ => "bg-secondary"
+    };
+
+    private static string GetUrgencyBadgeClass(UrgencyLevel urgency) => urgency switch
+    {
+        UrgencyLevel.Normal => "bg-light text-dark border",
+        UrgencyLevel.Urgent => "bg-warning text-dark",
+        UrgencyLevel.VeryUrgent => "bg-danger",
+        UrgencyLevel.Custom => "bg-info",
+        _ => "bg-light text-dark border"
+    };
+
+    private static string FormatUrgency(UrgencyLevel urgency) => urgency switch
+    {
+        UrgencyLevel.Normal => "Normal",
+        UrgencyLevel.Urgent => "Urgent",
+        UrgencyLevel.VeryUrgent => "Very Urgent",
+        UrgencyLevel.Custom => "Custom",
+        _ => urgency.ToString()
+    };
+
+    private static string GetOrganizationName(Document doc) => doc.Direction switch
+    {
+        DocumentDirection.Incoming => doc.SourceEntity?.Name ?? "-",
+        DocumentDirection.Outgoing => doc.RecipientOrg?.Name ?? "-",
+        _ => "-"
+    };
+}
