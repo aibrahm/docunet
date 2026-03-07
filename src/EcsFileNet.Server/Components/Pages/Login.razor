@@ -1,0 +1,103 @@
+@page "/login"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@attribute [AllowAnonymous]
+@inject NavigationManager Navigation
+
+@{
+    // Parse error query parameter from the URL
+    var uri = new Uri(Navigation.Uri);
+    var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+    var error = query["error"];
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login - ECS FileNet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: #1a1d23;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-card {
+            background: #23272f;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            color: #e0e0e0;
+        }
+        .login-card .form-control {
+            background: #1a1d23;
+            border: 1px solid #444;
+            color: #e0e0e0;
+        }
+        .login-card .form-control:focus {
+            background: #1a1d23;
+            border-color: #667eea;
+            color: #e0e0e0;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-login {
+            background: #667eea;
+            border: none;
+            color: white;
+            font-weight: 500;
+        }
+        .btn-login:hover {
+            background: #5a6fd6;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <i class="bi bi-archive-fill fs-1 text-primary"></i>
+            <h4 class="mt-2 fw-bold">ECS FileNet</h4>
+            <p class="text-secondary small">Document Management System</p>
+        </div>
+
+        @if (error == "invalid")
+        {
+            <div class="alert alert-danger py-2 small" role="alert">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                Invalid username or password.
+            </div>
+        }
+        else if (error == "locked")
+        {
+            <div class="alert alert-warning py-2 small" role="alert">
+                <i class="bi bi-lock me-1"></i>
+                Account locked due to too many failed attempts. Try again later.
+            </div>
+        }
+
+        <form method="post" action="/api/auth/login">
+            <div class="mb-3">
+                <label for="username" class="form-label small">Username</label>
+                <input type="text" class="form-control" id="username" name="username"
+                       placeholder="Enter username" required autofocus autocomplete="username" />
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label small">Password</label>
+                <input type="password" class="form-control" id="password" name="password"
+                       placeholder="Enter password" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-login w-100 py-2">
+                <i class="bi bi-box-arrow-in-right me-1"></i>
+                Sign In
+            </button>
+        </form>
+    </div>
+</body>
+</html>
