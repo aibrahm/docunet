@@ -1,13 +1,17 @@
 using EcsFileNet.Shared.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace EcsFileNet.Server.Data;
 
 /// <summary>
 /// Entity Framework Core database context for the ECS FileNet document management system.
+/// Inherits IdentityDbContext to provide ASP.NET Identity tables (AspNetUsers, AspNetRoles, etc.).
 /// SQLite-only with WAL mode.
+/// Note: Uses EnsureCreated() — delete existing ecsfilenet.db for clean schema after adding Identity.
 /// </summary>
-public class EcsFileNetDbContext : DbContext
+public class EcsFileNetDbContext : IdentityDbContext<ApplicationUser>
 {
     public EcsFileNetDbContext(DbContextOptions<EcsFileNetDbContext> options)
         : base(options)
