@@ -48,22 +48,17 @@ public class CategoryService : ICategoryService
     }
 
     /// <inheritdoc />
-    public async Task<Category> CreateAsync(string name, string? nameEn)
+    public async Task<Category> CreateAsync(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
             throw new ArgumentException("Category name is required.", nameof(name));
         }
 
-        var now = DateTime.UtcNow;
-
         var category = new Category
         {
             Name = name,
-            NameEn = nameEn,
-            IsActive = true,
-            CreatedAt = now,
-            UpdatedAt = now
+            IsActive = true
         };
 
         _dbContext.Categories.Add(category);
@@ -73,7 +68,7 @@ public class CategoryService : ICategoryService
     }
 
     /// <inheritdoc />
-    public async Task<Category> UpdateAsync(int id, string? name, string? nameEn, bool? isActive)
+    public async Task<Category> UpdateAsync(int id, string? name, bool? isActive)
     {
         var category = await _dbContext.Categories.FindAsync(id);
         if (category == null)
@@ -81,23 +76,15 @@ public class CategoryService : ICategoryService
             throw new InvalidOperationException($"Category with ID {id} not found.");
         }
 
-        // Update only non-null fields
         if (name != null)
         {
             category.Name = name;
-        }
-
-        if (nameEn != null)
-        {
-            category.NameEn = nameEn;
         }
 
         if (isActive.HasValue)
         {
             category.IsActive = isActive.Value;
         }
-
-        category.UpdatedAt = DateTime.UtcNow;
 
         await _dbContext.SaveChangesAsync();
 
@@ -113,17 +100,13 @@ public class CategoryService : ICategoryService
             throw new InvalidOperationException($"Category with ID {id} not found.");
         }
 
-        // Check if any documents use this category
         var hasDocuments = await _dbContext.Documents.AnyAsync(d => d.CategoryId == id);
         if (hasDocuments)
         {
             throw new InvalidOperationException($"Cannot delete category '{category.Name}' because it has associated documents. Deactivate it instead.");
         }
 
-        // Soft-delete by setting IsActive to false
         category.IsActive = false;
-        category.UpdatedAt = DateTime.UtcNow;
-
         await _dbContext.SaveChangesAsync();
     }
 }

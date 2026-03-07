@@ -1,10 +1,7 @@
-using System.Text;
 using EcsFileNet.Server.Configuration;
 using EcsFileNet.Server.Data;
 using EcsFileNet.Server.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,36 +21,11 @@ builder.Services.AddSwaggerGen(options =>
     {
         Title = "EcsFileNet API",
         Version = "v1",
-        Description = "Document management API with JWT authentication"
-    });
-
-    // Add JWT Bearer token support to Swagger
-    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Description = "JWT Authorization header using the Bearer scheme. Enter 'Bearer' [space] and then your token in the text input below.\n\nExample: \"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"",
-        Name = "Authorization",
-        In = ParameterLocation.Header,
-        Type = SecuritySchemeType.ApiKey,
-        Scheme = "Bearer"
-    });
-
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            Array.Empty<string>()
-        }
+        Description = "Document management API for the Egyptian Commercial Service"
     });
 });
 
-// Configure CORS for desktop client
+// Configure CORS
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -64,71 +36,70 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Configure JWT
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
-builder.Services.AddScoped<IJwtService, JwtService>();
+// TODO: Phase 2 — Add ASP.NET Identity authentication
+// builder.Services.AddAuthentication(...)
+// builder.Services.AddAuthorization();
 
-var jwtSecret = builder.Configuration["Jwt:Secret"]
-    ?? throw new InvalidOperationException("JWT Secret not configured. Add 'Jwt:Secret' to appsettings.json.");
+builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddAuthentication(options =>
+// Blazor Server
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+builder.Services.AddSignalR(options =>
 {
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
-{
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
-        ValidateIssuer = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-        ValidateAudience = true,
-        ValidAudience = builder.Configuration["Jwt:Audience"],
-        ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero
-    };
+    options.MaximumReceiveMessageSize = 1_048_576; // 1 MB
 });
 
-builder.Services.AddAuthorization();
-
-// Configure DbContext
+// Configure DbContext — SQLite only
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
 builder.Services.AddDbContext<EcsFileNetDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlite(connectionString));
 
 // Configure Storage options
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("Storage"));
 
-// Configure OCR settings
-builder.Services.Configure<OcrSettings>(builder.Configuration.GetSection("Ocr"));
-
-// Configure Backup options
+// Configure Backup options (kept for later phases)
 builder.Services.Configure<BackupOptions>(builder.Configuration.GetSection("Backup"));
 
 // Register services
 builder.Services.AddScoped<IFileStorageService, FileStorageService>();
-builder.Services.AddScoped<IOcrService, OcrService>();
-builder.Services.AddScoped<ITextExtractionService, TextExtractionService>();
-builder.Services.AddScoped<IKeywordExtractionService, KeywordExtractionService>();
-builder.Services.AddScoped<IDocumentService, DocumentService>();
-builder.Services.AddScoped<IWorkflowService, WorkflowService>();
-builder.Services.AddScoped<IDeadlineService, DeadlineService>();
-builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
-builder.Services.AddScoped<ISearchService, SearchService>();
-builder.Services.AddScoped<IDocumentLinkingService, DocumentLinkingService>();
 builder.Services.AddScoped<ISourceEntityService, SourceEntityService>();
-builder.Services.AddScoped<IAnnotationService, AnnotationService>();
-builder.Services.AddScoped<ISignatureService, SignatureService>();
-builder.Services.AddScoped<IArchiveService, ArchiveService>();
-builder.Services.AddScoped<IBackupService, BackupService>();
-builder.Services.AddScoped<IAuditService, AuditService>();
 
-// Barcode service
-builder.Services.AddSingleton<IBarcodeService, BarcodeService>();
+// TODO: Phase 3 — Re-add IBarcodeService
+// TODO: Phase 4 — Re-add IDocumentService, IWorkflowService, IDeadlineService
+// TODO: Phase 5 — Re-add ISearchService, IAnalyticsService
+// TODO: Phase 6 — Re-add IDocumentLinkingService
+// TODO: Phase 7 — Re-add IOcrService, ITextExtractionService
+// TODO: Phase 8 — Re-add IBackupService, IAuditService
 
 var app = builder.Build();
+
+// Auto-create/migrate database and seed data
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<EcsFileNetDbContext>();
+    db.Database.EnsureCreated();
+
+    // Enable WAL mode for better concurrent read performance
+    db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
+
+    // Seed default categories if empty
+    if (!db.Categories.Any())
+    {
+        db.Categories.AddRange(
+            new EcsFileNet.Shared.Models.Category { Name = "General", IsActive = true },
+            new EcsFileNet.Shared.Models.Category { Name = "Correspondence", IsActive = true },
+            new EcsFileNet.Shared.Models.Category { Name = "Contracts", IsActive = true },
+            new EcsFileNet.Shared.Models.Category { Name = "Reports", IsActive = true },
+            new EcsFileNet.Shared.Models.Category { Name = "Invoices", IsActive = true },
+            new EcsFileNet.Shared.Models.Category { Name = "Legal", IsActive = true },
+            new EcsFileNet.Shared.Models.Category { Name = "Other", IsActive = true }
+        );
+        db.SaveChanges();
+    }
+}
 
 // Configure pipeline
 if (app.Environment.IsDevelopment())
@@ -138,8 +109,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors();
-app.UseAuthentication();
-app.UseAuthorization();
+app.UseStaticFiles();
+app.UseAntiforgery();
+
 app.MapControllers();
+app.MapRazorComponents<EcsFileNet.Server.Components.App>()
+    .AddInteractiveServerRenderMode();
 
 app.Run();

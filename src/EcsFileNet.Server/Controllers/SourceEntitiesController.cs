@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using EcsFileNet.Server.Services;
 using EcsFileNet.Shared.DTOs;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,7 +14,6 @@ namespace EcsFileNet.Server.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
 public class SourceEntitiesController : ControllerBase
 {
     private readonly ISourceEntityService _sourceEntityService;
@@ -25,11 +23,6 @@ public class SourceEntitiesController : ControllerBase
         _sourceEntityService = sourceEntityService;
     }
 
-    /// <summary>
-    /// Gets all source entities, optionally filtering to active only.
-    /// </summary>
-    /// <param name="activeOnly">If true (default), returns only active entities.</param>
-    /// <returns>List of source entities.</returns>
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<SourceEntityDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<SourceEntityDto>>> GetAll([FromQuery] bool activeOnly = true)
@@ -38,14 +31,9 @@ public class SourceEntitiesController : ControllerBase
             ? await _sourceEntityService.GetActiveAsync()
             : await _sourceEntityService.GetAllAsync();
 
-        return Ok(entities.Select(MapToDto));
+        return Ok(entities.Select(e => new SourceEntityDto(e.Id, e.Name, e.IsActive)));
     }
 
-    /// <summary>
-    /// Gets a source entity by ID.
-    /// </summary>
-    /// <param name="id">The source entity ID.</param>
-    /// <returns>The source entity if found.</returns>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(SourceEntityDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -56,14 +44,9 @@ public class SourceEntitiesController : ControllerBase
         {
             return NotFound();
         }
-        return Ok(MapToDto(entity));
+        return Ok(new SourceEntityDto(entity.Id, entity.Name, entity.IsActive));
     }
 
-    /// <summary>
-    /// Creates a new source entity.
-    /// </summary>
-    /// <param name="request">The create request.</param>
-    /// <returns>The created source entity.</returns>
     [HttpPost]
     [ProducesResponseType(typeof(SourceEntityDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -74,21 +57,10 @@ public class SourceEntitiesController : ControllerBase
             return BadRequest("Name is required.");
         }
 
-        var entity = await _sourceEntityService.CreateAsync(
-            request.Name,
-            request.NameEn,
-            request.Code,
-            request.DisplayOrder);
-
-        return CreatedAtAction(nameof(GetById), new { id = entity.Id }, MapToDto(entity));
+        var entity = await _sourceEntityService.CreateAsync(request.Name);
+        return CreatedAtAction(nameof(GetById), new { id = entity.Id }, new SourceEntityDto(entity.Id, entity.Name, entity.IsActive));
     }
 
-    /// <summary>
-    /// Updates an existing source entity.
-    /// </summary>
-    /// <param name="id">The source entity ID.</param>
-    /// <param name="request">The update request with fields to update.</param>
-    /// <returns>The updated source entity.</returns>
     [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(SourceEntityDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -96,15 +68,8 @@ public class SourceEntitiesController : ControllerBase
     {
         try
         {
-            var entity = await _sourceEntityService.UpdateAsync(
-                id,
-                request.Name,
-                request.NameEn,
-                request.Code,
-                request.IsActive,
-                request.DisplayOrder);
-
-            return Ok(MapToDto(entity));
+            var entity = await _sourceEntityService.UpdateAsync(id, request.Name, request.IsActive);
+            return Ok(new SourceEntityDto(entity.Id, entity.Name, entity.IsActive));
         }
         catch (InvalidOperationException)
         {
@@ -112,11 +77,6 @@ public class SourceEntitiesController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Soft deletes a source entity (sets IsActive = false).
-    /// </summary>
-    /// <param name="id">The source entity ID.</param>
-    /// <returns>No content if successful.</returns>
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -131,16 +91,5 @@ public class SourceEntitiesController : ControllerBase
         {
             return NotFound();
         }
-    }
-
-    private static SourceEntityDto MapToDto(Shared.Models.SourceEntity entity)
-    {
-        return new SourceEntityDto(
-            entity.Id,
-            entity.Name,
-            entity.NameEn,
-            entity.Code,
-            entity.IsActive,
-            entity.DisplayOrder);
     }
 }

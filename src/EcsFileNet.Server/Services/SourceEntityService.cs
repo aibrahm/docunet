@@ -25,8 +25,7 @@ public class SourceEntityService : ISourceEntityService
     {
         return await _dbContext.SourceEntities
             .AsNoTracking()
-            .OrderBy(e => e.DisplayOrder)
-            .ThenBy(e => e.Name)
+            .OrderBy(e => e.Name)
             .ToListAsync();
     }
 
@@ -36,8 +35,7 @@ public class SourceEntityService : ISourceEntityService
         return await _dbContext.SourceEntities
             .AsNoTracking()
             .Where(e => e.IsActive)
-            .OrderBy(e => e.DisplayOrder)
-            .ThenBy(e => e.Name)
+            .OrderBy(e => e.Name)
             .ToListAsync();
     }
 
@@ -50,19 +48,12 @@ public class SourceEntityService : ISourceEntityService
     }
 
     /// <inheritdoc />
-    public async Task<SourceEntity> CreateAsync(string name, string? nameEn, string? code, int displayOrder)
+    public async Task<SourceEntity> CreateAsync(string name)
     {
-        var now = DateTime.UtcNow;
-
         var entity = new SourceEntity
         {
             Name = name,
-            NameEn = nameEn,
-            Code = code,
-            DisplayOrder = displayOrder,
-            IsActive = true,
-            CreatedAt = now,
-            UpdatedAt = now
+            IsActive = true
         };
 
         _dbContext.SourceEntities.Add(entity);
@@ -72,7 +63,7 @@ public class SourceEntityService : ISourceEntityService
     }
 
     /// <inheritdoc />
-    public async Task<SourceEntity> UpdateAsync(int id, string? name, string? nameEn, string? code, bool? isActive, int? displayOrder)
+    public async Task<SourceEntity> UpdateAsync(int id, string? name, bool? isActive)
     {
         var entity = await _dbContext.SourceEntities.FindAsync(id);
         if (entity == null)
@@ -80,33 +71,11 @@ public class SourceEntityService : ISourceEntityService
             throw new InvalidOperationException($"SourceEntity with ID {id} not found.");
         }
 
-        // Update only non-null fields
         if (name != null)
-        {
             entity.Name = name;
-        }
-
-        if (nameEn != null)
-        {
-            entity.NameEn = nameEn;
-        }
-
-        if (code != null)
-        {
-            entity.Code = code;
-        }
 
         if (isActive.HasValue)
-        {
             entity.IsActive = isActive.Value;
-        }
-
-        if (displayOrder.HasValue)
-        {
-            entity.DisplayOrder = displayOrder.Value;
-        }
-
-        entity.UpdatedAt = DateTime.UtcNow;
 
         await _dbContext.SaveChangesAsync();
 
@@ -122,10 +91,7 @@ public class SourceEntityService : ISourceEntityService
             throw new InvalidOperationException($"SourceEntity with ID {id} not found.");
         }
 
-        // Soft delete - set IsActive to false
         entity.IsActive = false;
-        entity.UpdatedAt = DateTime.UtcNow;
-
         await _dbContext.SaveChangesAsync();
     }
 }
