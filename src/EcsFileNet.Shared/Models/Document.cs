@@ -14,56 +14,99 @@ public class Document
     public Guid Id { get; set; }
 
     /// <summary>
-    /// Unique reference number (format: "XXXX/و" or "XXXX/ع").
+    /// Auto-increment sequence number for barcode generation (global).
+    /// </summary>
+    public long SequenceNumber { get; set; }
+
+    /// <summary>
+    /// Unique reference number (e.g., "0012/و/2026" for incoming, "0008/ص/2026" for outgoing).
     /// </summary>
     public string ReferenceNumber { get; set; } = string.Empty;
 
     /// <summary>
-    /// Unique barcode for physical document tracking (Code 128 format).
-    /// Auto-generated on registration, corresponds to internal document number.
+    /// Unique barcode for physical document tracking (e.g., "ECS-2026-000152").
     /// </summary>
-    public string? Barcode { get; set; }
+    public string Barcode { get; set; } = string.Empty;
 
     /// <summary>
-    /// Document subject/title.
+    /// Document subject/title (required).
     /// </summary>
     public string Subject { get; set; } = string.Empty;
 
     /// <summary>
-    /// OCR-extracted text content for full-text search.
+    /// Sender name (for incoming documents).
     /// </summary>
-    public string? Content { get; set; }
+    public string? SenderName { get; set; }
 
     /// <summary>
-    /// Foreign key to Category.
-    /// </summary>
-    public int CategoryId { get; set; }
-
-    /// <summary>
-    /// Who sent the document (sender name/organization).
-    /// </summary>
-    public string? Sender { get; set; }
-
-    /// <summary>
-    /// When the document was received.
+    /// When the document was received (always today for new documents).
     /// </summary>
     public DateTime ReceivedDate { get; set; }
 
     /// <summary>
+    /// Direction: Incoming, Outgoing, or Internal.
+    /// </summary>
+    public DocumentDirection Direction { get; set; }
+
+    /// <summary>
     /// Current status in the workflow lifecycle.
     /// </summary>
-    [Obsolete("Use WorkflowStage instead for workflow tracking. Status kept for backward compatibility.")]
-    public DocumentStatus Status { get; set; } = DocumentStatus.Draft;
+    public DocumentStatus Status { get; set; }
 
     /// <summary>
-    /// Current workflow stage. Use this for workflow tracking.
+    /// Foreign key to Category (required).
     /// </summary>
-    public WorkflowStage WorkflowStage { get; set; } = WorkflowStage.Draft;
+    public int CategoryId { get; set; }
 
     /// <summary>
-    /// Status of OCR/text extraction for this document.
+    /// Source organization FK (sender org for incoming documents).
     /// </summary>
-    public OcrStatus OcrStatus { get; set; } = OcrStatus.Pending;
+    public int? SourceEntityId { get; set; }
+
+    /// <summary>
+    /// Urgency level for prioritization and deadline calculation.
+    /// </summary>
+    public UrgencyLevel Urgency { get; set; } = UrgencyLevel.Normal;
+
+    /// <summary>
+    /// Custom number of days for deadline when Urgency is Custom.
+    /// </summary>
+    public int? CustomDays { get; set; }
+
+    /// <summary>
+    /// Confidentiality classification.
+    /// </summary>
+    public ConfidentialityLevel Confidentiality { get; set; } = ConfidentialityLevel.Public;
+
+    /// <summary>
+    /// Calculated deadline based on urgency and ReceivedDate (calendar days).
+    /// </summary>
+    public DateTime? Deadline { get; set; }
+
+    /// <summary>
+    /// Department that prepared the document (outgoing only).
+    /// </summary>
+    public string? PreparedByDepartment { get; set; }
+
+    /// <summary>
+    /// Recipient person name (outgoing only).
+    /// </summary>
+    public string? RecipientPersonName { get; set; }
+
+    /// <summary>
+    /// Recipient organization FK (outgoing only, FK to SourceEntity).
+    /// </summary>
+    public int? RecipientOrgId { get; set; }
+
+    /// <summary>
+    /// FK to the document this is a reply to (single reply-to link).
+    /// </summary>
+    public Guid? ResponseToId { get; set; }
+
+    /// <summary>
+    /// FK to the primary topic (auto-assigned conversation thread).
+    /// </summary>
+    public int? PrimaryTopicId { get; set; }
 
     /// <summary>
     /// When the document was created in the system.
@@ -73,197 +116,74 @@ public class Document
     /// <summary>
     /// Who created the document (username).
     /// </summary>
-    public string? CreatedBy { get; set; }
+    public string CreatedBy { get; set; } = string.Empty;
 
     /// <summary>
     /// When the document was last updated.
     /// </summary>
-    public DateTime UpdatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
 
     /// <summary>
     /// Who last updated the document (username).
     /// </summary>
     public string? UpdatedBy { get; set; }
 
-    /// <summary>
-    /// Parent document ID for reply chains (self-referencing FK).
-    /// </summary>
-    public Guid? ParentDocumentId { get; set; }
-
     // Navigation properties
 
-    /// <summary>
-    /// The category this document belongs to.
-    /// </summary>
     public Category Category { get; set; } = null!;
 
     /// <summary>
-    /// Parent document for reply chains.
-    /// </summary>
-    public Document? ParentDocument { get; set; }
-
-    /// <summary>
-    /// Child documents (replies) to this document.
-    /// </summary>
-    public ICollection<Document> ChildDocuments { get; set; } = new List<Document>();
-
-    /// <summary>
-    /// Version history for this document.
-    /// </summary>
-    public ICollection<DocumentVersion> Versions { get; set; } = new List<DocumentVersion>();
-
-    /// <summary>
-    /// File attachments for this document.
-    /// </summary>
-    public ICollection<Attachment> Attachments { get; set; } = new List<Attachment>();
-
-    /// <summary>
-    /// Links where this document is the source (outgoing links).
-    /// </summary>
-    public ICollection<DocumentLink> OutgoingLinks { get; set; } = new List<DocumentLink>();
-
-    /// <summary>
-    /// Links where this document is the target (incoming links).
-    /// </summary>
-    public ICollection<DocumentLink> IncomingLinks { get; set; } = new List<DocumentLink>();
-
-    /// <summary>
-    /// Extracted keywords for this document.
-    /// </summary>
-    public ICollection<DocumentKeyword> Keywords { get; set; } = new List<DocumentKeyword>();
-
-    // === Extended Metadata (Phase 8) ===
-
-    /// <summary>
-    /// Type of document: Incoming, Outgoing, or Internal.
-    /// </summary>
-    public DocumentType DocumentType { get; set; } = DocumentType.Incoming;
-
-    /// <summary>
-    /// Sub-type classification.
-    /// </summary>
-    public DocumentSubType SubType { get; set; } = DocumentSubType.General;
-
-    /// <summary>
-    /// Source organization (FK to SourceEntity).
-    /// </summary>
-    public int? SourceEntityId { get; set; }
-
-    /// <summary>
-    /// Urgency level for prioritization.
-    /// </summary>
-    public UrgencyLevel Urgency { get; set; } = UrgencyLevel.Normal;
-
-    /// <summary>
-    /// Confidentiality classification.
-    /// </summary>
-    public ConfidentialityLevel Confidentiality { get; set; } = ConfidentialityLevel.Public;
-
-    /// <summary>
-    /// Name of the responsible person/contact.
-    /// </summary>
-    public string? ResponsiblePersonName { get; set; }
-
-    /// <summary>
-    /// Phone number of the responsible person.
-    /// </summary>
-    public string? ResponsiblePersonPhone { get; set; }
-
-    /// <summary>
-    /// Email of the responsible person.
-    /// </summary>
-    public string? ResponsiblePersonEmail { get; set; }
-
-    /// <summary>
-    /// Date the document was officially registered.
-    /// </summary>
-    public DateTime? RegistrationDate { get; set; }
-
-    /// <summary>
-    /// Expected completion/response deadline.
-    /// </summary>
-    public DateTime? ExpectedCompletionDate { get; set; }
-
-    /// <summary>
-    /// Actual completion date.
-    /// </summary>
-    public DateTime? ActualCompletionDate { get; set; }
-
-    /// <summary>
-    /// Follow-up reminder date.
-    /// </summary>
-    public DateTime? FollowUpDate { get; set; }
-
-    /// <summary>
-    /// Additional notes or instructions.
-    /// </summary>
-    public string? Notes { get; set; }
-
-    /// <summary>
-    /// Source organization navigation property.
+    /// Sender organization (incoming documents).
     /// </summary>
     public SourceEntity? SourceEntity { get; set; }
 
-    // === Workflow Relationships (Phase 9) ===
+    /// <summary>
+    /// Recipient organization (outgoing documents).
+    /// </summary>
+    public SourceEntity? RecipientOrg { get; set; }
 
     /// <summary>
-    /// Workflow transition history for this document.
+    /// The document this is a reply to.
     /// </summary>
-    public ICollection<WorkflowTransition> WorkflowTransitions { get; set; } = new List<WorkflowTransition>();
+    public Document? ResponseTo { get; set; }
 
     /// <summary>
-    /// Workflow assignments for this document.
+    /// Replies to this document (inverse of ResponseTo).
     /// </summary>
-    public ICollection<WorkflowAssignment> WorkflowAssignments { get; set; } = new List<WorkflowAssignment>();
+    public ICollection<Document> Responses { get; set; } = new List<Document>();
 
     /// <summary>
-    /// Workflow comments for this document.
+    /// Primary conversation topic.
     /// </summary>
-    public ICollection<WorkflowComment> WorkflowComments { get; set; } = new List<WorkflowComment>();
+    public Topic? PrimaryTopic { get; set; }
 
     /// <summary>
-    /// Annotations for this document (highlights, notes, rectangles, etc.).
+    /// Additional topic tags for this document.
     /// </summary>
-    public ICollection<DocumentAnnotation> Annotations { get; set; } = new List<DocumentAnnotation>();
-
-    // === Signatures (Phase 13) ===
+    public ICollection<DocumentTopicTag> TopicTags { get; set; } = new List<DocumentTopicTag>();
 
     /// <summary>
-    /// Electronic signatures for this document.
+    /// References from this document to other documents.
     /// </summary>
-    public ICollection<DocumentSignature> Signatures { get; set; } = new List<DocumentSignature>();
-
-    // === Archive Metadata (Phase 16) ===
+    public ICollection<DocumentReference> OutgoingReferences { get; set; } = new List<DocumentReference>();
 
     /// <summary>
-    /// When the document was archived (null if not archived).
+    /// References from other documents to this document.
     /// </summary>
-    public DateTime? ArchivedAt { get; set; }
+    public ICollection<DocumentReference> IncomingReferences { get; set; } = new List<DocumentReference>();
 
     /// <summary>
-    /// Username of who archived the document.
+    /// Timeline of lifecycle events for this document.
     /// </summary>
-    public string? ArchivedBy { get; set; }
+    public ICollection<TimelineEntry> TimelineEntries { get; set; } = new List<TimelineEntry>();
 
     /// <summary>
-    /// Display name of who archived the document.
+    /// Notifications related to this document.
     /// </summary>
-    public string? ArchivedByDisplayName { get; set; }
+    public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
 
     /// <summary>
-    /// Reason or notes for archiving.
+    /// File version history for this document.
     /// </summary>
-    public string? ArchiveReason { get; set; }
-
-    /// <summary>
-    /// Retention period in months (how long to keep before eligible for deletion).
-    /// Default is 60 months (5 years) per Egyptian government document retention standards.
-    /// </summary>
-    public int RetentionPolicyMonths { get; set; } = 60;
-
-    /// <summary>
-    /// Calculated date when document is eligible for deletion based on ArchivedAt + RetentionPolicyMonths.
-    /// Null if not archived.
-    /// </summary>
-    public DateTime? RetentionExpiryDate => ArchivedAt?.AddMonths(RetentionPolicyMonths);
+    public ICollection<DocumentVersion> Versions { get; set; } = new List<DocumentVersion>();
 }

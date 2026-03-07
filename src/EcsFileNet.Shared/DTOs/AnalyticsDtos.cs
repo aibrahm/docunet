@@ -1,14 +1,14 @@
 namespace EcsFileNet.Shared.DTOs;
 
 /// <summary>
-/// Count of documents by workflow stage.
+/// Count of documents by status.
 /// </summary>
-public record WorkflowStageCountDto(string Stage, int Count);
+public record DocumentStatusCountDto(string Status, int Count);
 
 /// <summary>
-/// Count of documents by document type (Incoming/Outgoing/Internal).
+/// Count of documents by direction (Incoming/Outgoing/Internal).
 /// </summary>
-public record DocumentTypeCountDto(string Type, int Count);
+public record DocumentDirectionCountDto(string Direction, int Count);
 
 /// <summary>
 /// Count of documents by source entity.
@@ -16,9 +16,9 @@ public record DocumentTypeCountDto(string Type, int Count);
 public record SourceEntityCountDto(int EntityId, string EntityName, int Count);
 
 /// <summary>
-/// Average processing time per workflow stage (in hours).
+/// Average processing time per status (in hours).
 /// </summary>
-public record ProcessingTimeDto(string Stage, double AverageHours, int SampleCount);
+public record ProcessingTimeDto(string Status, double AverageHours, int SampleCount);
 
 /// <summary>
 /// Combined analytics overview for dashboard display.
@@ -27,8 +27,8 @@ public record DashboardAnalyticsDto(
     int TotalDocuments,
     int DocumentsThisMonth,
     int DocumentsThisWeek,
-    IReadOnlyList<WorkflowStageCountDto> ByStage,
-    IReadOnlyList<DocumentTypeCountDto> ByType,
+    IReadOnlyList<DocumentStatusCountDto> ByStatus,
+    IReadOnlyList<DocumentDirectionCountDto> ByDirection,
     IReadOnlyList<SourceEntityCountDto> TopSources,
     IReadOnlyList<ProcessingTimeDto> ProcessingTimes
 );

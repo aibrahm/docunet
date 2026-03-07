@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using EcsFileNet.Shared.Models;
 
@@ -10,44 +11,34 @@ namespace EcsFileNet.Shared.DTOs;
 public record DocumentDto
 {
     public Guid Id { get; init; }
+    public long SequenceNumber { get; init; }
     public string ReferenceNumber { get; init; } = string.Empty;
-    public string? Barcode { get; init; }
+    public string Barcode { get; init; } = string.Empty;
     public string Subject { get; init; } = string.Empty;
-    public string? Content { get; init; }
+    public string? SenderName { get; init; }
+    public DateTime ReceivedDate { get; init; }
+    public DocumentDirection Direction { get; init; }
+    public DocumentStatus Status { get; init; }
     public int CategoryId { get; init; }
     public string? CategoryName { get; init; }
-    public string? Sender { get; init; }
-    public DateTime ReceivedDate { get; init; }
-    public DocumentStatus Status { get; init; }
-    public string WorkflowStage { get; init; } = "Draft";
-    public OcrStatus OcrStatus { get; init; }
-    public DateTime CreatedAt { get; init; }
-    public string? CreatedBy { get; init; }
-    public DateTime UpdatedAt { get; init; }
-    public string? UpdatedBy { get; init; }
-    public Guid? ParentDocumentId { get; init; }
-    public int VersionCount { get; init; }
-    public int AttachmentCount { get; init; }
-    public int TransitionCount { get; init; }
-    public int CommentCount { get; init; }
-    public string? AssignedToUsername { get; init; }
-    public string? AssignedToDisplayName { get; init; }
-
-    // Extended metadata fields (Phase 8)
-    public DocumentType DocumentType { get; init; }
-    public DocumentSubType SubType { get; init; }
     public int? SourceEntityId { get; init; }
     public string? SourceEntityName { get; init; }
     public UrgencyLevel Urgency { get; init; }
+    public int? CustomDays { get; init; }
     public ConfidentialityLevel Confidentiality { get; init; }
-    public string? ResponsiblePersonName { get; init; }
-    public string? ResponsiblePersonPhone { get; init; }
-    public string? ResponsiblePersonEmail { get; init; }
-    public DateTime? RegistrationDate { get; init; }
-    public DateTime? ExpectedCompletionDate { get; init; }
-    public DateTime? ActualCompletionDate { get; init; }
-    public DateTime? FollowUpDate { get; init; }
-    public string? Notes { get; init; }
+    public DateTime? Deadline { get; init; }
+    public string? PreparedByDepartment { get; init; }
+    public string? RecipientPersonName { get; init; }
+    public int? RecipientOrgId { get; init; }
+    public string? RecipientOrgName { get; init; }
+    public Guid? ResponseToId { get; init; }
+    public int? PrimaryTopicId { get; init; }
+    public DateTime CreatedAt { get; init; }
+    public string CreatedBy { get; init; } = string.Empty;
+    public DateTime? UpdatedAt { get; init; }
+    public string? UpdatedBy { get; init; }
+    public int VersionCount { get; init; }
+    public List<DocumentVersionDto> Versions { get; init; } = new();
 
     /// <summary>
     /// Maps a Document entity to a DocumentDto.
@@ -57,43 +48,34 @@ public record DocumentDto
         return new DocumentDto
         {
             Id = document.Id,
+            SequenceNumber = document.SequenceNumber,
             ReferenceNumber = document.ReferenceNumber,
             Barcode = document.Barcode,
             Subject = document.Subject,
-            Content = document.Content,
+            SenderName = document.SenderName,
+            ReceivedDate = document.ReceivedDate,
+            Direction = document.Direction,
+            Status = document.Status,
             CategoryId = document.CategoryId,
             CategoryName = document.Category?.Name,
-            Sender = document.Sender,
-            ReceivedDate = document.ReceivedDate,
-            Status = document.Status,
-            OcrStatus = document.OcrStatus,
+            SourceEntityId = document.SourceEntityId,
+            SourceEntityName = document.SourceEntity?.Name,
+            Urgency = document.Urgency,
+            CustomDays = document.CustomDays,
+            Confidentiality = document.Confidentiality,
+            Deadline = document.Deadline,
+            PreparedByDepartment = document.PreparedByDepartment,
+            RecipientPersonName = document.RecipientPersonName,
+            RecipientOrgId = document.RecipientOrgId,
+            RecipientOrgName = document.RecipientOrg?.Name,
+            ResponseToId = document.ResponseToId,
+            PrimaryTopicId = document.PrimaryTopicId,
             CreatedAt = document.CreatedAt,
             CreatedBy = document.CreatedBy,
             UpdatedAt = document.UpdatedAt,
             UpdatedBy = document.UpdatedBy,
-            ParentDocumentId = document.ParentDocumentId,
             VersionCount = document.Versions?.Count ?? 0,
-            AttachmentCount = document.Attachments?.Count ?? 0,
-            WorkflowStage = document.WorkflowStage.ToString(),
-            TransitionCount = document.WorkflowTransitions?.Count ?? 0,
-            CommentCount = document.WorkflowComments?.Count ?? 0,
-            AssignedToUsername = document.WorkflowAssignments?.FirstOrDefault(a => a.IsActive)?.AssignedToUsername,
-            AssignedToDisplayName = document.WorkflowAssignments?.FirstOrDefault(a => a.IsActive)?.AssignedToDisplayName,
-            // Extended metadata
-            DocumentType = document.DocumentType,
-            SubType = document.SubType,
-            SourceEntityId = document.SourceEntityId,
-            SourceEntityName = document.SourceEntity?.Name,
-            Urgency = document.Urgency,
-            Confidentiality = document.Confidentiality,
-            ResponsiblePersonName = document.ResponsiblePersonName,
-            ResponsiblePersonPhone = document.ResponsiblePersonPhone,
-            ResponsiblePersonEmail = document.ResponsiblePersonEmail,
-            RegistrationDate = document.RegistrationDate,
-            ExpectedCompletionDate = document.ExpectedCompletionDate,
-            ActualCompletionDate = document.ActualCompletionDate,
-            FollowUpDate = document.FollowUpDate,
-            Notes = document.Notes
+            Versions = document.Versions?.Select(DocumentVersionDto.FromEntity).ToList() ?? new()
         };
     }
 }

@@ -1,4 +1,3 @@
-using System;
 using EcsFileNet.Shared.Models;
 
 namespace EcsFileNet.Shared.DTOs;
@@ -10,10 +9,7 @@ public record CategoryDto
 {
     public int Id { get; init; }
     public string Name { get; init; } = string.Empty;
-    public string? NameEn { get; init; }
     public bool IsActive { get; init; }
-    public DateTime CreatedAt { get; init; }
-    public DateTime UpdatedAt { get; init; }
 
     /// <summary>
     /// Maps a Category entity to a CategoryDto.
@@ -24,10 +20,7 @@ public record CategoryDto
         {
             Id = category.Id,
             Name = category.Name,
-            NameEn = category.NameEn,
-            IsActive = category.IsActive,
-            CreatedAt = category.CreatedAt,
-            UpdatedAt = category.UpdatedAt
+            IsActive = category.IsActive
         };
     }
 }

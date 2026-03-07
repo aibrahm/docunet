@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace EcsFileNet.Shared.DTOs;
 
 /// <summary>
@@ -5,9 +7,6 @@ namespace EcsFileNet.Shared.DTOs;
 /// All fields are optional for partial updates.
 /// </summary>
 public record UpdateSourceEntityRequest(
-    string? Name,
-    string? NameEn,
-    string? Code,
-    bool? IsActive,
-    int? DisplayOrder
+    [MaxLength(200)] string? Name,
+    bool? IsActive
 );

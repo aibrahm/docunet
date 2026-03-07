@@ -7,10 +7,7 @@ namespace EcsFileNet.Shared.Models;
 /// </summary>
 public class DocumentVersion
 {
-    /// <summary>
-    /// Primary key (GUID).
-    /// </summary>
-    public Guid Id { get; set; }
+    public int Id { get; set; }
 
     /// <summary>
     /// Foreign key to the parent Document.
@@ -23,9 +20,14 @@ public class DocumentVersion
     public int VersionNumber { get; set; }
 
     /// <summary>
-    /// Path to the stored file on the shared network folder.
+    /// Path to the stored file on disk.
     /// </summary>
     public string FilePath { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Original filename as uploaded by the user.
+    /// </summary>
+    public string FileName { get; set; } = string.Empty;
 
     /// <summary>
     /// File size in bytes.
@@ -35,12 +37,7 @@ public class DocumentVersion
     /// <summary>
     /// MIME type (e.g., "image/tiff", "application/pdf").
     /// </summary>
-    public string MimeType { get; set; } = string.Empty;
-
-    /// <summary>
-    /// Original filename as uploaded by the user.
-    /// </summary>
-    public string OriginalFileName { get; set; } = string.Empty;
+    public string ContentType { get; set; } = string.Empty;
 
     /// <summary>
     /// When this version was created.
@@ -50,12 +47,9 @@ public class DocumentVersion
     /// <summary>
     /// Who created this version (username).
     /// </summary>
-    public string? CreatedBy { get; set; }
+    public string CreatedBy { get; set; } = string.Empty;
 
     // Navigation properties
 
-    /// <summary>
-    /// The parent document this version belongs to.
-    /// </summary>
     public Document Document { get; set; } = null!;
 }

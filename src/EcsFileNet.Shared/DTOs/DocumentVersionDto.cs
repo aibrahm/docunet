@@ -8,14 +8,14 @@ namespace EcsFileNet.Shared.DTOs;
 /// </summary>
 public record DocumentVersionDto
 {
-    public Guid Id { get; init; }
+    public int Id { get; init; }
     public Guid DocumentId { get; init; }
     public int VersionNumber { get; init; }
+    public string FileName { get; init; } = string.Empty;
     public long FileSize { get; init; }
-    public string MimeType { get; init; } = string.Empty;
-    public string OriginalFileName { get; init; } = string.Empty;
+    public string ContentType { get; init; } = string.Empty;
     public DateTime CreatedAt { get; init; }
-    public string? CreatedBy { get; init; }
+    public string CreatedBy { get; init; } = string.Empty;
 
     /// <summary>
     /// Maps a DocumentVersion entity to a DocumentVersionDto.
@@ -27,9 +27,9 @@ public record DocumentVersionDto
             Id = version.Id,
             DocumentId = version.DocumentId,
             VersionNumber = version.VersionNumber,
+            FileName = version.FileName,
             FileSize = version.FileSize,
-            MimeType = version.MimeType,
-            OriginalFileName = version.OriginalFileName,
+            ContentType = version.ContentType,
             CreatedAt = version.CreatedAt,
             CreatedBy = version.CreatedBy
         };

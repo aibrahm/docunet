@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace EcsFileNet.Shared.DTOs;
 
 /// <summary>
@@ -6,12 +8,8 @@ namespace EcsFileNet.Shared.DTOs;
 public record CreateCategoryRequest
 {
     /// <summary>
-    /// Arabic category name (required).
+    /// Category name (required).
     /// </summary>
+    [Required, MaxLength(200)]
     public required string Name { get; init; }
-
-    /// <summary>
-    /// English category name (optional).
-    /// </summary>
-    public string? NameEn { get; init; }
 }

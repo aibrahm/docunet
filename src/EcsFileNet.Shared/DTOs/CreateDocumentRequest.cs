@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 using EcsFileNet.Shared.Models;
 
 namespace EcsFileNet.Shared.DTOs;
@@ -8,95 +9,56 @@ namespace EcsFileNet.Shared.DTOs;
 /// </summary>
 public record CreateDocumentRequest
 {
-    /// <summary>
-    /// Document subject/title (required).
-    /// </summary>
+    [Required, MaxLength(500)]
     public required string Subject { get; init; }
 
-    /// <summary>
-    /// Category ID (required).
-    /// </summary>
+    [Range(1, int.MaxValue)]
     public required int CategoryId { get; init; }
 
-    /// <summary>
-    /// Sender name/organization (optional).
-    /// </summary>
-    public string? Sender { get; init; }
-
-    /// <summary>
-    /// When the document was received.
-    /// </summary>
+    [Required]
     public required DateTime ReceivedDate { get; init; }
 
+    public required DocumentDirection Direction { get; init; }
+
     /// <summary>
-    /// True for outgoing documents (و), false for incoming (ص).
+    /// Sender name (for incoming documents).
     /// </summary>
-    public bool IsOutgoing { get; init; }
+    [MaxLength(300)]
+    public string? SenderName { get; init; }
 
     /// <summary>
-    /// Parent document ID for replies (optional).
-    /// </summary>
-    public Guid? ParentDocumentId { get; init; }
-
-    // Extended metadata fields (Phase 8) - all optional for backward compatibility
-
-    /// <summary>
-    /// Type of document: Incoming, Outgoing, or Internal.
-    /// </summary>
-    public DocumentType? DocumentType { get; init; }
-
-    /// <summary>
-    /// Sub-type classification.
-    /// </summary>
-    public DocumentSubType? SubType { get; init; }
-
-    /// <summary>
-    /// Source organization (FK to SourceEntity).
+    /// Source organization FK (sender org for incoming).
     /// </summary>
     public int? SourceEntityId { get; init; }
 
-    /// <summary>
-    /// Urgency level for prioritization.
-    /// </summary>
-    public UrgencyLevel? Urgency { get; init; }
+    public UrgencyLevel Urgency { get; init; } = UrgencyLevel.Normal;
 
     /// <summary>
-    /// Confidentiality classification.
+    /// Custom number of days when Urgency is Custom.
     /// </summary>
-    public ConfidentialityLevel? Confidentiality { get; init; }
+    public int? CustomDays { get; init; }
+
+    public ConfidentialityLevel Confidentiality { get; init; } = ConfidentialityLevel.Public;
 
     /// <summary>
-    /// Name of the responsible person/contact.
+    /// Department that prepared the document (outgoing only).
     /// </summary>
-    public string? ResponsiblePersonName { get; init; }
+    [MaxLength(200)]
+    public string? PreparedByDepartment { get; init; }
 
     /// <summary>
-    /// Phone number of the responsible person.
+    /// Recipient person name (outgoing only).
     /// </summary>
-    public string? ResponsiblePersonPhone { get; init; }
+    [MaxLength(200)]
+    public string? RecipientPersonName { get; init; }
 
     /// <summary>
-    /// Email of the responsible person.
+    /// Recipient organization FK (outgoing only).
     /// </summary>
-    public string? ResponsiblePersonEmail { get; init; }
+    public int? RecipientOrgId { get; init; }
 
     /// <summary>
-    /// Date the document was officially registered.
+    /// FK to document this is a reply to.
     /// </summary>
-    public DateTime? RegistrationDate { get; init; }
-
-    /// <summary>
-    /// Expected completion/response deadline.
-    /// </summary>
-    public DateTime? ExpectedCompletionDate { get; init; }
-
-    /// <summary>
-    /// Follow-up reminder date.
-    /// </summary>
-    public DateTime? FollowUpDate { get; init; }
-
-    /// <summary>
-    /// Additional notes or instructions.
-    /// </summary>
-    public string? Notes { get; init; }
+    public Guid? ResponseToId { get; init; }
 }

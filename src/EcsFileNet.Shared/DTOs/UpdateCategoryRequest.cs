@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace EcsFileNet.Shared.DTOs;
 
 /// <summary>
@@ -6,18 +8,8 @@ namespace EcsFileNet.Shared.DTOs;
 /// </summary>
 public record UpdateCategoryRequest
 {
-    /// <summary>
-    /// New Arabic name (optional).
-    /// </summary>
+    [MaxLength(200)]
     public string? Name { get; init; }
 
-    /// <summary>
-    /// New English name (optional).
-    /// </summary>
-    public string? NameEn { get; init; }
-
-    /// <summary>
-    /// New active status (optional).
-    /// </summary>
     public bool? IsActive { get; init; }
 }
