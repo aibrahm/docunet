@@ -100,9 +100,10 @@ builder.Services.AddScoped<IFileStorageService, FileStorageService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ISourceEntityService, SourceEntityService>();
 builder.Services.AddScoped<IConfidentialityService, ConfidentialityService>();
+builder.Services.AddScoped<IDocumentService, DocumentService>();
+builder.Services.AddSingleton<IBarcodeService, BarcodeService>();
 
-// TODO: Phase 3 — Re-add IBarcodeService
-// TODO: Phase 4 — Re-add IDocumentService, IWorkflowService, IDeadlineService
+// TODO: Phase 5 — Re-add IWorkflowService, IDeadlineService
 // TODO: Phase 5 — Re-add ISearchService, IAnalyticsService
 // TODO: Phase 6 — Re-add IDocumentLinkingService
 // TODO: Phase 7 — Re-add IOcrService, ITextExtractionService
