@@ -10,7 +10,7 @@ None
 
 ## Phases
 
-- [ ] **Phase 1: Cleanup & Foundation** - Remove Avalonia, scaffold Blazor Server, restructure domain models + EF Core
+- [x] **Phase 1: Cleanup & Foundation** - Remove Avalonia, scaffold Blazor Server, restructure domain models + EF Core
 - [ ] **Phase 2: Authentication & Authorization** - ASP.NET Identity, cookie auth, roles, confidentiality access control
 - [ ] **Phase 3: Document Registration** - Incoming document form, file upload, ref number + barcode generation
 - [ ] **Phase 4: PDF Operations** - PDF.js viewer, barcode drag-to-place, page 1 replacement, PDFSharp integration
@@ -30,9 +30,9 @@ None
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: Remove Avalonia project, restructure solution for Blazor Server
-- [ ] 01-02: Clean up and extend domain models (Document, Topic, Timeline, enums)
-- [ ] 01-03: Scaffold Blazor Server project with EF Core, SQLite WAL, and base layout
+- [x] 01-01: Remove Avalonia project, restructure solution for Blazor Server
+- [x] 01-02: Clean up and extend domain models (Document, Topic, Timeline, enums)
+- [x] 01-03: Scaffold Blazor Server project with EF Core, SQLite WAL, and base layout
 
 ### Phase 2: Authentication & Authorization
 **Goal**: Working login/logout, user management, role-based access (Admin/Clerk), confidentiality-level filtering on all queries
@@ -139,7 +139,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Cleanup & Foundation | 0/3 | Not started | - |
+| 1. Cleanup & Foundation | 3/3 | Complete | 2026-03-06 |
 | 2. Authentication & Authorization | 0/2 | Not started | - |
 | 3. Document Registration | 0/3 | Not started | - |
 | 4. PDF Operations | 0/3 | Not started | - |
