@@ -1,0 +1,327 @@
+@page "/documents/{Id:guid}"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject IDocumentService DocumentService
+@inject NavigationManager Navigation
+
+<PageTitle>@(_document?.Subject ?? "Document") - ECS FileNet</PageTitle>
+
+<div class="container-fluid py-4">
+    @* Back Button *@
+    <button class="btn btn-outline-secondary btn-sm mb-3" @onclick="GoBack">
+        <i class="bi bi-arrow-left me-1"></i> Back to Documents
+    </button>
+
+    @if (_loading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading document...</p>
+        </div>
+    }
+    else if (_document == null)
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-exclamation-triangle display-4 text-warning"></i>
+            <h4 class="mt-3">Document not found</h4>
+            <p class="text-muted">The document you are looking for does not exist or has been removed.</p>
+            <button class="btn btn-primary" @onclick="GoBack">
+                <i class="bi bi-arrow-left me-1"></i> Back to Documents
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @* Left Column - Metadata *@
+            <div class="col-lg-8">
+                @* Header Card *@
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h4 class="card-title mb-0">@_document.Subject</h4>
+                            <div class="d-flex gap-1">
+                                <span class="badge @GetDirectionBadgeClass(_document.Direction)">@_document.Direction</span>
+                                <span class="badge @GetStatusBadgeClass(_document.Status)">@_document.Status</span>
+                            </div>
+                        </div>
+                        <p class="text-muted mb-1">
+                            <i class="bi bi-hash me-1"></i> Reference: <code>@_document.ReferenceNumber</code>
+                        </p>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-upc-scan me-1"></i> Barcode: <code>@_document.Barcode</code>
+                        </p>
+                    </div>
+                </div>
+
+                @* Details Card *@
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Reference Number</dt>
+                            <dd class="col-sm-8"><code>@_document.ReferenceNumber</code></dd>
+
+                            <dt class="col-sm-4">Barcode</dt>
+                            <dd class="col-sm-8"><code>@_document.Barcode</code></dd>
+
+                            <dt class="col-sm-4">Direction</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge @GetDirectionBadgeClass(_document.Direction)">@_document.Direction</span>
+                            </dd>
+
+                            <dt class="col-sm-4">Status</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge @GetStatusBadgeClass(_document.Status)">@_document.Status</span>
+                            </dd>
+
+                            <dt class="col-sm-4">Category</dt>
+                            <dd class="col-sm-8">@(_document.Category?.Name ?? "-")</dd>
+
+                            <dt class="col-sm-4">Urgency</dt>
+                            <dd class="col-sm-8">
+                                <span class="badge @GetUrgencyBadgeClass(_document.Urgency)">@FormatUrgency(_document.Urgency)</span>
+                                @if (_document.Deadline.HasValue)
+                                {
+                                    <span class="ms-2 text-muted small">
+                                        Deadline: @_document.Deadline.Value.ToString("yyyy-MM-dd")
+                                    </span>
+                                }
+                            </dd>
+
+                            <dt class="col-sm-4">Confidentiality</dt>
+                            <dd class="col-sm-8">@_document.Confidentiality</dd>
+
+                            <dt class="col-sm-4">Received Date</dt>
+                            <dd class="col-sm-8">@_document.ReceivedDate.ToString("yyyy-MM-dd")</dd>
+
+                            <dt class="col-sm-4">Created By</dt>
+                            <dd class="col-sm-8">@_document.CreatedBy &mdash; @_document.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
+
+                            @if (_document.UpdatedAt.HasValue)
+                            {
+                                <dt class="col-sm-4">Updated By</dt>
+                                <dd class="col-sm-8">@(_document.UpdatedBy ?? "-") &mdash; @_document.UpdatedAt.Value.ToString("yyyy-MM-dd HH:mm")</dd>
+                            }
+                        </dl>
+                    </div>
+                </div>
+
+                @* Direction-specific Details Card *@
+                @if (_document.Direction == DocumentDirection.Incoming)
+                {
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">Incoming Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Source Organization</dt>
+                                <dd class="col-sm-8">@(_document.SourceEntity?.Name ?? "-")</dd>
+
+                                <dt class="col-sm-4">Sender Name</dt>
+                                <dd class="col-sm-8">@(_document.SenderName ?? "-")</dd>
+                            </dl>
+                        </div>
+                    </div>
+                }
+                else if (_document.Direction == DocumentDirection.Outgoing)
+                {
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0">Outgoing Details</h5>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-4">Recipient Organization</dt>
+                                <dd class="col-sm-8">@(_document.RecipientOrg?.Name ?? "-")</dd>
+
+                                <dt class="col-sm-4">Recipient Person</dt>
+                                <dd class="col-sm-8">@(_document.RecipientPersonName ?? "-")</dd>
+
+                                <dt class="col-sm-4">Prepared By Department</dt>
+                                <dd class="col-sm-8">@(_document.PreparedByDepartment ?? "-")</dd>
+                            </dl>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @* Right Column *@
+            <div class="col-lg-4">
+                @* Barcode Image Card *@
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-upc-scan me-1"></i> Barcode</h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img src="@($"/api/documents/{_document.Id}/barcode-image")"
+                             alt="Barcode @_document.Barcode"
+                             class="img-fluid"
+                             style="max-height: 120px;" />
+                        <p class="mt-2 mb-0"><code>@_document.Barcode</code></p>
+                    </div>
+                </div>
+
+                @* File Versions Card *@
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-file-earmark me-1"></i> File Versions</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (_document.Versions.Any())
+                        {
+                            <ul class="list-group list-group-flush">
+                                @foreach (var version in _document.Versions.OrderByDescending(v => v.VersionNumber))
+                                {
+                                    <li class="list-group-item px-0">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <span class="badge bg-secondary me-1">v@(version.VersionNumber)</span>
+                                                <span class="small">@version.FileName</span>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">
+                                            Uploaded by @version.CreatedBy on @version.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                                        </small>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">No files uploaded yet.</p>
+                        }
+                    </div>
+                </div>
+
+                @* Timeline Card *@
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-clock-history me-1"></i> Timeline</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (_document.TimelineEntries.Any())
+                        {
+                            <div class="list-group list-group-flush">
+                                @foreach (var entry in _document.TimelineEntries.OrderByDescending(e => e.CreatedAt))
+                                {
+                                    <div class="list-group-item px-0">
+                                        <div class="d-flex gap-2 align-items-start">
+                                            <i class="bi @GetTimelineIcon(entry.EntryType) text-muted mt-1"></i>
+                                            <div>
+                                                <span class="fw-semibold small">@FormatEntryType(entry.EntryType)</span>
+                                                @if (!string.IsNullOrEmpty(entry.Content))
+                                                {
+                                                    <p class="mb-0 small">@entry.Content</p>
+                                                }
+                                                <small class="text-muted">
+                                                    @entry.CreatedBy &mdash; @entry.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0">No timeline events.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private Document? _document;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _loading = true;
+        _document = await DocumentService.GetByIdAsync(Id);
+        _loading = false;
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/documents");
+    }
+
+    private static string GetDirectionBadgeClass(DocumentDirection direction) => direction switch
+    {
+        DocumentDirection.Incoming => "bg-primary",
+        DocumentDirection.Outgoing => "bg-success",
+        DocumentDirection.Internal => "bg-secondary",
+        _ => "bg-secondary"
+    };
+
+    private static string GetStatusBadgeClass(DocumentStatus status) => status switch
+    {
+        DocumentStatus.Registered => "bg-info",
+        DocumentStatus.Draft => "bg-warning text-dark",
+        DocumentStatus.Approved => "bg-success",
+        DocumentStatus.Rejected => "bg-danger",
+        DocumentStatus.Sent => "bg-primary",
+        _ => "bg-secondary"
+    };
+
+    private static string GetUrgencyBadgeClass(UrgencyLevel urgency) => urgency switch
+    {
+        UrgencyLevel.Normal => "bg-light text-dark border",
+        UrgencyLevel.Urgent => "bg-warning text-dark",
+        UrgencyLevel.VeryUrgent => "bg-danger",
+        UrgencyLevel.Custom => "bg-info",
+        _ => "bg-light text-dark border"
+    };
+
+    private static string FormatUrgency(UrgencyLevel urgency) => urgency switch
+    {
+        UrgencyLevel.Normal => "Normal",
+        UrgencyLevel.Urgent => "Urgent",
+        UrgencyLevel.VeryUrgent => "Very Urgent",
+        UrgencyLevel.Custom => "Custom",
+        _ => urgency.ToString()
+    };
+
+    private static string GetTimelineIcon(TimelineEntryType type) => type switch
+    {
+        TimelineEntryType.Created => "bi-plus-circle",
+        TimelineEntryType.BarcodeStamped => "bi-upc-scan",
+        TimelineEntryType.PagePrinted => "bi-printer",
+        TimelineEntryType.AdminAction => "bi-shield-check",
+        TimelineEntryType.StatusChanged => "bi-arrow-repeat",
+        TimelineEntryType.PageReplaced => "bi-file-earmark-arrow-up",
+        TimelineEntryType.FileScanUploaded => "bi-upload",
+        TimelineEntryType.ReminderSet => "bi-bell",
+        TimelineEntryType.LinkedDocument => "bi-link-45deg",
+        TimelineEntryType.MetadataEdited => "bi-pencil",
+        _ => "bi-circle"
+    };
+
+    private static string FormatEntryType(TimelineEntryType type) => type switch
+    {
+        TimelineEntryType.Created => "Created",
+        TimelineEntryType.BarcodeStamped => "Barcode Stamped",
+        TimelineEntryType.PagePrinted => "Page Printed",
+        TimelineEntryType.AdminAction => "Admin Action",
+        TimelineEntryType.StatusChanged => "Status Changed",
+        TimelineEntryType.PageReplaced => "Page Replaced",
+        TimelineEntryType.FileScanUploaded => "File Uploaded",
+        TimelineEntryType.ReminderSet => "Reminder Set",
+        TimelineEntryType.LinkedDocument => "Document Linked",
+        TimelineEntryType.MetadataEdited => "Metadata Edited",
+        _ => type.ToString()
+    };
+}
