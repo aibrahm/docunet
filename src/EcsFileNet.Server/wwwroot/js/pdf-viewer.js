@@ -255,6 +255,24 @@ export function getBarcodePosition() {
     };
 }
 
+// ── Print Page 1 ──────────────────────────────────────────────────────
+
+/**
+ * Opens page 1 PDF in a new browser tab for printing.
+ * @param {string} url - URL to the page 1 PDF endpoint
+ */
+export function printPage1(url) {
+    const printWindow = window.open(url, '_blank');
+    if (printWindow) {
+        printWindow.addEventListener('load', () => {
+            // Give the PDF viewer a moment to render, then trigger print
+            setTimeout(() => {
+                try { printWindow.print(); } catch (e) { /* cross-origin or popup blocked */ }
+            }, 1000);
+        });
+    }
+}
+
 /**
  * Remove the barcode overlay and clean up event listeners.
  */

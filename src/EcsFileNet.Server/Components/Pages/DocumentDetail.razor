@@ -159,23 +159,43 @@
                     </div>
                 }
 
-                @* Document Viewer Card *@
+                @* Document Actions Toolbar *@
                 @if (_document.Versions.Any())
                 {
                     <div class="card mb-3">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0"><i class="bi bi-file-earmark-pdf me-1"></i> Document Viewer</h5>
-                            <div class="d-flex align-items-center gap-2">
-                                @if (_pageCount > 0)
-                                {
-                                    <span class="badge bg-secondary">@_pageCount page@(_pageCount != 1 ? "s" : "")</span>
-                                }
+                        <div class="card-body py-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="text-muted small me-1"><i class="bi bi-tools me-1"></i> Actions:</span>
+
+                                @* 1. Download *@
+                                <a href="@($"/api/documents/{_document.Id}/file?download=true")"
+                                   class="btn btn-sm btn-outline-primary"
+                                   target="_blank">
+                                    <i class="bi bi-download me-1"></i> Download
+                                </a>
+
+                                @* 2. Print Page 1 *@
+                                <button class="btn btn-sm btn-outline-info" @onclick="PrintPage1">
+                                    <i class="bi bi-printer me-1"></i> Print Page 1
+                                </button>
+
+                                @* 3. Stamp Barcode (only before stamping) *@
                                 @if (!_stampMode && !HasBarcodeBeenStamped())
                                 {
                                     <button class="btn btn-sm btn-outline-warning" @onclick="StartStampMode">
                                         <i class="bi bi-upc-scan me-1"></i> Stamp Barcode
                                     </button>
                                 }
+
+                                @* 4. Replace Page 1 (only after barcode stamped) *@
+                                @if (HasBarcodeBeenStamped() && !_replacingPage)
+                                {
+                                    <button class="btn btn-sm btn-outline-success" @onclick="ShowReplaceUpload">
+                                        <i class="bi bi-file-earmark-arrow-up me-1"></i> Replace Page 1
+                                    </button>
+                                }
+
+                                @* Stamp mode confirm/cancel *@
                                 @if (_stampMode)
                                 {
                                     <button class="btn btn-sm btn-success" @onclick="ConfirmStamp" disabled="@_stamping">
@@ -189,12 +209,47 @@
                                         <i class="bi bi-x-lg me-1"></i> Cancel
                                     </button>
                                 }
-                                <a href="@($"/api/documents/{_document.Id}/file?download=true")"
-                                   class="btn btn-sm btn-outline-primary"
-                                   target="_blank">
-                                    <i class="bi bi-download me-1"></i> Download
-                                </a>
+
+                                @if (_pageCount > 0)
+                                {
+                                    <span class="badge bg-secondary ms-auto">@_pageCount page@(_pageCount != 1 ? "s" : "")</span>
+                                }
                             </div>
+                        </div>
+                    </div>
+                }
+
+                @* Replace Page 1 Upload Panel *@
+                @if (_showReplaceUpload)
+                {
+                    <div class="card mb-3 border-success">
+                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-file-earmark-arrow-up me-1"></i> Replace Page 1 (Re-scan)</span>
+                            <button class="btn btn-sm btn-outline-light" @onclick="HideReplaceUpload" disabled="@_replacingPage">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small mb-2">
+                                Upload the re-scanned page 1 (after admin signing). Accepts PDF, JPEG, PNG, or TIFF.
+                            </p>
+                            <InputFile OnChange="OnReplaceFileSelected" accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif" disabled="@_replacingPage" />
+                            @if (_replacingPage)
+                            {
+                                <div class="mt-2">
+                                    <span class="spinner-border spinner-border-sm me-1"></span> Replacing page 1...
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @* Document Viewer Card *@
+                @if (_document.Versions.Any())
+                {
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-file-earmark-pdf me-1"></i> Document Viewer</h5>
                         </div>
                         <div class="card-body p-0">
                             @if (!string.IsNullOrEmpty(_stampMessage))
@@ -312,6 +367,8 @@
     private bool _stamping;
     private string? _stampMessage;
     private bool _stampSuccess;
+    private bool _showReplaceUpload;
+    private bool _replacingPage;
 
     protected override async Task OnInitializedAsync()
     {
@@ -470,6 +527,111 @@
         finally
         {
             _stamping = false;
+        }
+    }
+
+    private async Task PrintPage1()
+    {
+        if (_pdfModule == null || _document == null) return;
+
+        try
+        {
+            var page1Url = $"/api/documents/{_document.Id}/page1";
+            await _pdfModule.InvokeVoidAsync("printPage1", page1Url);
+
+            // Record timeline entry for printing
+            var createdBy = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
+            DbContext.TimelineEntries.Add(new TimelineEntry
+            {
+                DocumentId = _document.Id,
+                EntryType = TimelineEntryType.PagePrinted,
+                Content = "Page 1 printed for admin signing",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = createdBy
+            });
+            await DbContext.SaveChangesAsync();
+
+            // Refresh document data for timeline
+            _document = await DocumentService.GetByIdAsync(Id);
+            _stampMessage = "Page 1 opened for printing.";
+            _stampSuccess = true;
+        }
+        catch (Exception ex)
+        {
+            _stampMessage = $"Failed to print page 1: {ex.Message}";
+            _stampSuccess = false;
+        }
+    }
+
+    private void ShowReplaceUpload()
+    {
+        _showReplaceUpload = true;
+        _stampMessage = null;
+    }
+
+    private void HideReplaceUpload()
+    {
+        _showReplaceUpload = false;
+    }
+
+    private async Task OnReplaceFileSelected(InputFileChangeEventArgs e)
+    {
+        if (_document == null || _pdfModule == null) return;
+
+        _replacingPage = true;
+        _stampMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            var file = e.File;
+            // Allow up to 50 MB for scanned pages
+            using var uploadStream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024);
+
+            // Get latest version file
+            var latestVersion = _document.Versions.OrderByDescending(v => v.VersionNumber).First();
+            using var pdfStream = await FileStorageService.GetFileAsync(latestVersion.FilePath);
+
+            // Replace page 1
+            using var replacedPdf = await PdfService.ReplacePageOneAsync(pdfStream, uploadStream);
+
+            // Save as new version
+            var createdBy = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
+            var newVersion = await DocumentService.AddVersionAsync(
+                _document.Id, replacedPdf, latestVersion.FileName, "application/pdf", createdBy);
+
+            // Add timeline entry
+            DbContext.TimelineEntries.Add(new TimelineEntry
+            {
+                DocumentId = _document.Id,
+                EntryType = TimelineEntryType.PageReplaced,
+                Content = $"Page 1 replaced with re-scanned signed version (v{newVersion.VersionNumber})",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = createdBy
+            });
+            await DbContext.SaveChangesAsync();
+
+            // Reload PDF viewer with new version
+            await _pdfModule.InvokeVoidAsync("destroyPdfViewer", "pdf-container");
+            var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
+                "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
+            _pageCount = result.PageCount;
+
+            // Refresh document data
+            _document = await DocumentService.GetByIdAsync(Id);
+
+            _showReplaceUpload = false;
+            _stampSuccess = true;
+            _stampMessage = $"Page 1 replaced successfully (version {newVersion.VersionNumber}).";
+        }
+        catch (Exception ex)
+        {
+            _stampMessage = $"Failed to replace page 1: {ex.Message}";
+            _stampSuccess = false;
+        }
+        finally
+        {
+            _replacingPage = false;
         }
     }
 
