@@ -104,3 +104,172 @@ export async function destroyPdfViewer(containerId) {
 export function getPageCount() {
     return pdfDoc ? pdfDoc.numPages : 0;
 }
+
+// ── Barcode Drag-to-Place Overlay ─────────────────────────────────────
+
+let barcodeOverlay = null;
+let barcodeState = null;
+
+/**
+ * Enable barcode stamp mode: shows a draggable barcode image overlay on page 1.
+ * @param {string} containerId - DOM id of the pdf container
+ * @param {string} barcodeImageUrl - URL to the barcode PNG image
+ */
+export function enableBarcodeStamp(containerId, barcodeImageUrl) {
+    disableBarcodeStamp();
+
+    const container = document.getElementById(containerId);
+    if (!container || renderedCanvases.length === 0) return;
+
+    const canvas = renderedCanvases[0];
+    const pageDiv = canvas.parentElement;
+
+    // Make page div the positioning context
+    pageDiv.style.position = 'relative';
+
+    // Default barcode size: ~25% of page width, proportional height (~8%)
+    const defaultWidthPct = 0.25;
+    const defaultHeightPct = 0.08;
+    const defaultXPct = 0.70;
+    const defaultYPct = 0.03;
+
+    // Create overlay image
+    const overlay = document.createElement('img');
+    overlay.src = barcodeImageUrl;
+    overlay.draggable = false;
+    overlay.style.cssText = `
+        position: absolute;
+        cursor: grab;
+        border: 2px dashed #0d6efd;
+        background: rgba(255,255,255,0.85);
+        z-index: 10;
+        user-select: none;
+        -webkit-user-select: none;
+    `;
+
+    // Set initial position and size based on canvas dimensions
+    const setOverlayPosition = (xPct, yPct, wPct, hPct) => {
+        overlay.style.left = (xPct * canvas.offsetWidth) + 'px';
+        overlay.style.top = (yPct * canvas.offsetHeight) + 'px';
+        overlay.style.width = (wPct * canvas.offsetWidth) + 'px';
+        overlay.style.height = (hPct * canvas.offsetHeight) + 'px';
+    };
+
+    setOverlayPosition(defaultXPct, defaultYPct, defaultWidthPct, defaultHeightPct);
+
+    // Drag state
+    let isDragging = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+
+    const startDrag = (clientX, clientY) => {
+        isDragging = true;
+        const rect = overlay.getBoundingClientRect();
+        dragOffsetX = clientX - rect.left;
+        dragOffsetY = clientY - rect.top;
+        overlay.style.cursor = 'grabbing';
+    };
+
+    const doDrag = (clientX, clientY) => {
+        if (!isDragging) return;
+        const canvasRect = canvas.getBoundingClientRect();
+        let newLeft = clientX - canvasRect.left - dragOffsetX;
+        let newTop = clientY - canvasRect.top - dragOffsetY;
+
+        // Constrain to canvas boundaries
+        const overlayW = overlay.offsetWidth;
+        const overlayH = overlay.offsetHeight;
+        newLeft = Math.max(0, Math.min(newLeft, canvas.offsetWidth - overlayW));
+        newTop = Math.max(0, Math.min(newTop, canvas.offsetHeight - overlayH));
+
+        overlay.style.left = newLeft + 'px';
+        overlay.style.top = newTop + 'px';
+    };
+
+    const endDrag = () => {
+        isDragging = false;
+        overlay.style.cursor = 'grab';
+    };
+
+    // Mouse events
+    overlay.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        startDrag(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('mousemove', (e) => doDrag(e.clientX, e.clientY));
+    document.addEventListener('mouseup', endDrag);
+
+    // Touch events
+    overlay.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        startDrag(touch.clientX, touch.clientY);
+    }, { passive: false });
+
+    document.addEventListener('touchmove', (e) => {
+        if (isDragging) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            doDrag(touch.clientX, touch.clientY);
+        }
+    }, { passive: false });
+
+    document.addEventListener('touchend', endDrag);
+
+    pageDiv.appendChild(overlay);
+    barcodeOverlay = overlay;
+    barcodeState = {
+        canvas,
+        pageDiv,
+        mouseMoveHandler: (e) => doDrag(e.clientX, e.clientY),
+        mouseUpHandler: endDrag,
+        touchMoveHandler: (e) => {
+            if (isDragging) {
+                e.preventDefault();
+                doDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        },
+        touchEndHandler: endDrag
+    };
+
+    // Scroll to page 1 so user can see the overlay
+    pageDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/**
+ * Get the current barcode overlay position as percentages of page 1 dimensions.
+ * @returns {{ xPercent: number, yPercent: number, widthPercent: number, heightPercent: number } | null}
+ */
+export function getBarcodePosition() {
+    if (!barcodeOverlay || !barcodeState) return null;
+
+    const canvas = barcodeState.canvas;
+    const overlay = barcodeOverlay;
+
+    return {
+        xPercent: overlay.offsetLeft / canvas.offsetWidth,
+        yPercent: overlay.offsetTop / canvas.offsetHeight,
+        widthPercent: overlay.offsetWidth / canvas.offsetWidth,
+        heightPercent: overlay.offsetHeight / canvas.offsetHeight
+    };
+}
+
+/**
+ * Remove the barcode overlay and clean up event listeners.
+ */
+export function disableBarcodeStamp() {
+    if (barcodeOverlay && barcodeOverlay.parentElement) {
+        barcodeOverlay.parentElement.removeChild(barcodeOverlay);
+    }
+
+    if (barcodeState) {
+        document.removeEventListener('mousemove', barcodeState.mouseMoveHandler);
+        document.removeEventListener('mouseup', barcodeState.mouseUpHandler);
+        document.removeEventListener('touchmove', barcodeState.touchMoveHandler);
+        document.removeEventListener('touchend', barcodeState.touchEndHandler);
+    }
+
+    barcodeOverlay = null;
+    barcodeState = null;
+}

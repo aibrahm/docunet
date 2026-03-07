@@ -3,7 +3,13 @@
 @implements IAsyncDisposable
 @attribute [Authorize]
 @rendermode InteractiveServer
+@using EcsFileNet.Server.Data
 @inject IDocumentService DocumentService
+@inject IPdfService PdfService
+@inject IBarcodeService BarcodeService
+@inject IFileStorageService FileStorageService
+@inject EcsFileNetDbContext DbContext
+@inject IHttpContextAccessor HttpContextAccessor
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 
@@ -164,6 +170,25 @@
                                 {
                                     <span class="badge bg-secondary">@_pageCount page@(_pageCount != 1 ? "s" : "")</span>
                                 }
+                                @if (!_stampMode && !HasBarcodeBeenStamped())
+                                {
+                                    <button class="btn btn-sm btn-outline-warning" @onclick="StartStampMode">
+                                        <i class="bi bi-upc-scan me-1"></i> Stamp Barcode
+                                    </button>
+                                }
+                                @if (_stampMode)
+                                {
+                                    <button class="btn btn-sm btn-success" @onclick="ConfirmStamp" disabled="@_stamping">
+                                        @if (_stamping)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-1"></span>
+                                        }
+                                        <i class="bi bi-check-lg me-1"></i> Confirm Stamp
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="CancelStamp" disabled="@_stamping">
+                                        <i class="bi bi-x-lg me-1"></i> Cancel
+                                    </button>
+                                }
                                 <a href="@($"/api/documents/{_document.Id}/file?download=true")"
                                    class="btn btn-sm btn-outline-primary"
                                    target="_blank">
@@ -172,6 +197,12 @@
                             </div>
                         </div>
                         <div class="card-body p-0">
+                            @if (!string.IsNullOrEmpty(_stampMessage))
+                            {
+                                <div class="alert @(_stampSuccess ? "alert-success" : "alert-danger") m-3 mb-0" role="alert">
+                                    @_stampMessage
+                                </div>
+                            }
                             <div id="pdf-container"
                                  style="max-height: 800px; overflow-y: auto; background: #e9ecef; padding: 16px;">
                             </div>
@@ -277,6 +308,10 @@
     private int _pageCount;
     private IJSObjectReference? _pdfModule;
     private bool _pdfInitialized;
+    private bool _stampMode;
+    private bool _stamping;
+    private string? _stampMessage;
+    private bool _stampSuccess;
 
     protected override async Task OnInitializedAsync()
     {
@@ -321,12 +356,130 @@
         }
     }
 
+    private bool HasBarcodeBeenStamped()
+    {
+        return _document?.TimelineEntries.Any(e => e.EntryType == TimelineEntryType.BarcodeStamped) ?? false;
+    }
+
+    private async Task StartStampMode()
+    {
+        if (_pdfModule == null || _document == null) return;
+
+        _stampMode = true;
+        _stampMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            var barcodeUrl = $"/api/documents/{_document.Id}/barcode-image";
+            await _pdfModule.InvokeVoidAsync("enableBarcodeStamp", "pdf-container", barcodeUrl);
+        }
+        catch (Exception ex)
+        {
+            _stampMessage = $"Failed to enable stamp mode: {ex.Message}";
+            _stampSuccess = false;
+            _stampMode = false;
+        }
+    }
+
+    private async Task CancelStamp()
+    {
+        if (_pdfModule == null) return;
+
+        try
+        {
+            await _pdfModule.InvokeVoidAsync("disableBarcodeStamp");
+        }
+        catch (JSDisconnectedException) { }
+
+        _stampMode = false;
+        _stampMessage = null;
+    }
+
+    private async Task ConfirmStamp()
+    {
+        if (_pdfModule == null || _document == null) return;
+
+        _stamping = true;
+        _stampMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            // Get barcode position from JS overlay
+            var position = await _pdfModule.InvokeAsync<BarcodePosition>("getBarcodePosition");
+            if (position == null)
+            {
+                _stampMessage = "Could not read barcode position.";
+                _stampSuccess = false;
+                _stamping = false;
+                return;
+            }
+
+            // Get latest version file
+            var latestVersion = _document.Versions.OrderByDescending(v => v.VersionNumber).First();
+            using var pdfStream = await FileStorageService.GetFileAsync(latestVersion.FilePath);
+
+            // Generate barcode image
+            var barcodeImage = BarcodeService.GenerateBarcode(_document.Barcode);
+
+            // Stamp barcode onto PDF
+            using var stampedPdf = await PdfService.StampBarcodeAsync(
+                pdfStream, barcodeImage,
+                position.XPercent, position.YPercent,
+                position.WidthPercent, position.HeightPercent);
+
+            // Save as new version
+            var createdBy = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
+
+            var newVersion = await DocumentService.AddVersionAsync(
+                _document.Id, stampedPdf, latestVersion.FileName, "application/pdf", createdBy);
+
+            // Add timeline entry
+            DbContext.TimelineEntries.Add(new TimelineEntry
+            {
+                DocumentId = _document.Id,
+                EntryType = TimelineEntryType.BarcodeStamped,
+                Content = $"Barcode stamped on page 1 (v{newVersion.VersionNumber})",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = createdBy
+            });
+            await DbContext.SaveChangesAsync();
+
+            // Disable stamp overlay
+            await _pdfModule.InvokeVoidAsync("disableBarcodeStamp");
+
+            // Reload the PDF viewer with the new version
+            await _pdfModule.InvokeVoidAsync("destroyPdfViewer", "pdf-container");
+            var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
+                "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
+            _pageCount = result.PageCount;
+
+            // Refresh document data
+            _document = await DocumentService.GetByIdAsync(Id);
+
+            _stampMode = false;
+            _stampSuccess = true;
+            _stampMessage = $"Barcode stamped successfully (version {newVersion.VersionNumber}).";
+        }
+        catch (Exception ex)
+        {
+            _stampMessage = $"Failed to stamp barcode: {ex.Message}";
+            _stampSuccess = false;
+        }
+        finally
+        {
+            _stamping = false;
+        }
+    }
+
     private void GoBack()
     {
         Navigation.NavigateTo("/documents");
     }
 
     private record PdfViewerResult(int PageCount, string? Error);
+    private record BarcodePosition(double XPercent, double YPercent, double WidthPercent, double HeightPercent);
 
     private static string GetDirectionBadgeClass(DocumentDirection direction) => direction switch
     {
