@@ -51,9 +51,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 03-01: Incoming document registration form with all fields
-- [ ] 03-02: Reference number generation (yearly reset, direction suffix) and barcode generation (Code 128)
-- [ ] 03-03: File upload, storage ({id}_v1.pdf), and document list view
+- [x] 03-01: Document service layer with CRUD, ref# generation, barcode, deadline calc
+- [x] 03-02: Document registration Blazor page with all fields and file upload
+- [x] 03-03: Document list (table/card toggle) and document detail page
 
 ### Phase 4: PDF Operations
 **Goal**: Inline PDF viewing with PDF.js, interactive barcode drag-to-place on page 1, page 1 replacement after admin signs (re-scan), print page 1
@@ -141,7 +141,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 |-------|----------------|--------|-----------|
 | 1. Cleanup & Foundation | 3/3 | Complete | 2026-03-06 |
 | 2. Authentication & Authorization | 2/2 | Complete | 2026-03-06 |
-| 3. Document Registration | 0/3 | Not started | - |
+| 3. Document Registration | 3/3 | Complete | 2026-03-07 |
 | 4. PDF Operations | 0/3 | Not started | - |
 | 5. Document Workflow | 0/3 | Not started | - |
 | 6. Topics & Links | 0/3 | Not started | - |
