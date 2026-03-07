@@ -13,7 +13,7 @@ None
 - [x] **Phase 1: Cleanup & Foundation** - Remove Avalonia, scaffold Blazor Server, restructure domain models + EF Core
 - [x] **Phase 2: Authentication & Authorization** - ASP.NET Identity, cookie auth, roles, confidentiality access control
 - [ ] **Phase 3: Document Registration** - Incoming document form, file upload, ref number + barcode generation
-- [ ] **Phase 4: PDF Operations** - PDF.js viewer, barcode drag-to-place, page 1 replacement, PDFSharp integration
+- [x] **Phase 4: PDF Operations** - PDF.js viewer, barcode drag-to-place, page 1 replacement, PDFSharp integration
 - [ ] **Phase 5: Document Workflow** - Outgoing flow (Draft/Approved/Sent), admin review, status transitions, timeline
 - [ ] **Phase 6: Topics & Links** - Topics auto-threading, Response To / References links, topic timeline
 - [ ] **Phase 7: Search & Filtering** - Global search, document list filters, barcode/ref quick lookup
@@ -63,9 +63,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 04-01: PDF.js inline viewer integration via JS interop
-- [ ] 04-02: Interactive barcode drag-to-place on page 1 (PDFSharp overlay)
-- [ ] 04-03: Page 1 replacement (re-scan) and print page 1
+- [x] 04-01: PDF.js inline viewer integration via JS interop
+- [x] 04-02: Interactive barcode drag-to-place on page 1 (PDFSharp overlay)
+- [x] 04-03: Page 1 replacement (re-scan) and print page 1
 
 ### Phase 5: Document Workflow
 **Goal**: Complete outgoing document flow (Draft/Approved/Sent), admin review actions, document timeline with all events, status transitions
@@ -142,7 +142,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 1. Cleanup & Foundation | 3/3 | Complete | 2026-03-06 |
 | 2. Authentication & Authorization | 2/2 | Complete | 2026-03-06 |
 | 3. Document Registration | 3/3 | Complete | 2026-03-07 |
-| 4. PDF Operations | 0/3 | Not started | - |
+| 4. PDF Operations | 3/3 | Complete | 2026-03-07 |
 | 5. Document Workflow | 0/3 | Not started | - |
 | 6. Topics & Links | 0/3 | Not started | - |
 | 7. Search & Filtering | 0/2 | Not started | - |
