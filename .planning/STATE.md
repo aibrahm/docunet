@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-03-06)
 
 **Core value:** Enable clerks to register, track, and route government correspondence reliably — with barcode stamping, admin review workflows, conversation threading, deadline tracking, and full audit trails
-**Current focus:** Phase 5 — Document Workflow (complete)
+**Current focus:** Phase 6 — Topics & Links (complete)
 
 ## Current Position
 
-Phase: 5 of 10 (Document Workflow)
-Plan: 2 of 2 in current phase
+Phase: 6 of 10 (Topics & Links)
+Plan: 3 of 3 in current phase
 Status: Phase complete
-Last activity: 2026-03-07 — Phase 5 complete (2 plans executed via sequential subagents)
+Last activity: 2026-03-08 — Phase 6 complete (3 plans: 06-01 sequential, 06-02+06-03 parallel)
 
-Progress: ████████░░ 52%
+Progress: ██████████░░░ 64%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 13
-- Average duration: ~5 min
-- Total execution time: ~97 min
+- Total plans completed: 16
+- Average duration: ~10 min
+- Total execution time: ~154 min
 
 **By Phase:**
 
@@ -32,10 +32,11 @@ Progress: ████████░░ 52%
 | 3. Document Registration | 3/3 | ~7 min | ~2 min |
 | 4. PDF Operations | 3/3 | ~13 min | ~4 min |
 | 5. Document Workflow | 2/2 | ~44 min | ~22 min |
+| 6. Topics & Links | 3/3 | ~57 min | ~19 min |
 
 **Recent Trend:**
-- Last 5 plans: 04-01, 04-02, 04-03, 05-01, 05-02
-- Trend: Stable
+- Last 5 plans: 05-01, 05-02, 06-01, 06-02, 06-03
+- Trend: Stable (parallel execution for Wave 2)
 
 ## Accumulated Context
 
@@ -95,6 +96,18 @@ Progress: ████████░░ 52%
 - Color-coded status badges, enhanced timeline with OldValue → NewValue display
 - All workflow actions create audit trail TimelineEntries
 
+### Phase 6 Results
+
+- TopicService with CRUD, auto-creation from document subject, document tagging/untagging
+- Topics auto-created when documents registered (from subject text, reuses existing if name matches)
+- TopicsController with 8 REST endpoints (list, get, create, update, delete, topic documents, tag, untag)
+- DocumentLinkService: Response To (single, auto-threads into target's topic) and References (multiple, bidirectional)
+- 6 linking API endpoints on DocumentsController (set/clear response-to, add/remove reference, get references, search for linking)
+- Document detail page: Links & References card (response-to, responses, references with search+CRUD), Topics card (primary + tags)
+- Topic list page at /topics with search, pagination, inline CRUD (admin-only create/edit/delete)
+- Topic detail page at /topics/{id} with chronological document timeline, response chain indicators, direction badges
+- Nav menu: Topics link added for all authenticated users
+
 ### Deferred Issues
 
 None yet.
@@ -105,6 +118,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-07
-Stopped at: Phase 5 complete, ready for Phase 6
+Last session: 2026-03-08
+Stopped at: Phase 6 complete, ready for Phase 7
 Resume file: None

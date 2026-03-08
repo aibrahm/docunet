@@ -15,7 +15,7 @@ None
 - [ ] **Phase 3: Document Registration** - Incoming document form, file upload, ref number + barcode generation
 - [x] **Phase 4: PDF Operations** - PDF.js viewer, barcode drag-to-place, page 1 replacement, PDFSharp integration
 - [x] **Phase 5: Document Workflow** - Outgoing flow (Draft/Approved/Sent), admin review, status transitions, timeline
-- [ ] **Phase 6: Topics & Links** - Topics auto-threading, Response To / References links, topic timeline
+- [x] **Phase 6: Topics & Links** - Topics auto-threading, Response To / References links, topic timeline
 - [ ] **Phase 7: Search & Filtering** - Global search, document list filters, barcode/ref quick lookup
 - [ ] **Phase 8: Notifications & Deadlines** - Urgency deadlines, overdue detection, admin reminders, dashboard alerts
 - [ ] **Phase 9: Reports & Dashboard** - Filterable reports, Excel/PDF export, admin dashboard with statistics
@@ -84,9 +84,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 06-01: Topic model, auto-creation from subject, auto-threading via Response To chain
-- [ ] 06-02: Document linking — Response To (single) and References (multiple), search by ref/barcode/subject
-- [ ] 06-03: Topic management UI, topic timeline view, manual tagging
+- [x] 06-01: Topic model, auto-creation from subject, auto-threading via Response To chain
+- [x] 06-02: Document linking — Response To (single) and References (multiple), search by ref/barcode/subject
+- [x] 06-03: Topic management UI, topic timeline view, manual tagging
 
 ### Phase 7: Search & Filtering
 **Goal**: Global search across ref number, barcode, subject, organization, sender, topic, date range. Document list with all filters. Quick barcode lookup.
@@ -143,7 +143,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 3. Document Registration | 3/3 | Complete | 2026-03-07 |
 | 4. PDF Operations | 3/3 | Complete | 2026-03-07 |
 | 5. Document Workflow | 2/2 | Complete | 2026-03-07 |
-| 6. Topics & Links | 0/3 | Not started | - |
+| 6. Topics & Links | 3/3 | Complete | 2026-03-08 |
 | 7. Search & Filtering | 0/2 | Not started | - |
 | 8. Notifications & Deadlines | 0/2 | Not started | - |
 | 9. Reports & Dashboard | 0/3 | Not started | - |
