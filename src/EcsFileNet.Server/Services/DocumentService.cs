@@ -142,6 +142,9 @@ public class DocumentService : IDocumentService
             .Include(d => d.Category)
             .Include(d => d.SourceEntity)
             .Include(d => d.RecipientOrg)
+            .Include(d => d.PrimaryTopic)
+            .Include(d => d.ResponseTo)
+            .Include(d => d.Responses)
             .Include(d => d.Versions)
             .Include(d => d.TimelineEntries.OrderByDescending(t => t.CreatedAt))
             .AsQueryable();

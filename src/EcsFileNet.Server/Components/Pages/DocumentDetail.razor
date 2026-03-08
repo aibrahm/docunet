@@ -5,6 +5,8 @@
 @rendermode InteractiveServer
 @using EcsFileNet.Server.Data
 @inject IDocumentService DocumentService
+@inject IDocumentLinkService DocumentLinkService
+@inject ITopicService TopicService
 @inject IPdfService PdfService
 @inject IBarcodeService BarcodeService
 @inject IFileStorageService FileStorageService
@@ -13,6 +15,7 @@
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
 @using Microsoft.AspNetCore.Components.Authorization
+@using EcsFileNet.Shared.DTOs
 
 <PageTitle>@(_document?.Subject ?? "Document") - ECS FileNet</PageTitle>
 
@@ -469,6 +472,270 @@
                     </div>
                 </div>
 
+                @* Topics Card *@
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-tags me-1"></i> Topics</h5>
+                        @if (!_showTopicSearch)
+                        {
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => _showTopicSearch = true">
+                                <i class="bi bi-plus-lg me-1"></i> Add Topic
+                            </button>
+                        }
+                    </div>
+                    <div class="card-body">
+                        @* Primary Topic *@
+                        @if (_document.PrimaryTopic != null)
+                        {
+                            <div class="mb-2">
+                                <span class="badge bg-primary me-1">
+                                    <i class="bi bi-star-fill me-1"></i> Primary
+                                </span>
+                                <a href="/topics" class="text-decoration-none">@_document.PrimaryTopic.Name</a>
+                            </div>
+                        }
+
+                        @* Additional Topic Tags *@
+                        @if (_documentTopics.Any())
+                        {
+                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                @foreach (var topic in _documentTopics.Where(t => t.Id != _document.PrimaryTopicId))
+                                {
+                                    <span class="badge bg-secondary d-flex align-items-center gap-1">
+                                        @topic.Name
+                                        <button class="btn-close btn-close-white ms-1" style="font-size: 0.6em;"
+                                                @onclick="() => RemoveTopicTag(topic.Id)"
+                                                title="Remove tag"></button>
+                                    </span>
+                                }
+                            </div>
+                        }
+                        else if (_document.PrimaryTopic == null)
+                        {
+                            <p class="text-muted small mb-0">No topics assigned.</p>
+                        }
+
+                        @* Topic Search *@
+                        @if (_showTopicSearch)
+                        {
+                            <div class="mt-2 border-top pt-2">
+                                <div class="input-group input-group-sm mb-2">
+                                    <input type="text" class="form-control" placeholder="Search topics..."
+                                           @bind="_topicSearchQuery" @bind:event="oninput"
+                                           @onkeyup="OnTopicSearchKeyUp" />
+                                    <button class="btn btn-outline-primary" @onclick="SearchTopics">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                    <button class="btn btn-outline-secondary" @onclick="() => { _showTopicSearch = false; _topicSearchResults = null; _topicSearchQuery = string.Empty; }">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                                @if (_topicSearchResults != null)
+                                {
+                                    @if (_topicSearchResults.Any())
+                                    {
+                                        <div class="list-group list-group-flush">
+                                            @foreach (var topic in _topicSearchResults)
+                                            {
+                                                <button class="list-group-item list-group-item-action py-1 small"
+                                                        @onclick="() => AddTopicTag(topic.Id)">
+                                                    <i class="bi bi-tag me-1"></i> @topic.Name
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted small mb-0">No topics found.</p>
+                                    }
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* Links & References Card *@
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-link-45deg me-1"></i> Links &amp; References</h5>
+                    </div>
+                    <div class="card-body">
+                        @* Link Feedback *@
+                        @if (!string.IsNullOrEmpty(_linkMessage))
+                        {
+                            <div class="alert @(_linkSuccess ? "alert-success" : "alert-danger") py-1 small mb-2" role="alert">
+                                @_linkMessage
+                            </div>
+                        }
+
+                        @* Response To *@
+                        <h6 class="small fw-semibold text-muted mb-1">
+                            <i class="bi bi-reply me-1"></i> Response To
+                        </h6>
+                        @if (_document.ResponseTo != null)
+                        {
+                            <div class="d-flex align-items-center gap-1 mb-2">
+                                <a href="/documents/@_document.ResponseToId" class="text-decoration-none small">
+                                    <code>@_document.ResponseTo.ReferenceNumber</code> &mdash; @_document.ResponseTo.Subject
+                                </a>
+                                <button class="btn btn-sm btn-outline-danger py-0 px-1" style="font-size: 0.75em;"
+                                        @onclick="ClearResponseTo" title="Remove">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        }
+                        else if (!_showResponseToSearch)
+                        {
+                            <button class="btn btn-sm btn-outline-secondary mb-2" @onclick="() => _showResponseToSearch = true">
+                                <i class="bi bi-plus-lg me-1"></i> Set Response To
+                            </button>
+                        }
+
+                        @if (_showResponseToSearch)
+                        {
+                            <div class="mb-2">
+                                <div class="input-group input-group-sm mb-1">
+                                    <input type="text" class="form-control" placeholder="Search by ref, barcode, subject..."
+                                           @bind="_linkSearchQuery" @bind:event="oninput"
+                                           @onkeyup="OnLinkSearchKeyUp" />
+                                    <button class="btn btn-outline-primary" @onclick="SearchForLinking">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                    <button class="btn btn-outline-secondary" @onclick="CancelLinkSearch">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                                @if (_linkSearchResults != null)
+                                {
+                                    @if (_linkSearchResults.Any())
+                                    {
+                                        <div class="list-group list-group-flush" style="max-height: 200px; overflow-y: auto;">
+                                            @foreach (var result in _linkSearchResults)
+                                            {
+                                                <button class="list-group-item list-group-item-action py-1 small"
+                                                        @onclick="() => SetResponseTo(result.DocumentId)">
+                                                    <code>@result.ReferenceNumber</code> &mdash; @result.Subject
+                                                    <span class="badge bg-secondary ms-1">@result.Direction</span>
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted small mb-0">No documents found.</p>
+                                    }
+                                }
+                            </div>
+                        }
+
+                        @* Responses (inverse — documents that reply to this one) *@
+                        @if (_document.Responses.Any())
+                        {
+                            <h6 class="small fw-semibold text-muted mb-1 mt-2">
+                                <i class="bi bi-chat-dots me-1"></i> Responses (@_document.Responses.Count)
+                            </h6>
+                            <div class="list-group list-group-flush mb-2">
+                                @foreach (var response in _document.Responses)
+                                {
+                                    <a href="/documents/@response.Id" class="list-group-item list-group-item-action py-1 small">
+                                        <code>@response.ReferenceNumber</code> &mdash; @response.Subject
+                                    </a>
+                                }
+                            </div>
+                        }
+
+                        <hr class="my-2" />
+
+                        @* Outgoing References *@
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="small fw-semibold text-muted mb-0">
+                                <i class="bi bi-box-arrow-up-right me-1"></i> References
+                            </h6>
+                            @if (!_showReferenceSearch)
+                            {
+                                <button class="btn btn-sm btn-outline-secondary py-0 px-1" style="font-size: 0.75em;"
+                                        @onclick="() => _showReferenceSearch = true" title="Add reference">
+                                    <i class="bi bi-plus-lg"></i>
+                                </button>
+                            }
+                        </div>
+                        @if (_outgoingReferences.Any())
+                        {
+                            <div class="list-group list-group-flush mb-2">
+                                @foreach (var r in _outgoingReferences)
+                                {
+                                    <div class="list-group-item py-1 px-0 d-flex justify-content-between align-items-center">
+                                        <a href="/documents/@r.DocumentId" class="text-decoration-none small">
+                                            <code>@r.ReferenceNumber</code> &mdash; @r.Subject
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger py-0 px-1" style="font-size: 0.65em;"
+                                                @onclick="() => RemoveReference(r.DocumentId)" title="Remove">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else if (!_showReferenceSearch)
+                        {
+                            <p class="text-muted small mb-2">No outgoing references.</p>
+                        }
+
+                        @if (_showReferenceSearch)
+                        {
+                            <div class="mb-2">
+                                <div class="input-group input-group-sm mb-1">
+                                    <input type="text" class="form-control" placeholder="Search by ref, barcode, subject..."
+                                           @bind="_refSearchQuery" @bind:event="oninput"
+                                           @onkeyup="OnRefSearchKeyUp" />
+                                    <button class="btn btn-outline-primary" @onclick="SearchForReference">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                    <button class="btn btn-outline-secondary" @onclick="CancelRefSearch">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                                @if (_refSearchResults != null)
+                                {
+                                    @if (_refSearchResults.Any())
+                                    {
+                                        <div class="list-group list-group-flush" style="max-height: 200px; overflow-y: auto;">
+                                            @foreach (var result in _refSearchResults)
+                                            {
+                                                <button class="list-group-item list-group-item-action py-1 small"
+                                                        @onclick="() => AddReference(result.DocumentId)">
+                                                    <code>@result.ReferenceNumber</code> &mdash; @result.Subject
+                                                    <span class="badge bg-secondary ms-1">@result.Direction</span>
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted small mb-0">No documents found.</p>
+                                    }
+                                }
+                            </div>
+                        }
+
+                        @* Incoming References *@
+                        @if (_incomingReferences.Any())
+                        {
+                            <h6 class="small fw-semibold text-muted mb-1 mt-2">
+                                <i class="bi bi-box-arrow-in-down-left me-1"></i> Referenced By (@_incomingReferences.Count)
+                            </h6>
+                            <div class="list-group list-group-flush">
+                                @foreach (var r in _incomingReferences)
+                                {
+                                    <a href="/documents/@r.DocumentId" class="list-group-item list-group-item-action py-1 small">
+                                        <code>@r.ReferenceNumber</code> &mdash; @r.Subject
+                                    </a>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
                 @* Timeline Card *@
                 <div class="card mb-3">
                     <div class="card-header">
@@ -533,6 +800,22 @@
     private bool _showReplaceUpload;
     private bool _replacingPage;
 
+    // Linking state
+    private bool _showResponseToSearch;
+    private bool _showReferenceSearch;
+    private bool _showTopicSearch;
+    private string _linkSearchQuery = string.Empty;
+    private string _refSearchQuery = string.Empty;
+    private string _topicSearchQuery = string.Empty;
+    private List<DocumentReferenceDto>? _linkSearchResults;
+    private List<DocumentReferenceDto>? _refSearchResults;
+    private List<Topic>? _topicSearchResults;
+    private List<DocumentReferenceDto> _outgoingReferences = new();
+    private List<DocumentReferenceDto> _incomingReferences = new();
+    private List<Topic> _documentTopics = new();
+    private string? _linkMessage;
+    private bool _linkSuccess;
+
     // Workflow state
     private bool _isAdmin;
     private string _currentUser = "system";
@@ -570,7 +853,20 @@
         }
 
         _document = await DocumentService.GetByIdAsync(Id);
+
+        if (_document != null)
+        {
+            await LoadLinksAndTopicsAsync();
+        }
+
         _loading = false;
+    }
+
+    private async Task LoadLinksAndTopicsAsync()
+    {
+        _outgoingReferences = await DocumentLinkService.GetReferencesAsync(Id);
+        _incomingReferences = await DocumentLinkService.GetReferencedByAsync(Id);
+        _documentTopics = await TopicService.GetDocumentTopicsAsync(Id);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -1040,6 +1336,174 @@
         finally
         {
             _processing = false;
+        }
+    }
+
+    // --- Linking action methods ---
+
+    private async Task SearchForLinking()
+    {
+        if (string.IsNullOrWhiteSpace(_linkSearchQuery)) return;
+        _linkSearchResults = await DocumentLinkService.SearchDocumentsForLinkingAsync(_linkSearchQuery, Id);
+    }
+
+    private async Task OnLinkSearchKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await SearchForLinking();
+    }
+
+    private async Task SetResponseTo(Guid targetId)
+    {
+        _linkMessage = null;
+        try
+        {
+            await DocumentLinkService.SetResponseToAsync(Id, targetId, _currentUser);
+            _document = await DocumentService.GetByIdAsync(Id);
+            await LoadLinksAndTopicsAsync();
+            _showResponseToSearch = false;
+            _linkSearchQuery = string.Empty;
+            _linkSearchResults = null;
+            _linkSuccess = true;
+            _linkMessage = "Response To link set successfully.";
+        }
+        catch (Exception ex)
+        {
+            _linkSuccess = false;
+            _linkMessage = $"Failed to set Response To: {ex.Message}";
+        }
+    }
+
+    private async Task ClearResponseTo()
+    {
+        _linkMessage = null;
+        try
+        {
+            await DocumentLinkService.ClearResponseToAsync(Id, _currentUser);
+            _document = await DocumentService.GetByIdAsync(Id);
+            _linkSuccess = true;
+            _linkMessage = "Response To link removed.";
+        }
+        catch (Exception ex)
+        {
+            _linkSuccess = false;
+            _linkMessage = $"Failed to remove Response To: {ex.Message}";
+        }
+    }
+
+    private void CancelLinkSearch()
+    {
+        _showResponseToSearch = false;
+        _linkSearchQuery = string.Empty;
+        _linkSearchResults = null;
+    }
+
+    private async Task SearchForReference()
+    {
+        if (string.IsNullOrWhiteSpace(_refSearchQuery)) return;
+        _refSearchResults = await DocumentLinkService.SearchDocumentsForLinkingAsync(_refSearchQuery, Id);
+    }
+
+    private async Task OnRefSearchKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await SearchForReference();
+    }
+
+    private async Task AddReference(Guid targetId)
+    {
+        _linkMessage = null;
+        try
+        {
+            await DocumentLinkService.AddReferenceAsync(Id, targetId, _currentUser);
+            _document = await DocumentService.GetByIdAsync(Id);
+            await LoadLinksAndTopicsAsync();
+            _showReferenceSearch = false;
+            _refSearchQuery = string.Empty;
+            _refSearchResults = null;
+            _linkSuccess = true;
+            _linkMessage = "Reference added.";
+        }
+        catch (Exception ex)
+        {
+            _linkSuccess = false;
+            _linkMessage = $"Failed to add reference: {ex.Message}";
+        }
+    }
+
+    private async Task RemoveReference(Guid targetId)
+    {
+        _linkMessage = null;
+        try
+        {
+            await DocumentLinkService.RemoveReferenceAsync(Id, targetId, _currentUser);
+            _document = await DocumentService.GetByIdAsync(Id);
+            await LoadLinksAndTopicsAsync();
+            _linkSuccess = true;
+            _linkMessage = "Reference removed.";
+        }
+        catch (Exception ex)
+        {
+            _linkSuccess = false;
+            _linkMessage = $"Failed to remove reference: {ex.Message}";
+        }
+    }
+
+    private void CancelRefSearch()
+    {
+        _showReferenceSearch = false;
+        _refSearchQuery = string.Empty;
+        _refSearchResults = null;
+    }
+
+    // --- Topic action methods ---
+
+    private async Task SearchTopics()
+    {
+        if (string.IsNullOrWhiteSpace(_topicSearchQuery)) return;
+        var (items, _) = await TopicService.GetListAsync(1, 10, _topicSearchQuery);
+        _topicSearchResults = items;
+    }
+
+    private async Task OnTopicSearchKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await SearchTopics();
+    }
+
+    private async Task AddTopicTag(int topicId)
+    {
+        _linkMessage = null;
+        try
+        {
+            await TopicService.TagDocumentAsync(Id, topicId);
+            _documentTopics = await TopicService.GetDocumentTopicsAsync(Id);
+            _showTopicSearch = false;
+            _topicSearchQuery = string.Empty;
+            _topicSearchResults = null;
+            _linkSuccess = true;
+            _linkMessage = "Topic tag added.";
+        }
+        catch (Exception ex)
+        {
+            _linkSuccess = false;
+            _linkMessage = $"Failed to add topic tag: {ex.Message}";
+        }
+    }
+
+    private async Task RemoveTopicTag(int topicId)
+    {
+        if (_document?.PrimaryTopicId == topicId) return; // Don't remove primary topic
+
+        _linkMessage = null;
+        try
+        {
+            await TopicService.UntagDocumentAsync(Id, topicId);
+            _documentTopics = await TopicService.GetDocumentTopicsAsync(Id);
+            _linkSuccess = true;
+            _linkMessage = "Topic tag removed.";
+        }
+        catch (Exception ex)
+        {
+            _linkSuccess = false;
+            _linkMessage = $"Failed to remove topic tag: {ex.Message}";
         }
     }
 
