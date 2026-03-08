@@ -1,0 +1,349 @@
+@page "/topics/{Id:int}"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.EntityFrameworkCore
+@using EcsFileNet.Server.Data
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject ITopicService TopicService
+@inject EcsFileNetDbContext DbContext
+@inject NavigationManager Navigation
+
+<PageTitle>@(_topic?.Name ?? "Topic") - ECS FileNet</PageTitle>
+
+<div class="container-fluid py-4">
+    @* Back Button *@
+    <button class="btn btn-outline-secondary btn-sm mb-3" @onclick="GoBack">
+        <i class="bi bi-arrow-left me-1"></i> Back to Topics
+    </button>
+
+    @if (_loading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading topic...</p>
+        </div>
+    }
+    else if (_topic == null)
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-exclamation-triangle display-4 text-warning"></i>
+            <h4 class="mt-3">Topic not found</h4>
+            <p class="text-muted">The topic you are looking for does not exist or has been removed.</p>
+            <button class="btn btn-primary" @onclick="GoBack">
+                <i class="bi bi-arrow-left me-1"></i> Back to Topics
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @* Main Content *@
+            <div class="col-lg-8">
+                @* Header Card *@
+                <div class="card mb-4">
+                    <div class="card-body">
+                        @if (_editing)
+                        {
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Name</label>
+                                <input type="text" class="form-control" @bind="_editName" maxlength="500" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Description</label>
+                                <textarea class="form-control" @bind="_editDescription" maxlength="2000" rows="2"></textarea>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-success btn-sm" @onclick="SaveEdit"
+                                        disabled="@(string.IsNullOrWhiteSpace(_editName))">
+                                    <i class="bi bi-check-lg me-1"></i> Save
+                                </button>
+                                <button class="btn btn-outline-secondary btn-sm" @onclick="CancelEdit">Cancel</button>
+                            </div>
+                            @if (!string.IsNullOrEmpty(_errorMessage))
+                            {
+                                <div class="alert alert-danger mt-2 mb-0 py-1 px-2 small">@_errorMessage</div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h3 class="mb-1">@_topic.Name</h3>
+                                    @if (!string.IsNullOrWhiteSpace(_topic.Description))
+                                    {
+                                        <p class="text-muted mb-2">@_topic.Description</p>
+                                    }
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        @if (_topic.AutoCreated)
+                                        {
+                                            <span class="badge bg-warning text-dark">Auto-Created</span>
+                                        }
+                                        <span class="badge bg-info">@_documents.Count document(s)</span>
+                                        <span class="text-muted small">
+                                            Created @_topic.CreatedAt.ToString("yyyy-MM-dd") by @(_topic.CreatedBy ?? "system")
+                                        </span>
+                                    </div>
+                                </div>
+                                <AuthorizeView Roles="Admin">
+                                    <button class="btn btn-outline-primary btn-sm" @onclick="StartEdit">
+                                        <i class="bi bi-pencil me-1"></i> Edit
+                                    </button>
+                                </AuthorizeView>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* Document Timeline *@
+                <h5 class="mb-3">
+                    <i class="bi bi-chat-left-text me-1"></i> Conversation Thread
+                </h5>
+
+                @if (!_documents.Any())
+                {
+                    <div class="text-center py-5">
+                        <i class="bi bi-chat-square display-4 text-muted"></i>
+                        <p class="mt-3 text-muted">No documents in this topic.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="timeline">
+                        @foreach (var doc in _documents)
+                        {
+                            var isResponse = doc.ResponseToId.HasValue && _documentIds.Contains(doc.ResponseToId.Value);
+                            var bgClass = doc.Direction == DocumentDirection.Incoming ? "border-start-primary"
+                                        : doc.Direction == DocumentDirection.Outgoing ? "border-start-success"
+                                        : "border-start-secondary";
+
+                            <div class="card mb-3 @(isResponse ? "ms-4" : "")"
+                                 style="border-left: 4px solid @GetDirectionColor(doc.Direction);">
+                                <div class="card-body py-2 px-3">
+                                    @* Response chain indicator *@
+                                    @if (isResponse)
+                                    {
+                                        var responseTo = _documents.FirstOrDefault(d => d.Id == doc.ResponseToId);
+                                        @if (responseTo != null)
+                                        {
+                                            <div class="text-muted small mb-1">
+                                                <i class="bi bi-reply me-1"></i>
+                                                Response to: <a href="/documents/@responseTo.Id" class="text-decoration-none">@responseTo.ReferenceNumber</a>
+                                            </div>
+                                        }
+                                    }
+
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            @* Direction badge + Reference number *@
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <span class="badge @GetDirectionBadgeClass(doc.Direction)">
+                                                    <i class="bi @GetDirectionIcon(doc.Direction) me-1"></i>@doc.Direction
+                                                </span>
+                                                <a href="/documents/@doc.Id" class="text-decoration-none fw-bold">
+                                                    <code>@doc.ReferenceNumber</code>
+                                                </a>
+                                                <span class="badge @GetStatusBadgeClass(doc.Status)">@doc.Status</span>
+                                                @if (doc.PrimaryTopicId == Id)
+                                                {
+                                                    <span class="badge bg-dark">Primary</span>
+                                                }
+                                            </div>
+
+                                            @* Subject *@
+                                            <div class="fw-semibold mb-1">@doc.Subject</div>
+
+                                            @* Source / Recipient *@
+                                            <div class="text-muted small">
+                                                @if (doc.Direction == DocumentDirection.Incoming)
+                                                {
+                                                    <span>From: @(doc.SourceEntity?.Name ?? doc.SenderName ?? "-")</span>
+                                                }
+                                                else if (doc.Direction == DocumentDirection.Outgoing)
+                                                {
+                                                    <span>To: @(doc.RecipientOrg?.Name ?? doc.RecipientPersonName ?? "-")</span>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        @* Date *@
+                                        <div class="text-muted small text-end text-nowrap">
+                                            <div>@doc.CreatedAt.ToString("yyyy-MM-dd")</div>
+                                            <div>@doc.CreatedBy</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            @* Sidebar *@
+            <div class="col-lg-4">
+                @* Linked Topics *@
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0"><i class="bi bi-link-45deg me-1"></i> Linked Topics</h6>
+                    </div>
+                    <div class="card-body">
+                        @if (_linkedTopics.Any())
+                        {
+                            <ul class="list-unstyled mb-0">
+                                @foreach (var linked in _linkedTopics)
+                                {
+                                    <li class="mb-2">
+                                        <a href="/topics/@linked.Id" class="text-decoration-none">
+                                            <i class="bi bi-tag me-1"></i> @linked.Name
+                                        </a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <p class="text-muted mb-0 small">No linked topics.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
+    private Topic? _topic;
+    private List<Document> _documents = new();
+    private HashSet<Guid> _documentIds = new();
+    private List<Topic> _linkedTopics = new();
+    private bool _loading = true;
+    private string _currentUser = "system";
+
+    // Edit state
+    private bool _editing;
+    private string? _editName;
+    private string? _editDescription;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState != null)
+        {
+            var authState = await AuthState;
+            _currentUser = authState.User.Identity?.Name ?? "system";
+        }
+        await LoadTopic();
+    }
+
+    private async Task LoadTopic()
+    {
+        _loading = true;
+
+        _topic = await TopicService.GetByIdAsync(Id);
+        if (_topic != null)
+        {
+            // Load documents: those with PrimaryTopicId == Id OR tagged with this topic
+            _documents = await DbContext.Documents
+                .Where(d => d.PrimaryTopicId == Id || d.TopicTags.Any(tt => tt.TopicId == Id))
+                .Include(d => d.SourceEntity)
+                .Include(d => d.RecipientOrg)
+                .Include(d => d.ResponseTo)
+                .OrderBy(d => d.CreatedAt)
+                .ToListAsync();
+
+            _documentIds = _documents.Select(d => d.Id).ToHashSet();
+
+            // Load linked topics
+            var linkedTopicIds = _topic.LinkedTopics.Select(lt => lt.LinkedTopicId).ToList();
+            if (linkedTopicIds.Any())
+            {
+                _linkedTopics = await DbContext.Topics
+                    .Where(t => linkedTopicIds.Contains(t.Id))
+                    .OrderBy(t => t.Name)
+                    .ToListAsync();
+            }
+            else
+            {
+                _linkedTopics = new();
+            }
+        }
+
+        _loading = false;
+    }
+
+    private void GoBack() => Navigation.NavigateTo("/topics");
+
+    // ── Edit ────────────────────────────────────────────────────────────
+    private void StartEdit()
+    {
+        _editing = true;
+        _editName = _topic!.Name;
+        _editDescription = _topic.Description;
+        _errorMessage = null;
+    }
+
+    private void CancelEdit()
+    {
+        _editing = false;
+        _errorMessage = null;
+    }
+
+    private async Task SaveEdit()
+    {
+        if (string.IsNullOrWhiteSpace(_editName)) return;
+
+        try
+        {
+            await TopicService.UpdateAsync(Id, _editName.Trim(), _editDescription?.Trim(), _currentUser);
+            _editing = false;
+            _errorMessage = null;
+            await LoadTopic();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+
+    // ── Helpers ─────────────────────────────────────────────────────────
+    private static string GetDirectionColor(DocumentDirection direction) => direction switch
+    {
+        DocumentDirection.Incoming => "#0d6efd",
+        DocumentDirection.Outgoing => "#198754",
+        DocumentDirection.Internal => "#6c757d",
+        _ => "#6c757d"
+    };
+
+    private static string GetDirectionBadgeClass(DocumentDirection direction) => direction switch
+    {
+        DocumentDirection.Incoming => "bg-primary",
+        DocumentDirection.Outgoing => "bg-success",
+        DocumentDirection.Internal => "bg-secondary",
+        _ => "bg-secondary"
+    };
+
+    private static string GetDirectionIcon(DocumentDirection direction) => direction switch
+    {
+        DocumentDirection.Incoming => "bi-arrow-down-circle",
+        DocumentDirection.Outgoing => "bi-arrow-up-circle",
+        DocumentDirection.Internal => "bi-arrow-left-right",
+        _ => "bi-circle"
+    };
+
+    private static string GetStatusBadgeClass(DocumentStatus status) => status switch
+    {
+        DocumentStatus.Registered => "bg-info",
+        DocumentStatus.Draft => "bg-secondary",
+        DocumentStatus.Approved => "bg-success",
+        DocumentStatus.Rejected => "bg-danger",
+        DocumentStatus.Sent => "bg-primary",
+        _ => "bg-secondary"
+    };
+}
