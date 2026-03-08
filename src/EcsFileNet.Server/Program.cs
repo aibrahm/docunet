@@ -122,6 +122,17 @@ using (var scope = app.Services.CreateScope())
     // Enable WAL mode for better concurrent read performance
     await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;");
 
+    // Schema patches — add columns that EnsureCreated won't add to existing tables
+    var patches = new[]
+    {
+        "ALTER TABLE Topics ADD COLUMN CreatedBy TEXT;",
+    };
+    foreach (var patch in patches)
+    {
+        try { await db.Database.ExecuteSqlRawAsync(patch); }
+        catch (Microsoft.Data.Sqlite.SqliteException) { /* column already exists, ignore */ }
+    }
+
     // Seed roles
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     string[] roles = { "Admin", "Clerk" };
