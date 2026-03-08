@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-03-06)
 
 **Core value:** Enable clerks to register, track, and route government correspondence reliably — with barcode stamping, admin review workflows, conversation threading, deadline tracking, and full audit trails
-**Current focus:** Phase 4 — PDF Operations (complete)
+**Current focus:** Phase 5 — Document Workflow (complete)
 
 ## Current Position
 
-Phase: 4 of 10 (PDF Operations)
-Plan: 3 of 3 in current phase
+Phase: 5 of 10 (Document Workflow)
+Plan: 2 of 2 in current phase
 Status: Phase complete
-Last activity: 2026-03-07 — Phase 4 complete (3 plans executed via sequential subagents)
+Last activity: 2026-03-07 — Phase 5 complete (2 plans executed via sequential subagents)
 
-Progress: ██████░░░░ 44%
+Progress: ████████░░ 52%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
+- Total plans completed: 13
 - Average duration: ~5 min
-- Total execution time: ~53 min
+- Total execution time: ~97 min
 
 **By Phase:**
 
@@ -31,9 +31,10 @@ Progress: ██████░░░░ 44%
 | 2. Authentication & Authorization | 2/2 | ~10 min | ~5 min |
 | 3. Document Registration | 3/3 | ~7 min | ~2 min |
 | 4. PDF Operations | 3/3 | ~13 min | ~4 min |
+| 5. Document Workflow | 2/2 | ~44 min | ~22 min |
 
 **Recent Trend:**
-- Last 5 plans: 03-02, 03-03, 04-01, 04-02, 04-03
+- Last 5 plans: 04-01, 04-02, 04-03, 05-01, 05-02
 - Trend: Stable
 
 ## Accumulated Context
@@ -84,6 +85,16 @@ Progress: ██████░░░░ 44%
 - Print page 1 opens extracted page in new tab
 - Full incoming workflow: register → upload → view → stamp barcode → print → re-scan
 
+### Phase 5 Results
+
+- Outgoing registration file-optional (drafts = metadata only, file uploaded after approval)
+- Workflow service methods: ApproveAsync, RejectAsync, ResubmitAsync, MarkAsSentAsync, GetPendingReviewAsync
+- Status transitions: Draft → Approved → Sent, with rejection loop (Draft/Approved → Rejected → Draft)
+- Admin review queue at /admin/review with FIFO ordering and nav badge
+- Document detail page: approve/reject buttons (Admin), resubmit (Clerk), file upload + mark-as-sent form
+- Color-coded status badges, enhanced timeline with OldValue → NewValue display
+- All workflow actions create audit trail TimelineEntries
+
 ### Deferred Issues
 
 None yet.
@@ -95,5 +106,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-03-07
-Stopped at: Phase 4 complete, ready for Phase 5
+Stopped at: Phase 5 complete, ready for Phase 6
 Resume file: None

@@ -14,7 +14,7 @@ None
 - [x] **Phase 2: Authentication & Authorization** - ASP.NET Identity, cookie auth, roles, confidentiality access control
 - [ ] **Phase 3: Document Registration** - Incoming document form, file upload, ref number + barcode generation
 - [x] **Phase 4: PDF Operations** - PDF.js viewer, barcode drag-to-place, page 1 replacement, PDFSharp integration
-- [ ] **Phase 5: Document Workflow** - Outgoing flow (Draft/Approved/Sent), admin review, status transitions, timeline
+- [x] **Phase 5: Document Workflow** - Outgoing flow (Draft/Approved/Sent), admin review, status transitions, timeline
 - [ ] **Phase 6: Topics & Links** - Topics auto-threading, Response To / References links, topic timeline
 - [ ] **Phase 7: Search & Filtering** - Global search, document list filters, barcode/ref quick lookup
 - [ ] **Phase 8: Notifications & Deadlines** - Urgency deadlines, overdue detection, admin reminders, dashboard alerts
@@ -74,9 +74,8 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 05-01: Outgoing document registration (draft metadata, no file yet)
-- [ ] 05-02: Admin approval flow, status transitions (Draft/Approved/Sent)
-- [ ] 05-03: Document timeline (chronological events with OldValue/NewValue audit trail)
+- [x] 05-01: Workflow backend — file-optional outgoing registration, workflow service methods + API endpoints
+- [x] 05-02: Workflow UI — admin review queue page, workflow actions on document detail
 
 ### Phase 6: Topics & Links
 **Goal**: Topics system — auto-created from first letter, auto-threaded replies, manual tagging, topic timeline view. Two link types: Response To (single) and References (multiple)
@@ -143,7 +142,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 2. Authentication & Authorization | 2/2 | Complete | 2026-03-06 |
 | 3. Document Registration | 3/3 | Complete | 2026-03-07 |
 | 4. PDF Operations | 3/3 | Complete | 2026-03-07 |
-| 5. Document Workflow | 0/3 | Not started | - |
+| 5. Document Workflow | 2/2 | Complete | 2026-03-07 |
 | 6. Topics & Links | 0/3 | Not started | - |
 | 7. Search & Filtering | 0/2 | Not started | - |
 | 8. Notifications & Deadlines | 0/2 | Not started | - |
