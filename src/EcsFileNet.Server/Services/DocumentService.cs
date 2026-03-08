@@ -278,6 +278,177 @@ public class DocumentService : IDocumentService
         await _db.SaveChangesAsync();
     }
 
+    // --- Workflow methods ---
+
+    /// <inheritdoc />
+    public async Task<Document> ApproveAsync(Guid documentId, string? comment, string userId)
+    {
+        var document = await _db.Documents.FindAsync(documentId)
+            ?? throw new KeyNotFoundException($"Document with ID {documentId} not found.");
+
+        if (document.Direction == DocumentDirection.Incoming)
+            throw new InvalidOperationException("Incoming documents do not go through the approval workflow.");
+
+        if (document.Status != DocumentStatus.Draft)
+            throw new InvalidOperationException($"Only Draft documents can be approved. Current status: {document.Status}.");
+
+        var oldStatus = document.Status.ToString();
+        document.Status = DocumentStatus.Approved;
+        document.UpdatedAt = DateTime.UtcNow;
+        document.UpdatedBy = userId;
+
+        // Status change timeline entry
+        _db.TimelineEntries.Add(new TimelineEntry
+        {
+            DocumentId = documentId,
+            EntryType = TimelineEntryType.StatusChanged,
+            Content = string.IsNullOrWhiteSpace(comment) ? "Document approved" : $"Document approved: {comment}",
+            OldValue = oldStatus,
+            NewValue = "Approved",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = userId
+        });
+
+        // If comment provided, also create AdminAction entry
+        if (!string.IsNullOrWhiteSpace(comment))
+        {
+            _db.TimelineEntries.Add(new TimelineEntry
+            {
+                DocumentId = documentId,
+                EntryType = TimelineEntryType.AdminAction,
+                Content = comment,
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = userId
+            });
+        }
+
+        await _db.SaveChangesAsync();
+        return (await GetByIdAsync(documentId))!;
+    }
+
+    /// <inheritdoc />
+    public async Task<Document> RejectAsync(Guid documentId, string comment, string userId)
+    {
+        var document = await _db.Documents.FindAsync(documentId)
+            ?? throw new KeyNotFoundException($"Document with ID {documentId} not found.");
+
+        if (document.Direction == DocumentDirection.Incoming)
+            throw new InvalidOperationException("Incoming documents do not go through the rejection workflow.");
+
+        if (document.Status != DocumentStatus.Draft && document.Status != DocumentStatus.Approved)
+            throw new InvalidOperationException($"Only Draft or Approved documents can be rejected. Current status: {document.Status}.");
+
+        var oldStatus = document.Status.ToString();
+        document.Status = DocumentStatus.Rejected;
+        document.UpdatedAt = DateTime.UtcNow;
+        document.UpdatedBy = userId;
+
+        _db.TimelineEntries.Add(new TimelineEntry
+        {
+            DocumentId = documentId,
+            EntryType = TimelineEntryType.StatusChanged,
+            Content = $"Document rejected: {comment}",
+            OldValue = oldStatus,
+            NewValue = "Rejected",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = userId
+        });
+
+        await _db.SaveChangesAsync();
+        return (await GetByIdAsync(documentId))!;
+    }
+
+    /// <inheritdoc />
+    public async Task<Document> ResubmitAsync(Guid documentId, string userId)
+    {
+        var document = await _db.Documents.FindAsync(documentId)
+            ?? throw new KeyNotFoundException($"Document with ID {documentId} not found.");
+
+        if (document.Status != DocumentStatus.Rejected)
+            throw new InvalidOperationException($"Only Rejected documents can be resubmitted. Current status: {document.Status}.");
+
+        document.Status = DocumentStatus.Draft;
+        document.UpdatedAt = DateTime.UtcNow;
+        document.UpdatedBy = userId;
+
+        _db.TimelineEntries.Add(new TimelineEntry
+        {
+            DocumentId = documentId,
+            EntryType = TimelineEntryType.StatusChanged,
+            Content = "Document resubmitted for review",
+            OldValue = "Rejected",
+            NewValue = "Draft",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = userId
+        });
+
+        await _db.SaveChangesAsync();
+        return (await GetByIdAsync(documentId))!;
+    }
+
+    /// <inheritdoc />
+    public async Task<Document> MarkAsSentAsync(Guid documentId, DateTime? sentDate, string? deliveryMethod, string? notes, string userId)
+    {
+        var document = await _db.Documents.FindAsync(documentId)
+            ?? throw new KeyNotFoundException($"Document with ID {documentId} not found.");
+
+        if (document.Status != DocumentStatus.Approved)
+            throw new InvalidOperationException($"Only Approved documents can be marked as sent. Current status: {document.Status}.");
+
+        document.Status = DocumentStatus.Sent;
+        document.UpdatedAt = DateTime.UtcNow;
+        document.UpdatedBy = userId;
+
+        // Build descriptive content
+        var actualSentDate = sentDate ?? DateTime.UtcNow;
+        var details = new List<string> { $"Document sent on {actualSentDate:yyyy-MM-dd}" };
+        if (!string.IsNullOrWhiteSpace(deliveryMethod))
+            details.Add($"via {deliveryMethod}");
+        if (!string.IsNullOrWhiteSpace(notes))
+            details.Add(notes);
+
+        _db.TimelineEntries.Add(new TimelineEntry
+        {
+            DocumentId = documentId,
+            EntryType = TimelineEntryType.StatusChanged,
+            Content = string.Join(". ", details),
+            OldValue = "Approved",
+            NewValue = "Sent",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = userId
+        });
+
+        await _db.SaveChangesAsync();
+        return (await GetByIdAsync(documentId))!;
+    }
+
+    /// <inheritdoc />
+    public async Task<(List<Document> Items, int TotalCount)> GetPendingReviewAsync(int page, int pageSize)
+    {
+        var user = _httpContext.HttpContext?.User;
+
+        var query = _db.Documents
+            .Include(d => d.Category)
+            .Include(d => d.SourceEntity)
+            .Where(d => d.Status == DocumentStatus.Draft && d.Direction != DocumentDirection.Incoming)
+            .AsQueryable();
+
+        if (user != null)
+        {
+            query = _confidentiality.FilterByConfidentiality(query, user);
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .OrderBy(d => d.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (items, totalCount);
+    }
+
     /// <summary>
     /// Generates the next reference number for the given direction and year.
     /// Format: ####/و/YYYY (incoming), ####/ص/YYYY (outgoing), ####/د/YYYY (internal)

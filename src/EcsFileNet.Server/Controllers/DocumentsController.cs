@@ -329,6 +329,146 @@ public class DocumentsController : ControllerBase
     }
 
     /// <summary>
+    /// Approves a Draft outgoing document (Admin only).
+    /// </summary>
+    [HttpPost("{id:guid}/approve")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(DocumentDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DocumentDto>> Approve(Guid id, [FromBody] ApproveDocumentRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        try
+        {
+            var userId = User.Identity?.Name ?? "system";
+            var result = await _documentService.ApproveAsync(id, request.Comment, userId);
+            return Ok(DocumentDto.FromEntity(result));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Rejects a Draft or Approved outgoing document (Admin only).
+    /// </summary>
+    [HttpPost("{id:guid}/reject")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(DocumentDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DocumentDto>> Reject(Guid id, [FromBody] RejectDocumentRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        try
+        {
+            var userId = User.Identity?.Name ?? "system";
+            var result = await _documentService.RejectAsync(id, request.Comment, userId);
+            return Ok(DocumentDto.FromEntity(result));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Resubmits a Rejected document back to Draft for review.
+    /// </summary>
+    [HttpPost("{id:guid}/resubmit")]
+    [Authorize]
+    [ProducesResponseType(typeof(DocumentDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DocumentDto>> Resubmit(Guid id)
+    {
+        try
+        {
+            var userId = User.Identity?.Name ?? "system";
+            var result = await _documentService.ResubmitAsync(id, userId);
+            return Ok(DocumentDto.FromEntity(result));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Marks an Approved document as Sent with optional delivery details.
+    /// </summary>
+    [HttpPost("{id:guid}/send")]
+    [Authorize]
+    [ProducesResponseType(typeof(DocumentDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DocumentDto>> MarkAsSent(Guid id, [FromBody] MarkAsSentRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        try
+        {
+            var userId = User.Identity?.Name ?? "system";
+            var result = await _documentService.MarkAsSentAsync(id, request.SentDate, request.DeliveryMethod, request.Notes, userId);
+            return Ok(DocumentDto.FromEntity(result));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Gets documents pending admin review (Draft outgoing/internal documents).
+    /// </summary>
+    [HttpGet("pending-review")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(DocumentListResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<DocumentListResponse>> GetPendingReview(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 20;
+        if (pageSize > 100) pageSize = 100;
+
+        var (items, totalCount) = await _documentService.GetPendingReviewAsync(page, pageSize);
+
+        var response = new DocumentListResponse
+        {
+            Items = items.Select(DocumentDto.FromEntity).ToList(),
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize
+        };
+
+        return Ok(response);
+    }
+
+    /// <summary>
     /// Deletes a document (Admin only).
     /// </summary>
     [HttpDelete("{id:guid}")]

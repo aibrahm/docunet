@@ -49,4 +49,31 @@ public interface IDocumentService
     /// Deletes a document and its associated files.
     /// </summary>
     Task DeleteAsync(Guid id);
+
+    // --- Workflow methods ---
+
+    /// <summary>
+    /// Approves a Draft outgoing document. Sets status to Approved with timeline entry.
+    /// </summary>
+    Task<Document> ApproveAsync(Guid documentId, string? comment, string userId);
+
+    /// <summary>
+    /// Rejects a Draft or Approved outgoing document. Sets status to Rejected with timeline entry.
+    /// </summary>
+    Task<Document> RejectAsync(Guid documentId, string comment, string userId);
+
+    /// <summary>
+    /// Resubmits a Rejected document back to Draft for another review cycle.
+    /// </summary>
+    Task<Document> ResubmitAsync(Guid documentId, string userId);
+
+    /// <summary>
+    /// Marks an Approved document as Sent with optional delivery details.
+    /// </summary>
+    Task<Document> MarkAsSentAsync(Guid documentId, DateTime? sentDate, string? deliveryMethod, string? notes, string userId);
+
+    /// <summary>
+    /// Gets documents pending admin review (Draft outgoing/internal, ordered oldest first).
+    /// </summary>
+    Task<(List<Document> Items, int TotalCount)> GetPendingReviewAsync(int page, int pageSize);
 }
