@@ -167,8 +167,21 @@
             <h6 class="text-muted mb-3">File Attachment</h6>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label">PDF Document</label>
+                    <label class="form-label">
+                        PDF Document
+                        @if (_direction == DocumentDirection.Incoming)
+                        {
+                            <span class="text-danger">*</span>
+                        }
+                    </label>
                     <InputFile class="form-control" accept=".pdf" OnChange="OnFileSelected" />
+                    @if (_direction != DocumentDirection.Incoming)
+                    {
+                        <div class="form-text text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            File can be uploaded after approval.
+                        </div>
+                    }
                     @if (_selectedFile != null)
                     {
                         <div class="mt-2 text-success">
@@ -268,6 +281,12 @@
         if (_urgency == UrgencyLevel.Custom && (!_customDays.HasValue || _customDays.Value <= 0))
         {
             SetMessage("Custom days must be provided and greater than 0 when urgency is Custom.", true);
+            return;
+        }
+
+        if (_direction == DocumentDirection.Incoming && _selectedFile == null)
+        {
+            SetMessage("A PDF file is required for incoming documents.", true);
             return;
         }
 
