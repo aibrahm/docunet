@@ -104,10 +104,10 @@ builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddSingleton<IBarcodeService, BarcodeService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
 builder.Services.AddScoped<ITopicService, TopicService>();
+builder.Services.AddScoped<IDocumentLinkService, DocumentLinkService>();
 
 // TODO: Phase 5 — Re-add IWorkflowService, IDeadlineService
 // TODO: Phase 5 — Re-add ISearchService, IAnalyticsService
-// TODO: Phase 6 — Re-add IDocumentLinkingService
 // TODO: Phase 7 — Re-add IOcrService, ITextExtractionService
 // TODO: Phase 8 — Re-add IBackupService, IAuditService
 

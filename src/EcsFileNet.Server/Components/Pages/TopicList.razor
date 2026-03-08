@@ -1,0 +1,415 @@
+@page "/topics"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject ITopicService TopicService
+@inject NavigationManager Navigation
+
+<PageTitle>Topics - ECS FileNet</PageTitle>
+
+<div class="container-fluid py-4">
+    @* Header *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                Topics <span class="text-muted fs-6">(مواضيع)</span>
+                <span class="badge bg-secondary ms-2">@_totalCount</span>
+            </h2>
+        </div>
+        <AuthorizeView Roles="Admin">
+            @if (!_showCreateForm)
+            {
+                <button class="btn btn-primary" @onclick="ShowCreateForm">
+                    <i class="bi bi-plus-lg me-1"></i> New Topic
+                </button>
+            }
+        </AuthorizeView>
+    </div>
+
+    @* Search Bar *@
+    <div class="input-group mb-3" style="max-width: 400px;">
+        <input type="text" class="form-control" placeholder="Search topics by name..."
+               @bind="_searchQuery" @bind:event="oninput" @onkeydown="HandleSearchKeyDown" />
+        <button class="btn btn-outline-secondary" @onclick="Search">
+            <i class="bi bi-search"></i> Search
+        </button>
+        @if (!string.IsNullOrWhiteSpace(_searchQuery))
+        {
+            <button class="btn btn-outline-danger" @onclick="ClearSearch">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        }
+    </div>
+
+    @* Success / Error Messages *@
+    @if (!string.IsNullOrEmpty(_successMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @_successMessage
+            <button type="button" class="btn-close" @onclick="() => _successMessage = null"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(_errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @_errorMessage
+            <button type="button" class="btn-close" @onclick="() => _errorMessage = null"></button>
+        </div>
+    }
+
+    @* Inline Create Form *@
+    @if (_showCreateForm)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6 class="card-title mb-3">Create New Topic</h6>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label">Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" @bind="_newName" maxlength="500"
+                               placeholder="Topic name" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" @bind="_newDescription" maxlength="2000"
+                                  rows="1" placeholder="Optional description"></textarea>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end gap-2">
+                        <button class="btn btn-success" @onclick="CreateTopic" disabled="@(string.IsNullOrWhiteSpace(_newName))">
+                            <i class="bi bi-check-lg"></i> Save
+                        </button>
+                        <button class="btn btn-outline-secondary" @onclick="CancelCreate">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (_loading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading topics...</p>
+        </div>
+    }
+    else if (_topics == null || !_topics.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-tags display-4 text-muted"></i>
+            <p class="mt-3 text-muted">No topics found.</p>
+        </div>
+    }
+    else
+    {
+        @* Topics Table *@
+        <div class="card">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Documents</th>
+                            <th>Auto-Created</th>
+                            <th>Created Date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var topic in _topics)
+                        {
+                            @if (_editingTopicId == topic.Id)
+                            {
+                                @* Inline Edit Mode *@
+                                <tr>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm"
+                                               @bind="_editName" maxlength="500" />
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control form-control-sm"
+                                               @bind="_editDescription" maxlength="2000" />
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">@topic.DocumentTags.Count</span>
+                                    </td>
+                                    <td>
+                                        @if (topic.AutoCreated)
+                                        {
+                                            <span class="badge bg-warning text-dark">Auto</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-dark border">Manual</span>
+                                        }
+                                    </td>
+                                    <td>@topic.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-success btn-sm me-1" @onclick="() => SaveEdit(topic.Id)"
+                                                disabled="@(string.IsNullOrWhiteSpace(_editName))">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" @onclick="CancelEdit">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @* Normal Row *@
+                                <tr style="cursor: pointer" @onclick="() => NavigateToDetail(topic.Id)">
+                                    <td><strong>@topic.Name</strong></td>
+                                    <td class="text-muted">@TruncateDescription(topic.Description)</td>
+                                    <td>
+                                        <span class="badge bg-info">@topic.DocumentTags.Count</span>
+                                    </td>
+                                    <td>
+                                        @if (topic.AutoCreated)
+                                        {
+                                            <span class="badge bg-warning text-dark">Auto</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-light text-dark border">Manual</span>
+                                        }
+                                    </td>
+                                    <td>@topic.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                    <td class="text-end" @onclick:stopPropagation="true">
+                                        <AuthorizeView Roles="Admin">
+                                            <button class="btn btn-outline-primary btn-sm me-1"
+                                                    @onclick="() => StartEdit(topic)"
+                                                    title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-sm"
+                                                    @onclick="() => DeleteTopic(topic)"
+                                                    disabled="@(topic.DocumentTags.Count > 0)"
+                                                    title="@(topic.DocumentTags.Count > 0 ? "Cannot delete: has tagged documents" : "Delete")">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </AuthorizeView>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @* Pagination *@
+        @if (_totalCount > _pageSize)
+        {
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="text-muted small">
+                    Showing @((_currentPage - 1) * _pageSize + 1)-@Math.Min(_currentPage * _pageSize, _totalCount) of @_totalCount topics
+                </span>
+                <div class="btn-group">
+                    <button class="btn btn-outline-secondary btn-sm" disabled="@(_currentPage <= 1)"
+                            @onclick="PreviousPage">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm disabled">
+                        Page @_currentPage of @TotalPages
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" disabled="@(_currentPage >= TotalPages)"
+                            @onclick="NextPage">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private List<Topic>? _topics;
+    private bool _loading = true;
+    private int _currentPage = 1;
+    private int _pageSize = 20;
+    private int _totalCount;
+    private string? _searchQuery;
+    private string? _activeSearch;
+
+    // Create form
+    private bool _showCreateForm;
+    private string? _newName;
+    private string? _newDescription;
+
+    // Edit form
+    private int? _editingTopicId;
+    private string? _editName;
+    private string? _editDescription;
+
+    // Messages
+    private string? _successMessage;
+    private string? _errorMessage;
+
+    // Auth
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+    private string _currentUser = "system";
+
+    private int TotalPages => _totalCount == 0 ? 1 : (int)Math.Ceiling((double)_totalCount / _pageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState != null)
+        {
+            var authState = await AuthState;
+            _currentUser = authState.User.Identity?.Name ?? "system";
+        }
+        await LoadTopics();
+    }
+
+    private async Task LoadTopics()
+    {
+        _loading = true;
+        var (items, total) = await TopicService.GetListAsync(_currentPage, _pageSize, _activeSearch);
+        _topics = items;
+        _totalCount = total;
+        _loading = false;
+    }
+
+    private async Task Search()
+    {
+        _activeSearch = _searchQuery;
+        _currentPage = 1;
+        await LoadTopics();
+    }
+
+    private async Task ClearSearch()
+    {
+        _searchQuery = null;
+        _activeSearch = null;
+        _currentPage = 1;
+        await LoadTopics();
+    }
+
+    private async Task HandleSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await Search();
+    }
+
+    private async Task PreviousPage()
+    {
+        if (_currentPage > 1)
+        {
+            _currentPage--;
+            await LoadTopics();
+        }
+    }
+
+    private async Task NextPage()
+    {
+        if (_currentPage < TotalPages)
+        {
+            _currentPage++;
+            await LoadTopics();
+        }
+    }
+
+    private void NavigateToDetail(int id)
+    {
+        Navigation.NavigateTo($"/topics/{id}");
+    }
+
+    // ── Create ──────────────────────────────────────────────────────────
+    private void ShowCreateForm()
+    {
+        _showCreateForm = true;
+        _newName = null;
+        _newDescription = null;
+        _errorMessage = null;
+    }
+
+    private void CancelCreate()
+    {
+        _showCreateForm = false;
+        _newName = null;
+        _newDescription = null;
+    }
+
+    private async Task CreateTopic()
+    {
+        if (string.IsNullOrWhiteSpace(_newName)) return;
+
+        try
+        {
+            await TopicService.CreateAsync(_newName.Trim(), _newDescription?.Trim(), _currentUser);
+            _showCreateForm = false;
+            _newName = null;
+            _newDescription = null;
+            _successMessage = "Topic created successfully.";
+            _errorMessage = null;
+            await LoadTopics();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+
+    // ── Edit ────────────────────────────────────────────────────────────
+    private void StartEdit(Topic topic)
+    {
+        _editingTopicId = topic.Id;
+        _editName = topic.Name;
+        _editDescription = topic.Description;
+        _errorMessage = null;
+    }
+
+    private void CancelEdit()
+    {
+        _editingTopicId = null;
+        _editName = null;
+        _editDescription = null;
+    }
+
+    private async Task SaveEdit(int topicId)
+    {
+        if (string.IsNullOrWhiteSpace(_editName)) return;
+
+        try
+        {
+            await TopicService.UpdateAsync(topicId, _editName.Trim(), _editDescription?.Trim(), _currentUser);
+            _editingTopicId = null;
+            _successMessage = "Topic updated successfully.";
+            _errorMessage = null;
+            await LoadTopics();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+
+    // ── Delete ──────────────────────────────────────────────────────────
+    private async Task DeleteTopic(Topic topic)
+    {
+        try
+        {
+            await TopicService.DeleteAsync(topic.Id);
+            _successMessage = $"Topic '{topic.Name}' deleted.";
+            _errorMessage = null;
+            await LoadTopics();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+    }
+
+    // ── Helpers ─────────────────────────────────────────────────────────
+    private static string TruncateDescription(string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description)) return "-";
+        return description.Length > 100 ? description[..100] + "..." : description;
+    }
+}

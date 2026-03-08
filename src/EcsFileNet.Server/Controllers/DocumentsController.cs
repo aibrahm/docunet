@@ -18,13 +18,15 @@ public class DocumentsController : ControllerBase
     private readonly IBarcodeService _barcodeService;
     private readonly IFileStorageService _fileStorageService;
     private readonly IPdfService _pdfService;
+    private readonly IDocumentLinkService _documentLinkService;
 
-    public DocumentsController(IDocumentService documentService, IBarcodeService barcodeService, IFileStorageService fileStorageService, IPdfService pdfService)
+    public DocumentsController(IDocumentService documentService, IBarcodeService barcodeService, IFileStorageService fileStorageService, IPdfService pdfService, IDocumentLinkService documentLinkService)
     {
         _documentService = documentService;
         _barcodeService = barcodeService;
         _fileStorageService = fileStorageService;
         _pdfService = pdfService;
+        _documentLinkService = documentLinkService;
     }
 
     /// <summary>
@@ -466,6 +468,130 @@ public class DocumentsController : ControllerBase
         };
 
         return Ok(response);
+    }
+
+    // ── Document Linking Endpoints ──────────────────────────────────────
+
+    /// <summary>
+    /// Sets the Response To link for a document (reply-to another document).
+    /// Auto-threads into the target's primary topic.
+    /// </summary>
+    [HttpPost("{id:guid}/response-to")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetResponseTo(Guid id, [FromBody] LinkDocumentRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        try
+        {
+            var userId = User.Identity?.Name ?? "system";
+            await _documentLinkService.SetResponseToAsync(id, request.TargetDocumentId, userId);
+            return Ok();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Clears the Response To link for a document.
+    /// </summary>
+    [HttpDelete("{id:guid}/response-to")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ClearResponseTo(Guid id)
+    {
+        try
+        {
+            var userId = User.Identity?.Name ?? "system";
+            await _documentLinkService.ClearResponseToAsync(id, userId);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    /// <summary>
+    /// Adds a reference from this document to another.
+    /// </summary>
+    [HttpPost("{id:guid}/references")]
+    [ProducesResponseType(typeof(DocumentReferenceDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<DocumentReferenceDto>> AddReference(Guid id, [FromBody] LinkDocumentRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        try
+        {
+            var userId = User.Identity?.Name ?? "system";
+            var result = await _documentLinkService.AddReferenceAsync(id, request.TargetDocumentId, userId);
+            return Created("", result);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Removes a reference from this document to another.
+    /// </summary>
+    [HttpDelete("{id:guid}/references/{targetId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RemoveReference(Guid id, Guid targetId)
+    {
+        try
+        {
+            var userId = User.Identity?.Name ?? "system";
+            await _documentLinkService.RemoveReferenceAsync(id, targetId, userId);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    /// <summary>
+    /// Gets outgoing and incoming references for a document.
+    /// </summary>
+    [HttpGet("{id:guid}/references")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetReferences(Guid id)
+    {
+        var outgoing = await _documentLinkService.GetReferencesAsync(id);
+        var incoming = await _documentLinkService.GetReferencedByAsync(id);
+        return Ok(new { outgoing, incoming });
+    }
+
+    /// <summary>
+    /// Searches documents for linking by reference number, barcode, or subject.
+    /// </summary>
+    [HttpGet("search-for-linking")]
+    [ProducesResponseType(typeof(List<DocumentReferenceDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<DocumentReferenceDto>>> SearchForLinking(
+        [FromQuery] string query,
+        [FromQuery] Guid excludeId)
+    {
+        var results = await _documentLinkService.SearchDocumentsForLinkingAsync(query, excludeId);
+        return Ok(results);
     }
 
     /// <summary>
