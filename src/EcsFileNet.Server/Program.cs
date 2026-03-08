@@ -103,6 +103,7 @@ builder.Services.AddScoped<IConfidentialityService, ConfidentialityService>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddSingleton<IBarcodeService, BarcodeService>();
 builder.Services.AddScoped<IPdfService, PdfService>();
+builder.Services.AddScoped<ITopicService, TopicService>();
 
 // TODO: Phase 5 — Re-add IWorkflowService, IDeadlineService
 // TODO: Phase 5 — Re-add ISearchService, IAnalyticsService
@@ -142,6 +143,19 @@ using (var scope = app.Services.CreateScope())
         };
         await userManager.CreateAsync(admin, "admin");
         await userManager.AddToRolesAsync(admin, new[] { "Admin", "Clerk" });
+    }
+
+    // Seed default clerk user
+    if (await userManager.FindByNameAsync("clerk") == null)
+    {
+        var clerk = new ApplicationUser
+        {
+            UserName = "clerk",
+            DisplayName = "Clerk User",
+            IsActive = true
+        };
+        await userManager.CreateAsync(clerk, "clerk");
+        await userManager.AddToRoleAsync(clerk, "Clerk");
     }
 
     // Seed default categories if empty

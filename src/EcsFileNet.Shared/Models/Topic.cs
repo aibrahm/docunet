@@ -21,6 +21,8 @@ public class Topic
 
     public DateTime CreatedAt { get; set; }
 
+    public string? CreatedBy { get; set; }
+
     // Navigation properties
 
     public ICollection<DocumentTopicTag> DocumentTags { get; set; } = new List<DocumentTopicTag>();

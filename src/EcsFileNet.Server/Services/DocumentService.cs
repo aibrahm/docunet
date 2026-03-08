@@ -15,17 +15,20 @@ public class DocumentService : IDocumentService
     private readonly IFileStorageService _fileStorage;
     private readonly IConfidentialityService _confidentiality;
     private readonly IHttpContextAccessor _httpContext;
+    private readonly ITopicService _topicService;
 
     public DocumentService(
         EcsFileNetDbContext db,
         IFileStorageService fileStorage,
         IConfidentialityService confidentiality,
-        IHttpContextAccessor httpContext)
+        IHttpContextAccessor httpContext,
+        ITopicService topicService)
     {
         _db = db;
         _fileStorage = fileStorage;
         _confidentiality = confidentiality;
         _httpContext = httpContext;
+        _topicService = topicService;
     }
 
     /// <inheritdoc />
@@ -107,6 +110,16 @@ public class DocumentService : IDocumentService
 
             _db.TimelineEntries.Add(timelineEntry);
             await _db.SaveChangesAsync();
+
+            // 12. Auto-create topic from document subject
+            if (!string.IsNullOrWhiteSpace(document.Subject))
+            {
+                var topic = await _topicService.GetOrCreateFromSubjectAsync(document.Subject, createdBy);
+                document.PrimaryTopicId = topic.Id;
+                await _db.SaveChangesAsync();
+
+                await _topicService.TagDocumentAsync(document.Id, topic.Id);
+            }
 
             await transaction.CommitAsync();
 
