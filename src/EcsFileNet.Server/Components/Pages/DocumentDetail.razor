@@ -12,6 +12,7 @@
 @inject IHttpContextAccessor HttpContextAccessor
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@using Microsoft.AspNetCore.Components.Authorization
 
 <PageTitle>@(_document?.Subject ?? "Document") - ECS FileNet</PageTitle>
 
@@ -219,6 +220,160 @@
                     </div>
                 }
 
+                @* Workflow Action Feedback *@
+                @if (!string.IsNullOrEmpty(_workflowMessage))
+                {
+                    <div class="alert @(_workflowSuccess ? "alert-success" : "alert-danger") mb-3" role="alert">
+                        <i class="bi @(_workflowSuccess ? "bi-check-circle" : "bi-exclamation-triangle") me-1"></i>
+                        @_workflowMessage
+                    </div>
+                }
+
+                @* Workflow Actions — Approve/Reject (Admin only, Draft outgoing/internal) *@
+                @if (_isAdmin && IsOutgoingOrInternal() && _document.Status == DocumentStatus.Draft)
+                {
+                    <div class="card mb-3 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0"><i class="bi bi-shield-check me-1"></i> Admin Review</h6>
+                        </div>
+                        <div class="card-body">
+                            @if (!_showRejectForm)
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted">Comment (optional)</label>
+                                    <input type="text" class="form-control form-control-sm" @bind="_approveComment"
+                                           placeholder="Optional approval comment..." disabled="@_processing" />
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-success" @onclick="ApproveDocument" disabled="@_processing">
+                                        @if (_processing)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-1"></span>
+                                        }
+                                        <i class="bi bi-check-lg me-1"></i> Approve
+                                    </button>
+                                    <button class="btn btn-danger" @onclick="ShowRejectForm" disabled="@_processing">
+                                        <i class="bi bi-x-lg me-1"></i> Reject
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Rejection Reason <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" rows="3" @bind="_rejectComment"
+                                              placeholder="Explain why this document is being rejected..."
+                                              disabled="@_processing"></textarea>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-danger" @onclick="RejectDocument" disabled="@(_processing || string.IsNullOrWhiteSpace(_rejectComment))">
+                                        @if (_processing)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-1"></span>
+                                        }
+                                        <i class="bi bi-x-lg me-1"></i> Confirm Rejection
+                                    </button>
+                                    <button class="btn btn-outline-secondary" @onclick="HideRejectForm" disabled="@_processing">
+                                        Cancel
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @* Resubmit (when Rejected) *@
+                @if (_document.Status == DocumentStatus.Rejected && IsOutgoingOrInternal())
+                {
+                    <div class="card mb-3 border-warning">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0"><i class="bi bi-arrow-counterclockwise me-1"></i> Document Rejected</h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small mb-3">
+                                This document was rejected. You can resubmit it for another review after making corrections.
+                            </p>
+                            <button class="btn btn-warning" @onclick="ResubmitDocument" disabled="@_processing">
+                                @if (_processing)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-1"></span>
+                                }
+                                <i class="bi bi-arrow-counterclockwise me-1"></i> Resubmit for Review
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                @* Finalize & Send (when Approved) *@
+                @if (_document.Status == DocumentStatus.Approved && IsOutgoingOrInternal())
+                {
+                    <div class="card mb-3 border-info">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0"><i class="bi bi-send me-1"></i> Finalize &amp; Send</h6>
+                        </div>
+                        <div class="card-body">
+                            @* File upload section *@
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Upload Signed Document</label>
+                                <p class="text-muted small mb-2">Upload the scanned signed document (PDF, JPEG, PNG, or TIFF).</p>
+                                <InputFile OnChange="OnWorkflowFileSelected" accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif"
+                                           disabled="@_uploadingFile" />
+                                @if (_uploadingFile)
+                                {
+                                    <div class="mt-2">
+                                        <span class="spinner-border spinner-border-sm me-1"></span> Uploading file...
+                                    </div>
+                                }
+                                @if (!string.IsNullOrEmpty(_uploadMessage))
+                                {
+                                    <div class="mt-2 small text-success">
+                                        <i class="bi bi-check-circle me-1"></i> @_uploadMessage
+                                    </div>
+                                }
+                            </div>
+
+                            <hr />
+
+                            @* Mark as Sent form *@
+                            @if (!_showSendForm)
+                            {
+                                <button class="btn btn-outline-info" @onclick="ShowMarkAsSentForm">
+                                    <i class="bi bi-send me-1"></i> Mark as Sent
+                                </button>
+                            }
+                            else
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Sent Date</label>
+                                    <input type="date" class="form-control form-control-sm" @bind="_sentDate" disabled="@_processing" />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Delivery Method</label>
+                                    <input type="text" class="form-control form-control-sm" @bind="_deliveryMethod"
+                                           placeholder="e.g., By hand, Courier, Email" disabled="@_processing" />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold">Notes</label>
+                                    <textarea class="form-control form-control-sm" rows="2" @bind="_sendNotes"
+                                              placeholder="Optional notes..." disabled="@_processing"></textarea>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-info text-white" @onclick="MarkAsSent" disabled="@_processing">
+                                        @if (_processing)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-1"></span>
+                                        }
+                                        <i class="bi bi-send-check me-1"></i> Confirm Sent
+                                    </button>
+                                    <button class="btn btn-outline-secondary" @onclick="HideSendForm" disabled="@_processing">
+                                        Cancel
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
                 @* Replace Page 1 Upload Panel *@
                 @if (_showReplaceUpload)
                 {
@@ -330,9 +485,17 @@
                                             <i class="bi @GetTimelineIcon(entry.EntryType) text-muted mt-1"></i>
                                             <div>
                                                 <span class="fw-semibold small">@FormatEntryType(entry.EntryType)</span>
+                                                @if (entry.EntryType == TimelineEntryType.StatusChanged && !string.IsNullOrEmpty(entry.OldValue) && !string.IsNullOrEmpty(entry.NewValue))
+                                                {
+                                                    <p class="mb-0 small">
+                                                        <span class="badge bg-secondary">@entry.OldValue</span>
+                                                        <i class="bi bi-arrow-right mx-1"></i>
+                                                        <span class="badge bg-secondary">@entry.NewValue</span>
+                                                    </p>
+                                                }
                                                 @if (!string.IsNullOrEmpty(entry.Content))
                                                 {
-                                                    <p class="mb-0 small">@entry.Content</p>
+                                                    <p class="mb-0 small @(entry.EntryType == TimelineEntryType.StatusChanged && entry.NewValue == "Rejected" ? "text-danger" : "")">@entry.Content</p>
                                                 }
                                                 <small class="text-muted">
                                                     @entry.CreatedBy &mdash; @entry.CreatedAt.ToString("yyyy-MM-dd HH:mm")
@@ -370,9 +533,42 @@
     private bool _showReplaceUpload;
     private bool _replacingPage;
 
+    // Workflow state
+    private bool _isAdmin;
+    private string _currentUser = "system";
+    private bool _processing;
+    private bool _showRejectForm;
+    private bool _showSendForm;
+    private bool _uploadingFile;
+    private string? _approveComment;
+    private string? _rejectComment;
+    private string? _deliveryMethod;
+    private string? _sendNotes;
+    private DateTime _sentDate = DateTime.Today;
+    private string? _workflowMessage;
+    private bool _workflowSuccess;
+    private string? _uploadMessage;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
         _loading = true;
+
+        // Resolve current user and admin role
+        if (AuthState != null)
+        {
+            var authState = await AuthState;
+            _currentUser = authState.User.Identity?.Name ?? "system";
+            _isAdmin = authState.User.IsInRole("Admin");
+        }
+        else
+        {
+            _currentUser = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
+            _isAdmin = HttpContextAccessor.HttpContext?.User?.IsInRole("Admin") ?? false;
+        }
+
         _document = await DocumentService.GetByIdAsync(Id);
         _loading = false;
     }
@@ -638,6 +834,212 @@
         finally
         {
             _replacingPage = false;
+        }
+    }
+
+    // --- Workflow action methods ---
+
+    private bool IsOutgoingOrInternal() =>
+        _document?.Direction == DocumentDirection.Outgoing || _document?.Direction == DocumentDirection.Internal;
+
+    private void ShowRejectForm()
+    {
+        _showRejectForm = true;
+        _rejectComment = null;
+        _workflowMessage = null;
+    }
+
+    private void HideRejectForm()
+    {
+        _showRejectForm = false;
+        _rejectComment = null;
+    }
+
+    private void ShowMarkAsSentForm()
+    {
+        _showSendForm = true;
+        _sentDate = DateTime.Today;
+        _deliveryMethod = null;
+        _sendNotes = null;
+        _workflowMessage = null;
+    }
+
+    private void HideSendForm()
+    {
+        _showSendForm = false;
+    }
+
+    private async Task ApproveDocument()
+    {
+        if (_document == null) return;
+
+        _processing = true;
+        _workflowMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            await DocumentService.ApproveAsync(_document.Id, _approveComment, _currentUser);
+            _document = await DocumentService.GetByIdAsync(Id);
+            _approveComment = null;
+            _workflowSuccess = true;
+            _workflowMessage = "Document approved successfully.";
+        }
+        catch (Exception ex)
+        {
+            _workflowSuccess = false;
+            _workflowMessage = $"Failed to approve: {ex.Message}";
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+
+    private async Task RejectDocument()
+    {
+        if (_document == null || string.IsNullOrWhiteSpace(_rejectComment)) return;
+
+        _processing = true;
+        _workflowMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            await DocumentService.RejectAsync(_document.Id, _rejectComment!, _currentUser);
+            _document = await DocumentService.GetByIdAsync(Id);
+            _showRejectForm = false;
+            _rejectComment = null;
+            _workflowSuccess = true;
+            _workflowMessage = "Document rejected.";
+        }
+        catch (Exception ex)
+        {
+            _workflowSuccess = false;
+            _workflowMessage = $"Failed to reject: {ex.Message}";
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+
+    private async Task ResubmitDocument()
+    {
+        if (_document == null) return;
+
+        _processing = true;
+        _workflowMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            await DocumentService.ResubmitAsync(_document.Id, _currentUser);
+            _document = await DocumentService.GetByIdAsync(Id);
+            _workflowSuccess = true;
+            _workflowMessage = "Document resubmitted for review.";
+        }
+        catch (Exception ex)
+        {
+            _workflowSuccess = false;
+            _workflowMessage = $"Failed to resubmit: {ex.Message}";
+        }
+        finally
+        {
+            _processing = false;
+        }
+    }
+
+    private async Task OnWorkflowFileSelected(InputFileChangeEventArgs e)
+    {
+        if (_document == null) return;
+
+        _uploadingFile = true;
+        _uploadMessage = null;
+        _workflowMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            var file = e.File;
+            using var ms = new MemoryStream();
+            await using (var browserStream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024))
+            {
+                await browserStream.CopyToAsync(ms);
+            }
+            ms.Position = 0;
+
+            var newVersion = await DocumentService.AddVersionAsync(
+                _document.Id, ms, file.Name, file.ContentType, _currentUser);
+
+            // Add timeline entry for file upload
+            DbContext.TimelineEntries.Add(new TimelineEntry
+            {
+                DocumentId = _document.Id,
+                EntryType = TimelineEntryType.FileScanUploaded,
+                Content = $"Signed document uploaded (v{newVersion.VersionNumber}): {file.Name}",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = _currentUser
+            });
+            await DbContext.SaveChangesAsync();
+
+            _document = await DocumentService.GetByIdAsync(Id);
+            _uploadMessage = $"File uploaded successfully (version {newVersion.VersionNumber}).";
+
+            // Reload PDF viewer if initialized
+            if (_pdfModule != null)
+            {
+                await _pdfModule.InvokeVoidAsync("destroyPdfViewer", "pdf-container");
+                var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
+                    "initPdfViewer", "pdf-container", $"/api/documents/{_document!.Id}/file", 1.5);
+                _pageCount = result.PageCount;
+            }
+            else if (_document!.Versions.Any() && !_pdfInitialized)
+            {
+                // First file upload — initialize the PDF viewer
+                _pdfInitialized = true;
+                _pdfModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/pdf-viewer.js");
+                var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
+                    "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
+                _pageCount = result.PageCount;
+            }
+        }
+        catch (Exception ex)
+        {
+            _workflowSuccess = false;
+            _workflowMessage = $"Failed to upload file: {ex.Message}";
+        }
+        finally
+        {
+            _uploadingFile = false;
+        }
+    }
+
+    private async Task MarkAsSent()
+    {
+        if (_document == null) return;
+
+        _processing = true;
+        _workflowMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            await DocumentService.MarkAsSentAsync(
+                _document.Id, _sentDate, _deliveryMethod, _sendNotes, _currentUser);
+            _document = await DocumentService.GetByIdAsync(Id);
+            _showSendForm = false;
+            _workflowSuccess = true;
+            _workflowMessage = "Document marked as sent.";
+        }
+        catch (Exception ex)
+        {
+            _workflowSuccess = false;
+            _workflowMessage = $"Failed to mark as sent: {ex.Message}";
+        }
+        finally
+        {
+            _processing = false;
         }
     }
 
