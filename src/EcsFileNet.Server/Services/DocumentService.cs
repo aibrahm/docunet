@@ -58,9 +58,10 @@ public class DocumentService : IDocumentService
             var maxSequence = await _db.Documents.MaxAsync(d => (long?)d.SequenceNumber) ?? 0;
             document.SequenceNumber = maxSequence + 1;
 
-            // 5. Generate Barcode from SequenceNumber
-            var year = DateTime.UtcNow.Year;
-            document.Barcode = $"ECS-{year}-{document.SequenceNumber:D6}";
+            // 5. Generate Barcode from SequenceNumber (full date YYYYMMDD)
+            var now = DateTime.UtcNow;
+            var year = now.Year;
+            document.Barcode = $"ECS-{now:yyyyMMdd}-{document.SequenceNumber:D6}";
 
             // 6. Generate ReferenceNumber (direction-specific yearly counter)
             document.ReferenceNumber = await GenerateReferenceNumberAsync(document.Direction, year);
