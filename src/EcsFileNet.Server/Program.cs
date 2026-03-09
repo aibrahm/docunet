@@ -133,6 +133,21 @@ using (var scope = app.Services.CreateScope())
         catch (Microsoft.Data.Sqlite.SqliteException) { /* column already exists, ignore */ }
     }
 
+    // Backfill barcodes: migrate ECS-YYYY-NNNNNN → ECS-YYYYMMDD-NNNNNN using CreatedAt date
+    var oldFormatDocs = await db.Documents
+        .Where(d => d.Barcode.Length == 15) // "ECS-2026-000001" = 15 chars, new format = 19
+        .ToListAsync();
+    if (oldFormatDocs.Count > 0)
+    {
+        foreach (var doc in oldFormatDocs)
+        {
+            var dateStr = doc.CreatedAt.ToString("yyyyMMdd");
+            var seq = doc.Barcode.Split('-').Last(); // "000001"
+            doc.Barcode = $"ECS-{dateStr}-{seq}";
+        }
+        await db.SaveChangesAsync();
+    }
+
     // Seed roles
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     string[] roles = { "Admin", "Clerk" };
