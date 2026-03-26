@@ -30,4 +30,9 @@
     <PackageReference Include="ZXing.Net.Bindings.SkiaSharp" Version="0.16.14" />
   </ItemGroup>
 
+  <!-- Tailwind CSS v4 Build Integration -->
+  <Target Name="TailwindBuild" BeforeTargets="Build" Condition="Exists('tools/tailwindcss')">
+    <Exec Command="./tools/tailwindcss --input Styles/app.tailwind.css --output wwwroot/css/tailwind-output.css --content &quot;Components/**/*.razor&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+
 </Project>

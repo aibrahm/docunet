@@ -1,0 +1,1004 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="0" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- Application -->
+  <data name="AppTitle" xml:space="preserve">
+    <value>ECS FileNet</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>Coming soon</value>
+  </data>
+
+  <!-- Navigation -->
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Documents" xml:space="preserve">
+    <value>Documents</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+
+  <!-- Actions -->
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="ImportFiles" xml:space="preserve">
+    <value>Import Files</value>
+  </data>
+  <data name="ScanDocument" xml:space="preserve">
+    <value>Scan Document</value>
+  </data>
+
+  <!-- Labels -->
+  <data name="Reference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="Sender" xml:space="preserve">
+    <value>Sender</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Barcode" xml:space="preserve">
+    <value>Barcode</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="InternalNumber" xml:space="preserve">
+    <value>Internal Number</value>
+  </data>
+  <data name="ExternalNumber" xml:space="preserve">
+    <value>External Number</value>
+  </data>
+  <data name="CreatedAt" xml:space="preserve">
+    <value>Created At</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Updated At</value>
+  </data>
+
+  <!-- Dashboard -->
+  <data name="Overdue" xml:space="preserve">
+    <value>OVERDUE</value>
+  </data>
+  <data name="DueSoon" xml:space="preserve">
+    <value>DUE SOON</value>
+  </data>
+  <data name="FollowUp" xml:space="preserve">
+    <value>FOLLOW-UP</value>
+  </data>
+  <data name="MyTasks" xml:space="preserve">
+    <value>MY TASKS</value>
+  </data>
+  <data name="TotalDocuments" xml:space="preserve">
+    <value>Total Documents</value>
+  </data>
+  <data name="ThisMonth" xml:space="preserve">
+    <value>This Month</value>
+  </data>
+  <data name="ThisWeek" xml:space="preserve">
+    <value>This Week</value>
+  </data>
+  <data name="Analytics" xml:space="preserve">
+    <value>Analytics</value>
+  </data>
+  <data name="PendingDeadlines" xml:space="preserve">
+    <value>Pending Deadlines</value>
+  </data>
+  <data name="WorkflowStageDistribution" xml:space="preserve">
+    <value>Workflow Stage Distribution</value>
+  </data>
+  <data name="DocumentTypeDistribution" xml:space="preserve">
+    <value>Document Type Distribution</value>
+  </data>
+  <data name="TopSourceEntities" xml:space="preserve">
+    <value>Top Source Entities</value>
+  </data>
+  <data name="DocumentsLabel" xml:space="preserve">
+    <value>documents</value>
+  </data>
+  <data name="WithinThreeDays" xml:space="preserve">
+    <value>within 3 days</value>
+  </data>
+  <data name="Reminders" xml:space="preserve">
+    <value>reminders</value>
+  </data>
+  <data name="AssignedToMe" xml:space="preserve">
+    <value>assigned to me</value>
+  </data>
+  <data name="ByWorkflowStage" xml:space="preserve">
+    <value>By Workflow Stage</value>
+  </data>
+  <data name="ByDocumentType" xml:space="preserve">
+    <value>By Document Type</value>
+  </data>
+  <data name="TopSources" xml:space="preserve">
+    <value>Top Sources</value>
+  </data>
+  <data name="ActionRequired" xml:space="preserve">
+    <value>Action Required</value>
+  </data>
+
+  <!-- Workflow -->
+  <data name="WorkflowStage" xml:space="preserve">
+    <value>Workflow Stage</value>
+  </data>
+  <data name="AssignedTo" xml:space="preserve">
+    <value>Assigned To</value>
+  </data>
+  <data name="Transition" xml:space="preserve">
+    <value>Transition</value>
+  </data>
+  <data name="Assign" xml:space="preserve">
+    <value>Assign</value>
+  </data>
+  <data name="Comments" xml:space="preserve">
+    <value>Comments</value>
+  </data>
+  <data name="TransitionHistory" xml:space="preserve">
+    <value>Transition History</value>
+  </data>
+  <data name="AddComment" xml:space="preserve">
+    <value>Add Comment</value>
+  </data>
+  <data name="TransitionTo" xml:space="preserve">
+    <value>Transition To</value>
+  </data>
+
+  <!-- Workflow Stages -->
+  <data name="StageDraft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="StagePendingReview" xml:space="preserve">
+    <value>Pending Review</value>
+  </data>
+  <data name="StageUnderReview" xml:space="preserve">
+    <value>Under Review</value>
+  </data>
+  <data name="StagePendingApproval" xml:space="preserve">
+    <value>Pending Approval</value>
+  </data>
+  <data name="StageApproved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="StagePendingInstructions" xml:space="preserve">
+    <value>Pending Instructions</value>
+  </data>
+  <data name="StageInExecution" xml:space="preserve">
+    <value>In Execution</value>
+  </data>
+  <data name="StageCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="StageArchived" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="StageRejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+
+  <!-- Document -->
+  <data name="DocumentDetails" xml:space="preserve">
+    <value>Document Details</value>
+  </data>
+  <data name="Versions" xml:space="preserve">
+    <value>Versions</value>
+  </data>
+  <data name="Attachments" xml:space="preserve">
+    <value>Attachments</value>
+  </data>
+  <data name="ExtractedText" xml:space="preserve">
+    <value>Extracted Text</value>
+  </data>
+  <data name="RelatedDocuments" xml:space="preserve">
+    <value>Related Documents</value>
+  </data>
+  <data name="NewDocument" xml:space="preserve">
+    <value>New Document</value>
+  </data>
+  <data name="EditDocument" xml:space="preserve">
+    <value>Edit Document</value>
+  </data>
+  <data name="ViewDocument" xml:space="preserve">
+    <value>View Document</value>
+  </data>
+  <data name="Workflow" xml:space="preserve">
+    <value>Workflow</value>
+  </data>
+  <data name="Signatures" xml:space="preserve">
+    <value>Signatures</value>
+  </data>
+  <data name="Annotations" xml:space="preserve">
+    <value>Annotations</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Related" xml:space="preserve">
+    <value>Related</value>
+  </data>
+  <data name="NoAttachments" xml:space="preserve">
+    <value>No attachments</value>
+  </data>
+
+  <!-- Document Types -->
+  <data name="Incoming" xml:space="preserve">
+    <value>Incoming</value>
+  </data>
+  <data name="Outgoing" xml:space="preserve">
+    <value>Outgoing</value>
+  </data>
+  <data name="Internal" xml:space="preserve">
+    <value>Internal</value>
+  </data>
+
+  <!-- Urgency Levels -->
+  <data name="Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Urgent" xml:space="preserve">
+    <value>Urgent</value>
+  </data>
+  <data name="Immediate" xml:space="preserve">
+    <value>Immediate</value>
+  </data>
+
+  <!-- Confidentiality Levels -->
+  <data name="Public" xml:space="preserve">
+    <value>Public</value>
+  </data>
+  <data name="InternalConfidentiality" xml:space="preserve">
+    <value>Internal</value>
+  </data>
+  <data name="Confidential" xml:space="preserve">
+    <value>Confidential</value>
+  </data>
+  <data name="TopSecret" xml:space="preserve">
+    <value>Top Secret</value>
+  </data>
+
+  <!-- Classification -->
+  <data name="Classification" xml:space="preserve">
+    <value>Classification</value>
+  </data>
+  <data name="DocumentType" xml:space="preserve">
+    <value>Document Type</value>
+  </data>
+  <data name="Urgency" xml:space="preserve">
+    <value>Urgency</value>
+  </data>
+  <data name="Confidentiality" xml:space="preserve">
+    <value>Confidentiality</value>
+  </data>
+  <data name="SourceEntity" xml:space="preserve">
+    <value>Source Entity</value>
+  </data>
+
+  <!-- Dates -->
+  <data name="ReceiptDate" xml:space="preserve">
+    <value>Receipt Date</value>
+  </data>
+  <data name="RegistrationDate" xml:space="preserve">
+    <value>Registration Date</value>
+  </data>
+  <data name="ExpectedCompletion" xml:space="preserve">
+    <value>Expected Completion</value>
+  </data>
+  <data name="ActualCompletion" xml:space="preserve">
+    <value>Actual Completion</value>
+  </data>
+  <data name="FollowUpDate" xml:space="preserve">
+    <value>Follow-up Date</value>
+  </data>
+
+  <!-- Responsible Person -->
+  <data name="ResponsiblePerson" xml:space="preserve">
+    <value>Responsible Person</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+
+  <!-- Signature -->
+  <data name="SignatureRole" xml:space="preserve">
+    <value>Signature Role</value>
+  </data>
+  <data name="SignatureStatus" xml:space="preserve">
+    <value>Signature Status</value>
+  </data>
+  <data name="SignedBy" xml:space="preserve">
+    <value>Signed By</value>
+  </data>
+  <data name="SignedAt" xml:space="preserve">
+    <value>Signed At</value>
+  </data>
+  <data name="PendingSignature" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="Signed" xml:space="preserve">
+    <value>Signed</value>
+  </data>
+  <data name="Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="SignDocument" xml:space="preserve">
+    <value>Sign Document</value>
+  </data>
+  <data name="RejectSignature" xml:space="preserve">
+    <value>Reject Signature</value>
+  </data>
+  <data name="RejectionReason" xml:space="preserve">
+    <value>Rejection Reason</value>
+  </data>
+
+  <!-- Signature Roles -->
+  <data name="RoleMinister" xml:space="preserve">
+    <value>Minister</value>
+  </data>
+  <data name="RoleDirectorGeneral" xml:space="preserve">
+    <value>Director General</value>
+  </data>
+  <data name="RoleDepartmentHead" xml:space="preserve">
+    <value>Department Head</value>
+  </data>
+  <data name="RoleOfficer" xml:space="preserve">
+    <value>Officer</value>
+  </data>
+
+  <!-- Messages -->
+  <data name="Loading" xml:space="preserve">
+    <value>Loading...</value>
+  </data>
+  <data name="NoDataAvailable" xml:space="preserve">
+    <value>No data available</value>
+  </data>
+  <data name="NoPendingDeadlines" xml:space="preserve">
+    <value>No pending deadlines or follow-ups</value>
+  </data>
+  <data name="NoDocumentsFound" xml:space="preserve">
+    <value>No documents found</value>
+  </data>
+  <data name="ErrorOccurred" xml:space="preserve">
+    <value>An error occurred</value>
+  </data>
+  <data name="SaveSuccessful" xml:space="preserve">
+    <value>Save successful</value>
+  </data>
+  <data name="DeleteConfirmation" xml:space="preserve">
+    <value>Are you sure you want to delete this item?</value>
+  </data>
+  <data name="OperationSuccessful" xml:space="preserve">
+    <value>Operation successful</value>
+  </data>
+  <data name="OperationFailed" xml:space="preserve">
+    <value>Operation failed</value>
+  </data>
+  <data name="DropFilesHere" xml:space="preserve">
+    <value>Drop files here to import</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Search...</value>
+  </data>
+  <data name="BarcodePlaceholder" xml:space="preserve">
+    <value>Enter barcode...</value>
+  </data>
+
+  <!-- Documents View -->
+  <data name="SearchDocumentsWatermark" xml:space="preserve">
+    <value>Search documents (Arabic/English)...</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>All Categories</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>Scan</value>
+  </data>
+  <data name="ScanDocumentTooltip" xml:space="preserve">
+    <value>Scan document using connected scanner</value>
+  </data>
+  <data name="ImportFilesTooltip" xml:space="preserve">
+    <value>Import document files (or drag and drop)</value>
+  </data>
+  <data name="ScanBarcodeWatermark" xml:space="preserve">
+    <value>Scan barcode...</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="FindByBarcodeTooltip" xml:space="preserve">
+    <value>Find document by barcode</value>
+  </data>
+  <data name="OpenDocumentInViewer" xml:space="preserve">
+    <value>Open document in viewer</value>
+  </data>
+  <data name="FollowUpSoon" xml:space="preserve">
+    <value>Follow-up soon</value>
+  </data>
+  <data name="PrintLabel" xml:space="preserve">
+    <value>Print Label</value>
+  </data>
+  <data name="Received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="ExtendedMetadata" xml:space="preserve">
+    <value>Extended Metadata</value>
+  </data>
+  <data name="SubType" xml:space="preserve">
+    <value>Sub-Type</value>
+  </data>
+  <data name="SourceOrganization" xml:space="preserve">
+    <value>Source Organization</value>
+  </data>
+  <data name="Registration" xml:space="preserve">
+    <value>Registration</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="NoTextExtracted" xml:space="preserve">
+    <value>No text extracted</value>
+  </data>
+  <data name="AddLink" xml:space="preserve">
+    <value>Add Link</value>
+  </data>
+  <data name="LinkedDocuments" xml:space="preserve">
+    <value>Linked Documents</value>
+  </data>
+  <data name="NoLinkedDocuments" xml:space="preserve">
+    <value>No linked documents</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>Link</value>
+  </data>
+  <data name="Suggestions" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="NoSuggestionsAvailable" xml:space="preserve">
+    <value>No suggestions available</value>
+  </data>
+  <data name="Keywords" xml:space="preserve">
+    <value>Keywords</value>
+  </data>
+  <data name="DropFilesToImport" xml:space="preserve">
+    <value>Drop files to import</value>
+  </data>
+
+  <!-- Language -->
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Arabic" xml:space="preserve">
+    <value>Arabic</value>
+  </data>
+
+  <!-- New Document Dialog -->
+  <data name="CreateNewDocument" xml:space="preserve">
+    <value>Create New Document</value>
+  </data>
+  <data name="SubjectRequired" xml:space="preserve">
+    <value>Subject *</value>
+  </data>
+  <data name="EnterDocumentSubject" xml:space="preserve">
+    <value>Enter document subject</value>
+  </data>
+  <data name="EnterSenderOptional" xml:space="preserve">
+    <value>Enter sender (optional)</value>
+  </data>
+  <data name="CategoryRequired" xml:space="preserve">
+    <value>Category *</value>
+  </data>
+  <data name="ReceivedDate" xml:space="preserve">
+    <value>Received Date</value>
+  </data>
+  <data name="DocumentFileRequired" xml:space="preserve">
+    <value>Document File *</value>
+  </data>
+  <data name="SelectPdfOrImageFile" xml:space="preserve">
+    <value>Select a PDF or image file</value>
+  </data>
+  <data name="Browse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="SelectOrganizationOptional" xml:space="preserve">
+    <value>Select organization (optional)</value>
+  </data>
+  <data name="ContactPersonName" xml:space="preserve">
+    <value>Contact person name</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="EmailAddress" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="Dates" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="FollowUpLabel" xml:space="preserve">
+    <value>Follow-up</value>
+  </data>
+  <data name="AdditionalNotesOrInstructions" xml:space="preserve">
+    <value>Additional notes or instructions...</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="CreatingDocument" xml:space="preserve">
+    <value>Creating document...</value>
+  </data>
+
+  <!-- Link Document Dialog -->
+  <data name="LinkDocument" xml:space="preserve">
+    <value>Link Document</value>
+  </data>
+  <data name="SearchForDocument" xml:space="preserve">
+    <value>Search for Document</value>
+  </data>
+  <data name="FindDocumentToLink" xml:space="preserve">
+    <value>Find a document to link to the selected document.</value>
+  </data>
+  <data name="EnterReferenceSubjectKeywords" xml:space="preserve">
+    <value>Enter reference number, subject, or keywords...</value>
+  </data>
+  <data name="Searching" xml:space="preserve">
+    <value>Searching...</value>
+  </data>
+  <data name="LinkType" xml:space="preserve">
+    <value>Link Type</value>
+  </data>
+
+  <!-- Scan Document Dialog -->
+  <data name="Scanner" xml:space="preserve">
+    <value>Scanner</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="MultiPageOptions" xml:space="preserve">
+    <value>Multi-Page Options</value>
+  </data>
+  <data name="UseAdf" xml:space="preserve">
+    <value>Use Automatic Document Feeder (ADF)</value>
+  </data>
+  <data name="DuplexScanBothSides" xml:space="preserve">
+    <value>Duplex (scan both sides)</value>
+  </data>
+  <data name="MaxPages" xml:space="preserve">
+    <value>Max pages:</value>
+  </data>
+  <data name="ZeroUnlimited" xml:space="preserve">
+    <value>(0 = unlimited)</value>
+  </data>
+  <data name="Page" xml:space="preserve">
+    <value>Page</value>
+  </data>
+  <data name="Of" xml:space="preserve">
+    <value>of</value>
+  </data>
+  <data name="UseScannedPages" xml:space="preserve">
+    <value>Use Scanned Pages</value>
+  </data>
+
+  <!-- Print Barcode Label Dialog -->
+  <data name="PrintBarcodeLabel" xml:space="preserve">
+    <value>Print Barcode Label</value>
+  </data>
+  <data name="LabelPreview" xml:space="preserve">
+    <value>Label Preview</value>
+  </data>
+  <data name="LoadingPreview" xml:space="preserve">
+    <value>Loading preview...</value>
+  </data>
+  <data name="SaveLabel" xml:space="preserve">
+    <value>Save Label...</value>
+  </data>
+
+  <!-- Sign Document Dialog -->
+  <data name="NameColon" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="YourFullName" xml:space="preserve">
+    <value>Your full name</value>
+  </data>
+  <data name="EmailColon" xml:space="preserve">
+    <value>Email:</value>
+  </data>
+  <data name="EmailOptional" xml:space="preserve">
+    <value>your@email.com (optional)</value>
+  </data>
+  <data name="NotesColon" xml:space="preserve">
+    <value>Notes:</value>
+  </data>
+  <data name="AdditionalNotesOptional" xml:space="preserve">
+    <value>Additional notes (optional)</value>
+  </data>
+
+  <!-- Reject Signature Dialog -->
+  <data name="ProvideRejectionReason" xml:space="preserve">
+    <value>Please provide a reason for rejecting this signature request.</value>
+  </data>
+  <data name="RejectionReasonColon" xml:space="preserve">
+    <value>Rejection Reason:</value>
+  </data>
+  <data name="EnterRejectionReason" xml:space="preserve">
+    <value>Enter the reason for rejection...</value>
+  </data>
+  <data name="Reject" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+
+  <!-- Signature Panel -->
+  <data name="PendingColon" xml:space="preserve">
+    <value>Pending: </value>
+  </data>
+  <data name="SignedColon" xml:space="preserve">
+    <value>Signed: </value>
+  </data>
+  <data name="RejectedColon" xml:space="preserve">
+    <value>Rejected: </value>
+  </data>
+  <data name="AddSignature" xml:space="preserve">
+    <value>+ Add</value>
+  </data>
+  <data name="SignedByColon" xml:space="preserve">
+    <value>Signed by:</value>
+  </data>
+  <data name="On" xml:space="preserve">
+    <value>on</value>
+  </data>
+  <data name="ReasonColon" xml:space="preserve">
+    <value>Reason:</value>
+  </data>
+  <data name="Sign" xml:space="preserve">
+    <value>Sign</value>
+  </data>
+  <data name="NoSignatureRequirements" xml:space="preserve">
+    <value>No signature requirements</value>
+  </data>
+  <data name="LoadingSignatures" xml:space="preserve">
+    <value>Loading signatures...</value>
+  </data>
+
+  <!-- Workflow Panel -->
+  <data name="WorkflowStageColon" xml:space="preserve">
+    <value>Workflow Stage:</value>
+  </data>
+  <data name="AssignedToColon" xml:space="preserve">
+    <value>Assigned to:</value>
+  </data>
+  <data name="TransitionDocument" xml:space="preserve">
+    <value>Transition Document</value>
+  </data>
+  <data name="SelectNextStage" xml:space="preserve">
+    <value>Select next stage...</value>
+  </data>
+  <data name="CommentRequiredForRejections" xml:space="preserve">
+    <value>Comment (required for rejections)...</value>
+  </data>
+  <data name="AssignDocument" xml:space="preserve">
+    <value>Assign Document</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="DisplayNameOptional" xml:space="preserve">
+    <value>Display Name (optional)</value>
+  </data>
+  <data name="AssignmentNotes" xml:space="preserve">
+    <value>Assignment notes...</value>
+  </data>
+  <data name="AddAComment" xml:space="preserve">
+    <value>Add a comment...</value>
+  </data>
+  <data name="CurrentStage" xml:space="preserve">
+    <value>Current Stage</value>
+  </data>
+  <data name="NoComments" xml:space="preserve">
+    <value>No comments yet</value>
+  </data>
+  <data name="NoTransitions" xml:space="preserve">
+    <value>No transition history</value>
+  </data>
+
+  <!-- Document Viewer -->
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Annotate" xml:space="preserve">
+    <value>Annotate</value>
+  </data>
+  <data name="QRCode" xml:space="preserve">
+    <value>QR Code</value>
+  </data>
+  <data name="LoadingDocument" xml:space="preserve">
+    <value>Loading document...</value>
+  </data>
+  <data name="LoadingPage" xml:space="preserve">
+    <value>Loading page...</value>
+  </data>
+  <data name="DocumentQRCode" xml:space="preserve">
+    <value>Document QR Code</value>
+  </data>
+  <data name="SaveAsPng" xml:space="preserve">
+    <value>Save as PNG</value>
+  </data>
+  <data name="AnnotationModeColon" xml:space="preserve">
+    <value>Annotation Mode:</value>
+  </data>
+  <data name="ZoomColon" xml:space="preserve">
+    <value>Zoom:</value>
+  </data>
+
+  <!-- Archive Navigation -->
+  <data name="Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+
+  <!-- Archive View -->
+  <data name="ArchivedDocuments" xml:space="preserve">
+    <value>Archived Documents</value>
+  </data>
+  <data name="SearchArchiveWatermark" xml:space="preserve">
+    <value>Search archived documents...</value>
+  </data>
+  <data name="TotalArchived" xml:space="preserve">
+    <value>Total Archived</value>
+  </data>
+  <data name="ArchivedThisMonth" xml:space="preserve">
+    <value>Archived This Month</value>
+  </data>
+  <data name="ArchivedThisYear" xml:space="preserve">
+    <value>Archived This Year</value>
+  </data>
+  <data name="NearingExpiry" xml:space="preserve">
+    <value>Nearing Expiry</value>
+  </data>
+  <data name="ArchivedDate" xml:space="preserve">
+    <value>Archived Date</value>
+  </data>
+  <data name="ArchivedBy" xml:space="preserve">
+    <value>Archived By</value>
+  </data>
+  <data name="RetentionExpiry" xml:space="preserve">
+    <value>Retention Expiry</value>
+  </data>
+  <data name="ArchiveReason" xml:space="preserve">
+    <value>Archive Reason</value>
+  </data>
+  <data name="RetentionPolicy" xml:space="preserve">
+    <value>Retention Policy (Months)</value>
+  </data>
+
+  <!-- Archive Actions -->
+  <data name="ArchiveDocument" xml:space="preserve">
+    <value>Archive Document</value>
+  </data>
+  <data name="Unarchive" xml:space="preserve">
+    <value>Unarchive</value>
+  </data>
+  <data name="RestoreDocument" xml:space="preserve">
+    <value>Restore Document</value>
+  </data>
+
+  <!-- Archive Dialog -->
+  <data name="ArchiveDocumentTitle" xml:space="preserve">
+    <value>Archive Document</value>
+  </data>
+  <data name="ArchiveReasonLabel" xml:space="preserve">
+    <value>Reason for archiving (optional):</value>
+  </data>
+  <data name="RetentionPolicyLabel" xml:space="preserve">
+    <value>Retention period (months):</value>
+  </data>
+  <data name="ArchiveConfirmMessage" xml:space="preserve">
+    <value>Are you sure you want to archive this document?</value>
+  </data>
+  <data name="UnarchiveConfirmMessage" xml:space="preserve">
+    <value>Are you sure you want to restore this document from archive?</value>
+  </data>
+
+  <!-- Archive Status Messages -->
+  <data name="DocumentArchived" xml:space="preserve">
+    <value>Document archived successfully</value>
+  </data>
+  <data name="DocumentUnarchived" xml:space="preserve">
+    <value>Document restored from archive</value>
+  </data>
+  <data name="ArchiveError" xml:space="preserve">
+    <value>Failed to archive document</value>
+  </data>
+  <data name="UnarchiveError" xml:space="preserve">
+    <value>Failed to restore document</value>
+  </data>
+
+  <!-- Archive Details -->
+  <data name="ArchiveDetails" xml:space="preserve">
+    <value>Archive Details</value>
+  </data>
+  <data name="NotArchived" xml:space="preserve">
+    <value>Not Archived</value>
+  </data>
+  <data name="NoArchivedDocuments" xml:space="preserve">
+    <value>No archived documents found</value>
+  </data>
+
+  <!-- Backup -->
+  <data name="Backup_Title" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Backup_CreateBackup" xml:space="preserve">
+    <value>Create Backup</value>
+  </data>
+  <data name="Backup_RestoreBackup" xml:space="preserve">
+    <value>Restore Backup</value>
+  </data>
+  <data name="Backup_LastBackup" xml:space="preserve">
+    <value>Last Backup</value>
+  </data>
+  <data name="Backup_BackupInProgress" xml:space="preserve">
+    <value>Backup in progress...</value>
+  </data>
+  <data name="Backup_BackupComplete" xml:space="preserve">
+    <value>Backup completed successfully</value>
+  </data>
+  <data name="Backup_BackupFailed" xml:space="preserve">
+    <value>Backup failed</value>
+  </data>
+  <data name="Backup_IncludeDatabase" xml:space="preserve">
+    <value>Include Database</value>
+  </data>
+  <data name="Backup_IncludeFiles" xml:space="preserve">
+    <value>Include Files</value>
+  </data>
+  <data name="Backup_RetentionDays" xml:space="preserve">
+    <value>Retention (days)</value>
+  </data>
+  <data name="Backup_NoBackupsFound" xml:space="preserve">
+    <value>No backups found</value>
+  </data>
+
+  <!-- OCR View -->
+  <data name="BackToDocuments" xml:space="preserve">
+    <value>Back to Documents</value>
+  </data>
+  <data name="OcrText" xml:space="preserve">
+    <value>OCR TEXT</value>
+  </data>
+  <data name="StatusColon" xml:space="preserve">
+    <value>Status: </value>
+  </data>
+  <data name="CopyAll" xml:space="preserve">
+    <value>Copy All</value>
+  </data>
+  <data name="NoOcrTextAvailable" xml:space="preserve">
+    <value>No OCR Text Available</value>
+  </data>
+  <data name="OcrNotProcessedMessage" xml:space="preserve">
+    <value>This document hasn't been processed yet or contains no extractable text.</value>
+  </data>
+  <data name="OcrStatusColon" xml:space="preserve">
+    <value>OCR Status: </value>
+  </data>
+
+</root>
