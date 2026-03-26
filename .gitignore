@@ -73,3 +73,24 @@ wwwroot/lib/
 # Python virtual environments (PaddleOCR)
 .venv-qari/
 __pycache__/
+
+# Screenshots / design iterations
+*.png
+!src/**/wwwroot/**/*.png
+
+# OCR (tabled)
+paddleocr_server.py
+start_ocr_server.*
+requirements-paddleocr.txt
+
+# Playwright MCP
+.playwright-mcp/
+
+# Skills lock
+skills-lock.json
+
+# Agents
+.agents/
+
+# Python venvs
+.venv*/
