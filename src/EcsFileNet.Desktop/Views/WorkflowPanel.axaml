@@ -6,117 +6,140 @@
              x:Class="EcsFileNet.Desktop.Views.WorkflowPanel"
              x:DataType="vm:WorkflowPanelViewModel">
 
-    <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumBrush}"
-            BorderThickness="1" CornerRadius="4" Padding="12">
-        <StackPanel Spacing="16">
+    <StackPanel Spacing="20">
 
-            <!-- Current Stage Header -->
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="{x:Static resx:Resources.WorkflowStageColon}" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <Border Background="#0078D4" CornerRadius="4" Padding="8,4">
-                    <TextBlock Text="{Binding CurrentStage}" Foreground="White" FontWeight="Bold"/>
+        <!-- Current Stage Header -->
+        <StackPanel Spacing="8">
+            <TextBlock Text="{x:Static resx:Resources.CurrentStage}" FontWeight="SemiBold" FontSize="14"/>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Border Classes="badge-info" CornerRadius="6" Padding="12,6">
+                    <TextBlock Text="{Binding CurrentStage}" Foreground="White" FontWeight="Bold" FontSize="14"/>
                 </Border>
-                <TextBlock Text="{x:Static resx:Resources.AssignedToColon}" VerticalAlignment="Center" Margin="16,0,0,0"
-                           IsVisible="{Binding CurrentAssignee, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                <TextBlock Text="{Binding CurrentAssignee}" FontWeight="SemiBold" VerticalAlignment="Center"
-                           IsVisible="{Binding CurrentAssignee, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                            IsVisible="{Binding CurrentAssignee, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Text="{x:Static resx:Resources.AssignedToColon}"
+                               Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                    <TextBlock Text="{Binding CurrentAssignee}" FontWeight="SemiBold"/>
+                </StackPanel>
             </StackPanel>
+        </StackPanel>
 
-            <!-- Error Message -->
-            <Border Background="#FDE7E9" CornerRadius="4" Padding="8"
-                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="#C42B1C"/>
-            </Border>
+        <!-- Error Message -->
+        <Border Classes="alert-danger"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource PalDangerBrush}"/>
+        </Border>
 
-            <!-- Transition Section -->
-            <Expander Header="{x:Static resx:Resources.TransitionDocument}" IsExpanded="True">
-                <StackPanel Spacing="8" Margin="0,8,0,0">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+        <!-- Transition Section -->
+        <StackPanel Spacing="8">
+            <TextBlock Text="{x:Static resx:Resources.TransitionDocument}" FontWeight="SemiBold" FontSize="14"/>
+            <Border Background="{DynamicResource PalBgSurfaceBrush}" CornerRadius="6" Padding="12">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                         <ComboBox ItemsSource="{Binding AllowedTransitions}"
                                   SelectedItem="{Binding SelectedTransition}"
                                   PlaceholderText="{x:Static resx:Resources.SelectNextStage}"
-                                  MinWidth="200"/>
-                        <Button Content="{x:Static resx:Resources.Transition}" Command="{Binding TransitionCommand}"
-                                IsEnabled="{Binding SelectedTransition, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                    </StackPanel>
+                                  HorizontalAlignment="Stretch"/>
+                        <Button Grid.Column="1" Content="{x:Static resx:Resources.Transition}"
+                                Command="{Binding TransitionCommand}"
+                                IsEnabled="{Binding SelectedTransition, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Classes="accent"
+                                Padding="16,8"/>
+                    </Grid>
                     <TextBox Text="{Binding TransitionComment}"
                              Watermark="{x:Static resx:Resources.CommentRequiredForRejections}"
                              AcceptsReturn="True" Height="60"/>
                 </StackPanel>
-            </Expander>
+            </Border>
+        </StackPanel>
 
-            <!-- Assignment Section -->
-            <Expander Header="{x:Static resx:Resources.AssignDocument}" IsExpanded="False">
-                <StackPanel Spacing="8" Margin="0,8,0,0">
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="8" ColumnSpacing="8">
-                        <TextBox Grid.Row="0" Grid.Column="0"
-                                 Text="{Binding AssignToUsername}"
-                                 Watermark="{x:Static resx:Resources.Username}"/>
-                        <TextBox Grid.Row="0" Grid.Column="1"
-                                 Text="{Binding AssignToDisplayName}"
-                                 Watermark="{x:Static resx:Resources.DisplayNameOptional}"/>
-                        <TextBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                                 Text="{Binding AssignmentNotes}"
-                                 Watermark="{x:Static resx:Resources.AssignmentNotes}"/>
+        <!-- Assignment Section -->
+        <StackPanel Spacing="8">
+            <TextBlock Text="{x:Static resx:Resources.AssignDocument}" FontWeight="SemiBold" FontSize="14"/>
+            <Border Background="{DynamicResource PalBgSurfaceBrush}" CornerRadius="6" Padding="12">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <TextBox Text="{Binding AssignToUsername}" Watermark="{x:Static resx:Resources.Username}"/>
+                        <TextBox Grid.Column="1" Text="{Binding AssignToDisplayName}" Watermark="{x:Static resx:Resources.DisplayNameOptional}"/>
                     </Grid>
-                    <Button Content="{x:Static resx:Resources.Assign}" Command="{Binding AssignCommand}" HorizontalAlignment="Left"/>
+                    <TextBox Text="{Binding AssignmentNotes}" Watermark="{x:Static resx:Resources.AssignmentNotes}"/>
+                    <Button Content="{x:Static resx:Resources.Assign}" Command="{Binding AssignCommand}"
+                            HorizontalAlignment="Left" Padding="16,8"/>
                 </StackPanel>
-            </Expander>
+            </Border>
+        </StackPanel>
 
-            <!-- Comments Section -->
-            <Expander Header="{x:Static resx:Resources.Comments}" IsExpanded="False">
-                <StackPanel Spacing="8" Margin="0,8,0,0">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox Text="{Binding NewComment}" Watermark="{x:Static resx:Resources.AddAComment}" MinWidth="300"/>
-                        <Button Content="{x:Static resx:Resources.Add}" Command="{Binding AddCommentCommand}"/>
-                    </StackPanel>
-                    <ItemsControl ItemsSource="{Binding Comments}" Margin="0,8,0,0">
+        <!-- Comments Section -->
+        <StackPanel Spacing="8">
+            <TextBlock Text="{x:Static resx:Resources.Comments}" FontWeight="SemiBold" FontSize="14"/>
+            <Border Background="{DynamicResource PalBgSurfaceBrush}" CornerRadius="6" Padding="12">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox Text="{Binding NewComment}" Watermark="{x:Static resx:Resources.AddAComment}"/>
+                        <Button Grid.Column="1" Content="{x:Static resx:Resources.Add}" Command="{Binding AddCommentCommand}" Padding="16,8"/>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Comments}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="dto:WorkflowCommentDto">
-                                <Border Background="{DynamicResource SystemControlBackgroundBaseLowBrush}"
-                                        CornerRadius="4" Padding="8" Margin="0,0,0,4">
+                                <Border Background="{DynamicResource PalBgCardBrush}" CornerRadius="4" Padding="12" Margin="0,0,0,8"
+                                        BorderBrush="{DynamicResource PalBorderSubtleBrush}" BorderThickness="1">
                                     <StackPanel Spacing="4">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Text="{Binding AuthorDisplayName}" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding CommentType}" Foreground="Gray" FontSize="11"/>
-                                            <TextBlock Text="{Binding CreatedAt, StringFormat='{}{0:g}'}" Foreground="Gray" FontSize="11"/>
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding Content}" TextWrapping="Wrap"/>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding AuthorDisplayName}" FontWeight="SemiBold"/>
+                                                <Border Classes="badge-neutral" CornerRadius="3" Padding="6,2">
+                                                    <TextBlock Text="{Binding CommentType}" Foreground="White" FontSize="10"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding CreatedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
+                                                       Foreground="{DynamicResource PalTextSecondaryBrush}" FontSize="11"/>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Content}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <TextBlock Text="{x:Static resx:Resources.NoComments}" FontStyle="Italic"
+                               Foreground="{DynamicResource PalTextSecondaryBrush}"
+                               IsVisible="{Binding !Comments.Count}"/>
                 </StackPanel>
-            </Expander>
-
-            <!-- History Section -->
-            <Expander Header="{x:Static resx:Resources.TransitionHistory}" IsExpanded="False">
-                <ItemsControl ItemsSource="{Binding TransitionHistory}" Margin="0,8,0,0">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="dto:WorkflowTransitionDto">
-                            <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
-                                    BorderThickness="0,0,0,1" Padding="0,4">
-                                <Grid ColumnDefinitions="Auto,*,Auto">
-                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4">
-                                        <TextBlock Text="{Binding FromStage}" Foreground="Gray"/>
-                                        <TextBlock Text="->" />
-                                        <TextBlock Text="{Binding ToStage}" FontWeight="SemiBold"/>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="{Binding ActorDisplayName}"
-                                               HorizontalAlignment="Center" Foreground="Gray"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding TransitionedAt, StringFormat='{}{0:g}'}"
-                                               Foreground="Gray" FontSize="11"/>
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </Expander>
-
-            <!-- Loading Indicator -->
-            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}"/>
-
+            </Border>
         </StackPanel>
-    </Border>
+
+        <!-- History Section -->
+        <StackPanel Spacing="8">
+            <TextBlock Text="{x:Static resx:Resources.TransitionHistory}" FontWeight="SemiBold" FontSize="14"/>
+            <ItemsControl ItemsSource="{Binding TransitionHistory}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="dto:WorkflowTransitionDto">
+                        <Border Background="{DynamicResource PalBgSurfaceBrush}"
+                                CornerRadius="4" Padding="12" Margin="0,0,0,4">
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                <Border Classes="badge-neutral" Padding="8,4">
+                                    <TextBlock Text="{Binding FromStage}" Foreground="White" FontSize="11"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="&#x2192;" Margin="8,0" VerticalAlignment="Center" FontSize="16"/>
+                                <Border Grid.Column="2" Classes="badge-info" Padding="8,4" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding ToStage}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                </Border>
+                                <StackPanel Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ActorDisplayName}" FontSize="11" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="{Binding TransitionedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}"
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}" FontSize="10" HorizontalAlignment="Right"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{x:Static resx:Resources.NoTransitions}" FontStyle="Italic"
+                       Foreground="{DynamicResource PalTextSecondaryBrush}"
+                       IsVisible="{Binding !TransitionHistory.Count}"/>
+        </StackPanel>
+
+        <!-- Loading Indicator -->
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}"/>
+
+    </StackPanel>
 </UserControl>

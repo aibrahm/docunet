@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
+             xmlns:controls="using:EcsFileNet.Desktop.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:models="using:EcsFileNet.Shared.Models"
+             mc:Ignorable="d"
+             x:Class="EcsFileNet.Desktop.Controls.OcrRegionEditor"
+             x:DataType="vm:OcrRegionEditorViewModel">
+
+    <Grid ColumnDefinitions="110,*">
+        <!-- Column 0: Thumbnail strip -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource PalBgSurfaceBrush}"
+                BorderBrush="{DynamicResource PalBorderSubtleBrush}"
+                BorderThickness="0,0,1,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Thumbnails}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:OcrPageThumbnail">
+                            <Button Command="{Binding $parent[UserControl].((vm:OcrRegionEditorViewModel)DataContext).SelectPageCommand}"
+                                    CommandParameter="{Binding}"
+                                    Padding="4" Margin="4,2"
+                                    HorizontalAlignment="Stretch"
+                                    Classes="ghost"
+                                    CornerRadius="4">
+                                <Panel>
+                                    <Image Source="{Binding Thumbnail}" MaxWidth="90" Stretch="Uniform"/>
+                                    <!-- Green dot for pages with regions -->
+                                    <Ellipse Width="10" Height="10" Fill="#00CC00"
+                                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2"
+                                             IsVisible="{Binding HasRegions}"/>
+                                    <!-- Page number -->
+                                    <Border Background="#80000000" CornerRadius="3" Padding="4,1"
+                                            HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                                        <TextBlock Text="{Binding PageNumber}" FontSize="10" Foreground="White"
+                                                   HorizontalAlignment="Center"/>
+                                    </Border>
+                                </Panel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Column 1: Page view with annotation canvas - fits to available space -->
+        <Panel Grid.Column="1" Background="#3B3F45">
+            <Viewbox Stretch="Uniform" StretchDirection="DownOnly" Margin="12">
+                <Border Background="White" BoxShadow="0 2 10 0 #40000000">
+                    <Panel Width="{Binding CurrentPageWidth}"
+                           Height="{Binding CurrentPageHeight}">
+                        <Image Source="{Binding CurrentPageBitmap}"
+                               Stretch="None"/>
+
+                        <controls:AnnotationCanvas
+                            x:Name="OcrAnnotationCanvas"
+                            Annotations="{Binding CurrentPageAnnotations}"
+                            CurrentTool="Rectangle"
+                            CurrentColor="#00CC00"
+                            Scale="1.0"
+                            PageNumber="{Binding CurrentPageNumber}"
+                            Width="{Binding CurrentPageWidth}"
+                            Height="{Binding CurrentPageHeight}"
+                            IsHitTestVisible="True"/>
+                    </Panel>
+                </Border>
+            </Viewbox>
+
+            <!-- Loading overlay -->
+            <Border Background="#80000000" IsVisible="{Binding IsLoading}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <ProgressBar IsIndeterminate="True" Width="80"/>
+                    <TextBlock Text="Loading pages..." Foreground="White" FontSize="12" Margin="0,8,0,0"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Panel>
+    </Grid>
+</UserControl>

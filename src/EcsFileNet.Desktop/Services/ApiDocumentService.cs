@@ -88,7 +88,9 @@ public class ApiDocumentService : IDocumentService
             RegistrationDate = request.RegistrationDate,
             ExpectedCompletionDate = request.ExpectedCompletionDate,
             FollowUpDate = request.FollowUpDate,
-            Notes = request.Notes
+            Notes = request.Notes,
+            EnableOcr = request.EnableOcr,
+            OcrRegions = request.OcrRegions
         };
 
         var dto = await _apiClient.PostAsync<DocumentDto>("api/documents", apiRequest);
@@ -176,7 +178,9 @@ public class ApiDocumentService : IDocumentService
         return "?" + string.Join("&", nonEmpty.Select(p => $"{p.key}={Uri.EscapeDataString(p.value!)}"));
     }
 
-    private static Document MapToDocument(DocumentDto dto) => new()
+    private static Document MapToDocument(DocumentDto dto)
+    {
+        return new Document
     {
         Id = dto.Id,
         ReferenceNumber = dto.ReferenceNumber,
@@ -211,8 +215,11 @@ public class ApiDocumentService : IDocumentService
         // Populate SourceEntity if name is provided
         SourceEntity = dto.SourceEntityId.HasValue && dto.SourceEntityName != null
             ? new SourceEntity { Id = dto.SourceEntityId.Value, Name = dto.SourceEntityName }
-            : null
+            : null,
+        Versions = dto.Versions?.Select(MapToDocumentVersion).ToList() ?? new(),
+        Attachments = dto.Attachments?.Select(MapToAttachment).ToList() ?? new()
     };
+    }
 
     private static DocumentVersion MapToDocumentVersion(DocumentVersionDto dto) => new()
     {

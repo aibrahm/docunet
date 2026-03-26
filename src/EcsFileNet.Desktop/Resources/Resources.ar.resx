@@ -320,6 +320,18 @@
   <data name="Annotations" xml:space="preserve">
     <value>التعليقات التوضيحية</value>
   </data>
+  <data name="Details" xml:space="preserve">
+    <value>التفاصيل</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>الملفات</value>
+  </data>
+  <data name="Related" xml:space="preserve">
+    <value>ذات صلة</value>
+  </data>
+  <data name="NoAttachments" xml:space="preserve">
+    <value>لا توجد مرفقات</value>
+  </data>
 
   <!-- Document Types -->
   <data name="Incoming" xml:space="preserve">
@@ -799,6 +811,15 @@
   <data name="AddAComment" xml:space="preserve">
     <value>أضف تعليقاً...</value>
   </data>
+  <data name="CurrentStage" xml:space="preserve">
+    <value>المرحلة الحالية</value>
+  </data>
+  <data name="NoComments" xml:space="preserve">
+    <value>لا توجد تعليقات بعد</value>
+  </data>
+  <data name="NoTransitions" xml:space="preserve">
+    <value>لا يوجد سجل انتقالات</value>
+  </data>
 
   <!-- Document Viewer -->
   <data name="Back" xml:space="preserve">
@@ -978,6 +999,19 @@
   </data>
   <data name="OcrStatusColon" xml:space="preserve">
     <value>حالة OCR: </value>
+  </data>
+
+  <data name="EnableOcr" xml:space="preserve">
+    <value>تفعيل استخراج النص</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>العودة للقائمة</value>
+  </data>
+  <data name="OcrHeaderEnd" xml:space="preserve">
+    <value>تجاهل الرأسية (أعلى)</value>
+  </data>
+  <data name="OcrFooterStart" xml:space="preserve">
+    <value>تجاهل التذييل (أسفل)</value>
   </data>
 
 </root>

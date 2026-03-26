@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,7 +7,7 @@ using EcsFileNet.Desktop.Services;
 
 namespace EcsFileNet.Desktop.ViewModels;
 
-public partial class MainWindowViewModel : ViewModelBase
+public partial class MainWindowViewModel : ViewModelBase, IDisposable
 {
     private readonly ILocalizationService _localizationService;
 
@@ -18,7 +19,7 @@ public partial class MainWindowViewModel : ViewModelBase
     private ViewModelBase? _currentView;
 
     public bool IsDashboardSelected => CurrentView is DashboardViewModel;
-    public bool IsDocumentsSelected => CurrentView is DocumentsViewModel;
+    public bool IsDocumentsSelected => CurrentView is DocumentsViewModel or DocumentDetailViewModel;
     public bool IsSearchSelected => CurrentView is SearchViewModel;
     public bool IsArchiveSelected => CurrentView is ArchiveViewModel;
 
@@ -82,6 +83,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             DashboardViewModel => new DashboardViewModel(),
             DocumentsViewModel => new DocumentsViewModel(),
+            DocumentDetailViewModel d => new DocumentDetailViewModel(d.DocumentId) { CloseAction = d.CloseAction },
             SearchViewModel => new SearchViewModel(),
             ArchiveViewModel => new ArchiveViewModel(),
             _ => CurrentView
@@ -106,5 +108,10 @@ public partial class MainWindowViewModel : ViewModelBase
             "Archive" => new ArchiveViewModel(),
             _ => CurrentView
         };
+    }
+
+    public void Dispose()
+    {
+        _localizationService.LanguageChanged -= OnLanguageChanged;
     }
 }

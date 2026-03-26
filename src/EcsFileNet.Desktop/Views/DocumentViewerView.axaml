@@ -11,8 +11,8 @@
 
     <Grid RowDefinitions="Auto,*,Auto">
         <!-- Toolbar: Title, Annotations, Zoom, Navigation -->
-        <Border Grid.Row="0" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
-                Padding="10" BorderThickness="0,0,0,1" BorderBrush="Gray">
+        <Border Grid.Row="0" Background="{DynamicResource PalBgSurfaceBrush}"
+                Padding="10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource PalBorderDefaultBrush}">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
                 <!-- Close button -->
                 <Button Grid.Column="0" Content="{x:Static resx:Resources.Back}" Command="{Binding CloseCommand}" Padding="12,6" />
@@ -78,11 +78,11 @@
                       Grid.Row="1"
                       HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto"
-                      Background="#404040">
+                      Background="#3B3F45">
             <Panel>
                 <!-- Error message -->
                 <Border IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                        Background="#80000000"
+                        Background="{DynamicResource PalOverlayBrush}"
                         Padding="20"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
@@ -133,7 +133,7 @@
                                         <ProgressBar IsIndeterminate="True" Width="60" />
                                         <TextBlock Text="{x:Static resx:Resources.LoadingPage}"
                                                    FontSize="12"
-                                                   Foreground="Gray"
+                                                   Foreground="{DynamicResource PalTextSecondaryBrush}"
                                                    HorizontalAlignment="Center" />
                                     </StackPanel>
 
@@ -158,7 +158,7 @@
                                         IsVisible="{Binding Bitmap, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
                                     <!-- Page number overlay -->
-                                    <Border Background="#80000000"
+                                    <Border Background="{DynamicResource PalOverlayBrush}"
                                             HorizontalAlignment="Right"
                                             VerticalAlignment="Bottom"
                                             Padding="8,4"
@@ -179,7 +179,7 @@
         <!-- QR Code Overlay -->
         <Border Grid.Row="1"
                 IsVisible="{Binding IsQrCodeVisible}"
-                Background="#80000000"
+                Background="{DynamicResource PalOverlayBrush}"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Stretch">
             <Border Background="White"
@@ -214,8 +214,8 @@
         </Border>
 
         <!-- Status bar -->
-        <Border Grid.Row="2" Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
-                Padding="10,5" BorderThickness="0,1,0,0" BorderBrush="Gray">
+        <Border Grid.Row="2" Background="{DynamicResource PalBgSurfaceBrush}"
+                Padding="10,5" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PalBorderDefaultBrush}">
             <Grid ColumnDefinitions="*,Auto,Auto">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{x:Static resx:Resources.Page}" />
@@ -223,14 +223,14 @@
                     <TextBlock Text="{Binding CurrentPage}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
-                    <TextBlock Text="{x:Static resx:Resources.AnnotationModeColon}" Foreground="Gray" />
+                    <TextBlock Text="{x:Static resx:Resources.AnnotationModeColon}" Foreground="{DynamicResource PalTextSecondaryBrush}" />
                     <TextBlock Text=" " />
-                    <TextBlock Text="{Binding IsAnnotationMode}" Foreground="Gray" />
+                    <TextBlock Text="{Binding IsAnnotationMode}" Foreground="{DynamicResource PalTextSecondaryBrush}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{x:Static resx:Resources.ZoomColon}" Foreground="Gray" />
+                    <TextBlock Text="{x:Static resx:Resources.ZoomColon}" Foreground="{DynamicResource PalTextSecondaryBrush}" />
                     <TextBlock Text=" " />
-                    <TextBlock Text="{Binding ZoomLevel, StringFormat='{}{0:P0}'}" Foreground="Gray" />
+                    <TextBlock Text="{Binding ZoomLevel, StringFormat='{}{0:P0}'}" Foreground="{DynamicResource PalTextSecondaryBrush}" />
                 </StackPanel>
             </Grid>
         </Border>

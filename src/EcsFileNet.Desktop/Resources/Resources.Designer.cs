@@ -154,6 +154,10 @@ namespace EcsFileNet.Desktop.Resources {
         public static string Workflow => ResourceManager.GetString("Workflow", resourceCulture) ?? "";
         public static string Signatures => ResourceManager.GetString("Signatures", resourceCulture) ?? "";
         public static string Annotations => ResourceManager.GetString("Annotations", resourceCulture) ?? "";
+        public static string Details => ResourceManager.GetString("Details", resourceCulture) ?? "";
+        public static string Files => ResourceManager.GetString("Files", resourceCulture) ?? "";
+        public static string Related => ResourceManager.GetString("Related", resourceCulture) ?? "";
+        public static string NoAttachments => ResourceManager.GetString("NoAttachments", resourceCulture) ?? "";
 
         // Document Types
         public static string Incoming => ResourceManager.GetString("Incoming", resourceCulture) ?? "";
@@ -311,6 +315,9 @@ namespace EcsFileNet.Desktop.Resources {
         public static string DisplayNameOptional => ResourceManager.GetString("DisplayNameOptional", resourceCulture) ?? "";
         public static string AssignmentNotes => ResourceManager.GetString("AssignmentNotes", resourceCulture) ?? "";
         public static string AddAComment => ResourceManager.GetString("AddAComment", resourceCulture) ?? "";
+        public static string CurrentStage => ResourceManager.GetString("CurrentStage", resourceCulture) ?? "";
+        public static string NoComments => ResourceManager.GetString("NoComments", resourceCulture) ?? "";
+        public static string NoTransitions => ResourceManager.GetString("NoTransitions", resourceCulture) ?? "";
 
         // Document Viewer
         public static string Back => ResourceManager.GetString("Back", resourceCulture) ?? "";
@@ -331,6 +338,10 @@ namespace EcsFileNet.Desktop.Resources {
         public static string NoOcrTextAvailable => ResourceManager.GetString("NoOcrTextAvailable", resourceCulture) ?? "";
         public static string OcrNotProcessedMessage => ResourceManager.GetString("OcrNotProcessedMessage", resourceCulture) ?? "";
         public static string OcrStatusColon => ResourceManager.GetString("OcrStatusColon", resourceCulture) ?? "";
+        public static string EnableOcr => ResourceManager.GetString("EnableOcr", resourceCulture) ?? "";
+        public static string BackToList => ResourceManager.GetString("BackToList", resourceCulture) ?? "";
+        public static string OcrHeaderEnd => ResourceManager.GetString("OcrHeaderEnd", resourceCulture) ?? "";
+        public static string OcrFooterStart => ResourceManager.GetString("OcrFooterStart", resourceCulture) ?? "";
 
         // Documents View
         public static string SearchDocumentsWatermark => ResourceManager.GetString("SearchDocumentsWatermark", resourceCulture) ?? "";

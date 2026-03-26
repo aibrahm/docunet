@@ -211,7 +211,8 @@ public partial class AnnotationCanvas : UserControl
                 break;
 
             case AnnotationType.Rectangle:
-                RenderRectangle(screenRect, strokeBrush, annotation.Id);
+                RenderRectangle(screenRect, strokeBrush, annotation.Id,
+                    annotation.Opacity < 1.0 ? CreateBrush(annotation.Color, annotation.Opacity) : null);
                 break;
 
             case AnnotationType.Underline:
@@ -271,7 +272,7 @@ public partial class AnnotationCanvas : UserControl
         _drawingCanvas!.Children.Add(icon);
     }
 
-    private void RenderRectangle(Rect rect, IBrush strokeBrush, Guid annotationId)
+    private void RenderRectangle(Rect rect, IBrush strokeBrush, Guid annotationId, IBrush? fillBrush = null)
     {
         var shape = new Rectangle
         {
@@ -279,7 +280,7 @@ public partial class AnnotationCanvas : UserControl
             Height = rect.Height,
             Stroke = strokeBrush,
             StrokeThickness = 2,
-            Fill = null,
+            Fill = fillBrush,
             Tag = annotationId
         };
 

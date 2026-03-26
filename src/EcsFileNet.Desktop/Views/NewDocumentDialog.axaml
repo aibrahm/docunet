@@ -2,201 +2,109 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
         xmlns:models="using:EcsFileNet.Shared.Models"
+        xmlns:controls="using:EcsFileNet.Desktop.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
-        mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="700"
+        mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="650"
         x:Class="EcsFileNet.Desktop.Views.NewDocumentDialog"
         x:DataType="vm:NewDocumentDialogViewModel"
         Title="{x:Static resx:Resources.NewDocument}"
-        Width="500"
-        Height="700"
+        Width="900"
+        Height="650"
         WindowStartupLocation="CenterOwner"
         CanResize="True"
-        MinWidth="450"
-        MinHeight="500">
+        MinWidth="500"
+        MinHeight="400">
 
-    <Grid Margin="20" RowDefinitions="*,Auto">
-        <!-- Form Fields -->
-        <ScrollViewer Grid.Row="0">
-        <StackPanel Spacing="12">
-            <TextBlock Text="{x:Static resx:Resources.CreateNewDocument}" FontSize="18" FontWeight="Bold"/>
+    <Grid ColumnDefinitions="280,*" Margin="0">
+        <!-- Left: Form fields -->
+        <Border Grid.Column="0" Padding="24" Background="{DynamicResource PalBgCardBrush}"
+                BorderBrush="{DynamicResource PalBorderSubtleBrush}" BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="*,Auto">
+                <StackPanel Grid.Row="0" Spacing="16">
+                    <TextBlock Text="{x:Static resx:Resources.CreateNewDocument}" FontSize="18" FontWeight="Bold"/>
 
-            <!-- Basic Information -->
-            <!-- Subject -->
-            <StackPanel Spacing="4">
-                <TextBlock Text="{x:Static resx:Resources.SubjectRequired}" FontWeight="SemiBold"/>
-                <TextBox Text="{Binding Subject}" Watermark="{x:Static resx:Resources.EnterDocumentSubject}"/>
-            </StackPanel>
-
-            <!-- Sender -->
-            <StackPanel Spacing="4">
-                <TextBlock Text="{x:Static resx:Resources.Sender}" FontWeight="SemiBold"/>
-                <TextBox Text="{Binding Sender}" Watermark="{x:Static resx:Resources.EnterSenderOptional}"/>
-            </StackPanel>
-
-            <!-- Category -->
-            <StackPanel Spacing="4">
-                <TextBlock Text="{x:Static resx:Resources.CategoryRequired}" FontWeight="SemiBold"/>
-                <ComboBox ItemsSource="{Binding Categories}"
-                          SelectedItem="{Binding SelectedCategory}"
-                          HorizontalAlignment="Stretch">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="models:Category">
-                            <TextBlock Text="{Binding Name}"/>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-            </StackPanel>
-
-            <!-- Received Date -->
-            <StackPanel Spacing="4">
-                <TextBlock Text="{x:Static resx:Resources.ReceivedDate}" FontWeight="SemiBold"/>
-                <DatePicker SelectedDate="{Binding ReceivedDate}"/>
-            </StackPanel>
-
-            <!-- File -->
-            <StackPanel Spacing="4">
-                <TextBlock Text="{x:Static resx:Resources.DocumentFileRequired}" FontWeight="SemiBold"/>
-                <Grid ColumnDefinitions="*,Auto">
-                    <TextBox Grid.Column="0"
-                             Text="{Binding FileName}"
-                             IsReadOnly="True"
-                             Watermark="{x:Static resx:Resources.SelectPdfOrImageFile}"/>
-                    <Button Grid.Column="1"
-                            Content="{x:Static resx:Resources.Browse}"
-                            Command="{Binding BrowseCommand}"
-                            Margin="8,0,0,0"/>
-                </Grid>
-            </StackPanel>
-
-            <!-- Classification Section -->
-            <Expander Header="{x:Static resx:Resources.Classification}" IsExpanded="True" Margin="0,8,0,0">
-                <StackPanel Spacing="8" Margin="0,8,0,0">
-                    <!-- Document Type -->
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
-                        <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                            <TextBlock Text="{x:Static resx:Resources.DocumentType}" FontWeight="SemiBold" FontSize="12"/>
-                            <ComboBox ItemsSource="{Binding DocumentTypes}"
-                                      SelectedItem="{Binding DocumentType}"
-                                      HorizontalAlignment="Stretch"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="{x:Static resx:Resources.SubType}" FontWeight="SemiBold" FontSize="12"/>
-                            <ComboBox ItemsSource="{Binding SubTypes}"
-                                      SelectedItem="{Binding SubType}"
-                                      HorizontalAlignment="Stretch"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Source Entity -->
+                    <!-- File -->
                     <StackPanel Spacing="4">
-                        <TextBlock Text="{x:Static resx:Resources.SourceOrganization}" FontWeight="SemiBold" FontSize="12"/>
-                        <ComboBox ItemsSource="{Binding SourceEntities}"
-                                  SelectedItem="{Binding SelectedSourceEntity}"
-                                  HorizontalAlignment="Stretch"
-                                  PlaceholderText="{x:Static resx:Resources.SelectOrganizationOptional}">
+                        <TextBlock Text="{x:Static resx:Resources.DocumentFileRequired}" FontWeight="SemiBold"/>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Grid.Column="0"
+                                     Text="{Binding FileName}"
+                                     IsReadOnly="True"
+                                     Watermark="{x:Static resx:Resources.SelectPdfOrImageFile}"/>
+                            <Button Grid.Column="1"
+                                    Content="{x:Static resx:Resources.Browse}"
+                                    Command="{Binding BrowseCommand}"
+                                    Margin="8,0,0,0"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Subject -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{x:Static resx:Resources.SubjectRequired}" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding Subject}" Watermark="{x:Static resx:Resources.EnterDocumentSubject}"/>
+                    </StackPanel>
+
+                    <!-- Category -->
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{x:Static resx:Resources.CategoryRequired}" FontWeight="SemiBold"/>
+                        <ComboBox ItemsSource="{Binding Categories}"
+                                  SelectedItem="{Binding SelectedCategory}"
+                                  HorizontalAlignment="Stretch">
                             <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="models:SourceEntity">
+                                <DataTemplate x:DataType="models:Category">
                                     <TextBlock Text="{Binding Name}"/>
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                     </StackPanel>
 
-                    <!-- Urgency and Confidentiality -->
-                    <Grid ColumnDefinitions="*,*">
-                        <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                            <TextBlock Text="{x:Static resx:Resources.Urgency}" FontWeight="SemiBold" FontSize="12"/>
-                            <ComboBox ItemsSource="{Binding UrgencyLevels}"
-                                      SelectedItem="{Binding Urgency}"
-                                      HorizontalAlignment="Stretch"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="{x:Static resx:Resources.Confidentiality}" FontWeight="SemiBold" FontSize="12"/>
-                            <ComboBox ItemsSource="{Binding ConfidentialityLevels}"
-                                      SelectedItem="{Binding Confidentiality}"
-                                      HorizontalAlignment="Stretch"/>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </Expander>
-
-            <!-- Responsible Person Section -->
-            <Expander Header="{x:Static resx:Resources.ResponsiblePerson}" IsExpanded="False">
-                <StackPanel Spacing="8" Margin="0,8,0,0">
+                    <!-- Sender -->
                     <StackPanel Spacing="4">
-                        <TextBlock Text="{x:Static resx:Resources.Name}" FontWeight="SemiBold" FontSize="12"/>
-                        <TextBox Text="{Binding ResponsiblePersonName}"
-                                 Watermark="{x:Static resx:Resources.ContactPersonName}"/>
+                        <TextBlock Text="{x:Static resx:Resources.Sender}" FontWeight="SemiBold"/>
+                        <TextBox Text="{Binding Sender}" Watermark="{x:Static resx:Resources.EnterSenderOptional}"/>
                     </StackPanel>
-                    <Grid ColumnDefinitions="*,*">
-                        <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,8,0">
-                            <TextBlock Text="{x:Static resx:Resources.Phone}" FontWeight="SemiBold" FontSize="12"/>
-                            <TextBox Text="{Binding ResponsiblePersonPhone}"
-                                     Watermark="{x:Static resx:Resources.PhoneNumber}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock Text="{x:Static resx:Resources.Email}" FontWeight="SemiBold" FontSize="12"/>
-                            <TextBox Text="{Binding ResponsiblePersonEmail}"
-                                     Watermark="{x:Static resx:Resources.EmailAddress}"/>
-                        </StackPanel>
-                    </Grid>
+
+                    <!-- OCR toggle -->
+                    <CheckBox IsChecked="{Binding EnableOcr}" Content="{x:Static resx:Resources.EnableOcr}"/>
+
+                    <!-- Error Message -->
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="{DynamicResource PalDangerBrush}"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 </StackPanel>
-            </Expander>
 
-            <!-- Dates Section -->
-            <Expander Header="{x:Static resx:Resources.Dates}" IsExpanded="False">
-                <StackPanel Spacing="8" Margin="0,8,0,0">
-                    <Grid ColumnDefinitions="*,*,*">
-                        <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,4,0">
-                            <TextBlock Text="{x:Static resx:Resources.Registration}" FontWeight="SemiBold" FontSize="12"/>
-                            <DatePicker SelectedDate="{Binding RegistrationDate}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="4" Margin="4,0,4,0">
-                            <TextBlock Text="{x:Static resx:Resources.ExpectedCompletion}" FontWeight="SemiBold" FontSize="12"/>
-                            <DatePicker SelectedDate="{Binding ExpectedCompletionDate}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Spacing="4" Margin="4,0,0,0">
-                            <TextBlock Text="{x:Static resx:Resources.FollowUpLabel}" FontWeight="SemiBold" FontSize="12"/>
-                            <DatePicker SelectedDate="{Binding FollowUpDate}"/>
-                        </StackPanel>
-                    </Grid>
+                <!-- Buttons -->
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
+                    <Button Content="{x:Static resx:Resources.Cancel}" Click="OnCancel" Width="80"/>
+                    <Button Content="{x:Static resx:Resources.Create}"
+                            Command="{Binding CreateCommand}"
+                            IsEnabled="{Binding !IsCreating}"
+                            Width="80"
+                            Classes="accent"/>
                 </StackPanel>
-            </Expander>
+            </Grid>
+        </Border>
 
-            <!-- Notes Section -->
-            <Expander Header="{x:Static resx:Resources.Notes}" IsExpanded="False">
-                <StackPanel Spacing="4" Margin="0,8,0,0">
-                    <TextBox Text="{Binding Notes}"
-                             Watermark="{x:Static resx:Resources.AdditionalNotesOrInstructions}"
-                             AcceptsReturn="True"
-                             TextWrapping="Wrap"
-                             Height="80"/>
-                </StackPanel>
-            </Expander>
+        <!-- Right: OCR Region Editor (visible when file selected + OCR enabled) -->
+        <controls:OcrRegionEditor
+            Grid.Column="1"
+            DataContext="{Binding OcrRegionEditor}"
+            IsVisible="{Binding $parent[Window].((vm:NewDocumentDialogViewModel)DataContext).OcrRegionEditor, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-            <!-- Error Message -->
-            <TextBlock Text="{Binding ErrorMessage}"
-                       Foreground="Red"
-                       TextWrapping="Wrap"
-                       IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-        </StackPanel>
-        </ScrollViewer>
-
-        <!-- Buttons -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,16,0,0">
-            <Button Content="{x:Static resx:Resources.Cancel}" Click="OnCancel" Width="80"/>
-            <Button Content="{x:Static resx:Resources.Create}"
-                    Command="{Binding CreateCommand}"
-                    IsEnabled="{Binding !IsCreating}"
-                    Width="80"
-                    Classes="accent"/>
-        </StackPanel>
+        <!-- Placeholder when no editor (no file or OCR disabled) -->
+        <Border Grid.Column="1" Background="#3B3F45"
+                IsVisible="{Binding $parent[Window].((vm:NewDocumentDialogViewModel)DataContext).OcrRegionEditor, Converter={x:Static ObjectConverters.IsNull}}">
+            <TextBlock Text="{x:Static resx:Resources.SelectPdfOrImageFile}"
+                       Foreground="#8C959F" FontSize="14"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
 
         <!-- Loading Overlay -->
-        <Border Grid.RowSpan="2"
-                Background="#80000000"
+        <Border Grid.ColumnSpan="2"
+                Background="{DynamicResource PalOverlayBrush}"
                 IsVisible="{Binding IsCreating}">
             <TextBlock Text="{x:Static resx:Resources.CreatingDocument}"
                        Foreground="White"

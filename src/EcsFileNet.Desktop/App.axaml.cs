@@ -117,7 +117,7 @@ public partial class App : Application
                 var success = await authService.TryAutoLoginAsync();
                 if (!success)
                 {
-                    Console.WriteLine("Warning: Auto-login failed. API calls may fail without authentication.");
+                    System.Diagnostics.Debug.WriteLine("Warning: Auto-login failed. API calls may fail without authentication.");
                 }
             }).Wait();
         }

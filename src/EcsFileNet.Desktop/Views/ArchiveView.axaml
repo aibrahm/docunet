@@ -13,7 +13,7 @@
     <Panel>
         <Grid RowDefinitions="Auto,Auto,*">
             <!-- Search Bar -->
-            <Border Grid.Row="0" Padding="16" Background="#F0F0F0">
+            <Border Grid.Row="0" Padding="16" Background="{DynamicResource PalBgSurfaceBrush}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBox Text="{Binding SearchQuery}"
                              Watermark="{x:Static resx:Resources.SearchArchiveWatermark}"
@@ -45,11 +45,12 @@
             </Border>
 
             <!-- Statistics Bar -->
-            <Border Grid.Row="1" Padding="12,8" Background="#E8F5E9">
+            <Border Grid.Row="1" Padding="12,8" Background="{DynamicResource PalBgCardBrush}"
+                    BorderBrush="{DynamicResource PalBorderSubtleBrush}" BorderThickness="0,0,0,1">
                 <StackPanel Orientation="Horizontal" Spacing="24">
                     <!-- Total Archived -->
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Border Background="#4CAF50" CornerRadius="4" Padding="8,4">
+                        <Border Classes="badge-success" Padding="8,4">
                             <TextBlock Text="{Binding TotalArchived}"
                                        Foreground="White"
                                        FontWeight="Bold"
@@ -62,7 +63,7 @@
 
                     <!-- Archived This Month -->
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Border Background="#2196F3" CornerRadius="4" Padding="8,4">
+                        <Border Classes="badge-info" Padding="8,4">
                             <TextBlock Text="{Binding ArchivedThisMonth}"
                                        Foreground="White"
                                        FontWeight="Bold"
@@ -75,7 +76,7 @@
 
                     <!-- Nearing Expiry -->
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Border Background="#FF9800" CornerRadius="4" Padding="8,4">
+                        <Border Classes="badge-warning" Padding="8,4">
                             <TextBlock Text="{Binding NearingExpiry}"
                                        Foreground="White"
                                        FontWeight="Bold"
@@ -111,7 +112,7 @@
 
                 <!-- Detail Panel -->
                 <Border Grid.Column="2" Padding="16"
-                        Background="{DynamicResource SystemControlBackgroundAltMediumBrush}"
+                        Background="{DynamicResource PalBgCardBrush}"
                         IsVisible="{Binding SelectedDocument, Converter={x:Static ObjectConverters.IsNotNull}}">
                     <ScrollViewer>
                         <StackPanel Spacing="12">
@@ -129,15 +130,13 @@
                                 <Button Grid.Column="2"
                                         Content="{x:Static resx:Resources.Unarchive}"
                                         Command="{Binding UnarchiveCommand}"
-                                        Padding="12,6"
-                                        Background="#4CAF50"
-                                        Foreground="White"
-                                        FontWeight="SemiBold"/>
+                                        Classes="success"
+                                        Padding="12,6"/>
                             </Grid>
 
                             <!-- Document Type Badge -->
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Border Background="#607D8B" CornerRadius="4" Padding="8,4">
+                                <Border Classes="badge-neutral">
                                     <TextBlock Text="{Binding SelectedDocument.DocumentType}"
                                                Foreground="White"
                                                FontSize="11"/>
@@ -224,7 +223,7 @@
                                 <StackPanel Grid.Column="0" Spacing="2" HorizontalAlignment="Center">
                                     <TextBlock Text="{x:Static resx:Resources.Versions}"
                                                FontSize="11"
-                                               Foreground="Gray"
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}"
                                                HorizontalAlignment="Center"/>
                                     <TextBlock Text="{Binding SelectedDocument.VersionCount}"
                                                FontSize="16"
@@ -234,7 +233,7 @@
                                 <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Center">
                                     <TextBlock Text="{x:Static resx:Resources.Attachments}"
                                                FontSize="11"
-                                               Foreground="Gray"
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}"
                                                HorizontalAlignment="Center"/>
                                     <TextBlock Text="{Binding SelectedDocument.AttachmentCount}"
                                                FontSize="16"
@@ -244,7 +243,7 @@
                                 <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Center">
                                     <TextBlock Text="{x:Static resx:Resources.Signatures}"
                                                FontSize="11"
-                                               Foreground="Gray"
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}"
                                                HorizontalAlignment="Center"/>
                                     <TextBlock Text="{Binding SelectedDocument.SignatureCount}"
                                                FontSize="16"
@@ -258,12 +257,12 @@
 
                 <!-- No Selection Message -->
                 <Border Grid.Column="2" Padding="16"
-                        Background="{DynamicResource SystemControlBackgroundAltMediumBrush}"
+                        Background="{DynamicResource PalBgCardBrush}"
                         IsVisible="{Binding SelectedDocument, Converter={x:Static ObjectConverters.IsNull}}">
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                         <TextBlock Text="{x:Static resx:Resources.NoArchivedDocuments}"
                                    FontStyle="Italic"
-                                   Foreground="Gray"
+                                   Foreground="{DynamicResource PalTextSecondaryBrush}"
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
@@ -271,7 +270,7 @@
 
             <!-- Loading Overlay -->
             <Border Grid.RowSpan="3"
-                    Background="#80000000"
+                    Background="{DynamicResource PalOverlayBrush}"
                     IsVisible="{Binding IsLoading}">
                 <TextBlock Text="{x:Static resx:Resources.Loading}"
                            Foreground="White"

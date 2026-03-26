@@ -12,9 +12,9 @@
     <!-- Header -->
     <StackPanel Grid.Row="0" Margin="0,0,0,16">
       <TextBlock Text="{x:Static resx:Resources.RejectSignature}" FontSize="20" FontWeight="Bold" />
-      <TextBlock x:Name="RoleText" Foreground="Gray" Margin="0,8,0,0" />
+      <TextBlock x:Name="RoleText" Foreground="{DynamicResource PalTextSecondaryBrush}" Margin="0,8,0,0" />
       <TextBlock Text="{x:Static resx:Resources.ProvideRejectionReason}"
-                 Foreground="Gray"
+                 Foreground="{DynamicResource PalTextSecondaryBrush}"
                  FontSize="12"
                  Margin="0,8,0,0"
                  TextWrapping="Wrap" />
@@ -48,9 +48,7 @@
               Click="OnRejectClick"
               Padding="24,10"
               MinWidth="100"
-              Background="#C42B1C"
-              Foreground="White"
-              FontWeight="SemiBold" />
+              Classes="danger" />
     </StackPanel>
   </Grid>
 </Window>

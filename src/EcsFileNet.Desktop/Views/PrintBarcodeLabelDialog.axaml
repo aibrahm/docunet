@@ -13,7 +13,7 @@
     <Grid RowDefinitions="*,Auto" Margin="16">
         <!-- Preview Area -->
         <Border Grid.Row="0"
-                Background="#F5F5F5"
+                Background="{DynamicResource PalBgSurfaceBrush}"
                 CornerRadius="4"
                 Padding="16"
                 HorizontalAlignment="Center"
@@ -28,7 +28,7 @@
                            IsVisible="{Binding IsLoading}"
                            HorizontalAlignment="Center"
                            FontStyle="Italic"
-                           Foreground="Gray"/>
+                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
 
                 <!-- Barcode label preview -->
                 <Image Source="{Binding LabelImage}"
@@ -48,7 +48,7 @@
                                IsVisible="{Binding !IsLoading}"/>
                     <TextBlock Text="{Binding Subject}"
                                FontSize="11"
-                               Foreground="Gray"
+                               Foreground="{DynamicResource PalTextSecondaryBrush}"
                                TextWrapping="Wrap"
                                MaxWidth="350"
                                HorizontalAlignment="Center"

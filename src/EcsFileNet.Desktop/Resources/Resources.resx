@@ -320,6 +320,18 @@
   <data name="Annotations" xml:space="preserve">
     <value>Annotations</value>
   </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Related" xml:space="preserve">
+    <value>Related</value>
+  </data>
+  <data name="NoAttachments" xml:space="preserve">
+    <value>No attachments</value>
+  </data>
 
   <!-- Document Types -->
   <data name="Incoming" xml:space="preserve">
@@ -799,6 +811,15 @@
   <data name="AddAComment" xml:space="preserve">
     <value>Add a comment...</value>
   </data>
+  <data name="CurrentStage" xml:space="preserve">
+    <value>Current Stage</value>
+  </data>
+  <data name="NoComments" xml:space="preserve">
+    <value>No comments yet</value>
+  </data>
+  <data name="NoTransitions" xml:space="preserve">
+    <value>No transition history</value>
+  </data>
 
   <!-- Document Viewer -->
   <data name="Back" xml:space="preserve">
@@ -978,6 +999,19 @@
   </data>
   <data name="OcrStatusColon" xml:space="preserve">
     <value>OCR Status: </value>
+  </data>
+
+  <data name="EnableOcr" xml:space="preserve">
+    <value>Enable OCR Text Extraction</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>Back to List</value>
+  </data>
+  <data name="OcrHeaderEnd" xml:space="preserve">
+    <value>Skip header (top)</value>
+  </data>
+  <data name="OcrFooterStart" xml:space="preserve">
+    <value>Skip footer (bottom)</value>
   </data>
 
 </root>

@@ -23,6 +23,60 @@
         <CornerRadius x:Key="RadiusSM">3</CornerRadius>
         <CornerRadius x:Key="RadiusMD">5</CornerRadius>
         <CornerRadius x:Key="RadiusLG">8</CornerRadius>
+
+        <!-- ═══════════════════════════════════════════════════════════════
+             COLOR PALETTE - Enterprise-muted light mode
+        ═══════════════════════════════════════════════════════════════ -->
+
+        <!-- Backgrounds -->
+        <SolidColorBrush x:Key="PalBgDeepBrush" Color="#F6F8FA"/>
+        <SolidColorBrush x:Key="PalBgCardBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="PalBgInputBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="PalBgHoverBrush" Color="#F0F2F4"/>
+        <SolidColorBrush x:Key="PalBgActiveBrush" Color="#E4E7EB"/>
+        <SolidColorBrush x:Key="PalBgSurfaceBrush" Color="#F0F2F4"/>
+
+        <!-- Text -->
+        <SolidColorBrush x:Key="PalTextPrimaryBrush" Color="#1F2328"/>
+        <SolidColorBrush x:Key="PalTextSecondaryBrush" Color="#656D76"/>
+        <SolidColorBrush x:Key="PalTextMutedBrush" Color="#8C959F"/>
+
+        <!-- Borders -->
+        <SolidColorBrush x:Key="PalBorderDefaultBrush" Color="#D1D9E0"/>
+        <SolidColorBrush x:Key="PalBorderSubtleBrush" Color="#E4E7EB"/>
+        <SolidColorBrush x:Key="PalBorderFocusBrush" Color="#B0B8C4"/>
+
+        <!-- Accent -->
+        <SolidColorBrush x:Key="PalAccentBrush" Color="#4B8BBE"/>
+        <SolidColorBrush x:Key="PalAccentHoverBrush" Color="#3D7AAD"/>
+        <SolidColorBrush x:Key="PalAccentMutedBrush" Color="#E1EDF8"/>
+
+        <!-- Semantic: Danger -->
+        <SolidColorBrush x:Key="PalDangerBrush" Color="#CF3B3B"/>
+        <SolidColorBrush x:Key="PalDangerBgBrush" Color="#FDEAEA"/>
+
+        <!-- Semantic: Warning -->
+        <SolidColorBrush x:Key="PalWarningBrush" Color="#D68A00"/>
+        <SolidColorBrush x:Key="PalWarningBgBrush" Color="#FFF5E0"/>
+
+        <!-- Semantic: Success -->
+        <SolidColorBrush x:Key="PalSuccessBrush" Color="#2E8B57"/>
+        <SolidColorBrush x:Key="PalSuccessBgBrush" Color="#E6F4EC"/>
+
+        <!-- Semantic: Info -->
+        <SolidColorBrush x:Key="PalInfoBrush" Color="#4B8BBE"/>
+        <SolidColorBrush x:Key="PalInfoBgBrush" Color="#E1EDF8"/>
+
+        <!-- Metadata -->
+        <SolidColorBrush x:Key="PalNeutralBadgeBrush" Color="#4A5568"/>
+
+        <!-- Sidebar -->
+        <SolidColorBrush x:Key="PalSidebarBgBrush" Color="#1F2328"/>
+        <SolidColorBrush x:Key="PalSidebarHoverBrush" Color="#2D333B"/>
+        <SolidColorBrush x:Key="PalSidebarSelectedBrush" Color="#1A3A5C"/>
+
+        <!-- Overlay -->
+        <SolidColorBrush x:Key="PalOverlayBrush" Color="#80000000"/>
     </Styles.Resources>
 
     <!-- ─────────────────────────────────────────────────────────────────────────
@@ -50,7 +104,7 @@
         <Setter Property="CornerRadius" Value="{StaticResource RadiusSM}"/>
         <Setter Property="Padding" Value="16,10"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
-        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="FontWeight" Value="Normal"/>
     </Style>
 
     <Style Selector="Button:pointerover">
@@ -141,7 +195,7 @@
         <Setter Property="Foreground" Value="{DynamicResource PalTextSecondaryBrush}"/>
         <Setter Property="Padding" Value="16,14"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeSM}"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="MinHeight" Value="44"/>
     </Style>
 
@@ -270,6 +324,142 @@
     <!-- TextBlock default -->
     <Style Selector="TextBlock">
         <Setter Property="FontSize" Value="{StaticResource FontSizeMD}"/>
+    </Style>
+
+    <!-- ─────────────────────────────────────────────────────────────────────────
+         COMPONENT STYLES
+    ───────────────────────────────────────────────────────────────────────── -->
+
+    <!-- Nav Item (sidebar) -->
+    <Style Selector="Button.navitem">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="#B0B8C4"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="Padding" Value="16,10"/>
+        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="CornerRadius" Value="4"/>
+    </Style>
+
+    <Style Selector="Button.navitem:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PalSidebarHoverBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <Style Selector="Button.navitem.selected">
+        <Setter Property="Background" Value="{DynamicResource PalSidebarSelectedBrush}"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <!-- Section nav item (light background, for content area vertical tabs) -->
+    <Style Selector="Button.section-navitem">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextSecondaryBrush}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="Margin" Value="0,1"/>
+        <Setter Property="CornerRadius" Value="4"/>
+    </Style>
+
+    <Style Selector="Button.section-navitem:pointerover">
+        <Setter Property="Background" Value="{DynamicResource PalBgHoverBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+    </Style>
+
+    <Style Selector="Button.section-navitem.selected">
+        <Setter Property="Background" Value="{DynamicResource PalAccentMutedBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource PalTextPrimaryBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <!-- Badge (generic) -->
+    <Style Selector="Border.badge">
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Background" Value="{DynamicResource PalNeutralBadgeBrush}"/>
+    </Style>
+
+    <Style Selector="Border.badge-danger">
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Background" Value="{DynamicResource PalDangerBrush}"/>
+    </Style>
+
+    <Style Selector="Border.badge-warning">
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Background" Value="{DynamicResource PalWarningBrush}"/>
+    </Style>
+
+    <Style Selector="Border.badge-success">
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Background" Value="{DynamicResource PalSuccessBrush}"/>
+    </Style>
+
+    <Style Selector="Border.badge-info">
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Background" Value="{DynamicResource PalAccentBrush}"/>
+    </Style>
+
+    <Style Selector="Border.badge-neutral">
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="Background" Value="{DynamicResource PalNeutralBadgeBrush}"/>
+    </Style>
+
+    <!-- Card -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource PalBgCardBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalBorderSubtleBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="16"/>
+    </Style>
+
+    <!-- Alert: Danger -->
+    <Style Selector="Border.alert-danger">
+        <Setter Property="Background" Value="{DynamicResource PalDangerBgBrush}"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="12"/>
+    </Style>
+
+    <!-- Alert: Warning -->
+    <Style Selector="Border.alert-warning">
+        <Setter Property="Background" Value="{DynamicResource PalWarningBgBrush}"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="12"/>
+    </Style>
+
+    <!-- Success Button -->
+    <Style Selector="Button.success">
+        <Setter Property="Background" Value="{DynamicResource PalSuccessBrush}"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalSuccessBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <Style Selector="Button.success:pointerover">
+        <Setter Property="Background" Value="#267A4B"/>
+        <Setter Property="BorderBrush" Value="#267A4B"/>
+    </Style>
+
+    <!-- Danger Button -->
+    <Style Selector="Button.danger">
+        <Setter Property="Background" Value="{DynamicResource PalDangerBrush}"/>
+        <Setter Property="Foreground" Value="#FFFFFF"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource PalDangerBrush}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+
+    <Style Selector="Button.danger:pointerover">
+        <Setter Property="Background" Value="#B83232"/>
+        <Setter Property="BorderBrush" Value="#B83232"/>
     </Style>
 
 </Styles>

@@ -18,80 +18,51 @@
     </Design.DataContext>
 
     <Grid ColumnDefinitions="200,*">
-        <!-- Sidebar Navigation - Use symmetric border for RTL support -->
+        <!-- Sidebar Navigation - Dark enterprise sidebar -->
         <Border Grid.Column="0"
-                Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
-                BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
-                BorderThickness="1,0">
+                Background="{DynamicResource PalSidebarBgBrush}">
             <DockPanel>
                 <!-- App Title -->
                 <Border DockPanel.Dock="Top" Padding="16"
-                        Background="{DynamicResource SystemAccentColor}">
+                        BorderBrush="#2D333B" BorderThickness="0,0,0,1">
                     <TextBlock Text="{Binding AppTitle}"
                                FontSize="18"
                                FontWeight="SemiBold"
                                Foreground="White"/>
                 </Border>
 
-                <!-- Language Toggle at Bottom -->
-                <StackPanel DockPanel.Dock="Bottom" Margin="8,16">
-                    <Separator Margin="0,0,0,16"/>
-                    <Button Content="{Binding LanguageButtonText}"
-                            Command="{Binding ToggleLanguageCommand}"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Center"
-                            Padding="12,10"
-                            Margin="0,4"
-                            FontWeight="SemiBold"/>
-                </StackPanel>
-
                 <!-- Navigation Items -->
                 <StackPanel Margin="8,16">
                     <Button Content="{Binding DashboardLabel}"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Dashboard"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Left"
-                            Padding="12,10"
-                            Margin="0,4"
+                            Classes="navitem"
                             Classes.selected="{Binding IsDashboardSelected}"/>
 
                     <Button Content="{Binding DocumentsLabel}"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Documents"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Left"
-                            Padding="12,10"
-                            Margin="0,4"
+                            Classes="navitem"
                             Classes.selected="{Binding IsDocumentsSelected}"/>
 
                     <Button Content="{Binding SearchLabel}"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Search"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Left"
-                            Padding="12,10"
-                            Margin="0,4"
+                            Classes="navitem"
                             Classes.selected="{Binding IsSearchSelected}"/>
 
                     <Button Content="{Binding ArchiveLabel}"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Archive"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Left"
-                            Padding="12,10"
-                            Margin="0,4"
+                            Classes="navitem"
                             Classes.selected="{Binding IsArchiveSelected}"/>
 
-                    <Separator Margin="0,16"/>
+                    <Separator Margin="0,16" Background="#2D333B"/>
 
                     <Button Content="{Binding SettingsLabel}"
                             Command="{Binding NavigateCommand}"
                             CommandParameter="Settings"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Left"
-                            Padding="12,10"
-                            Margin="0,4"
+                            Classes="navitem"
                             IsEnabled="False"
                             ToolTip.Tip="{Binding ComingSoonLabel}"/>
                 </StackPanel>
@@ -99,7 +70,8 @@
         </Border>
 
         <!-- Main Content Area -->
-        <Border Grid.Column="1" Padding="24">
+        <Border Grid.Column="1" Padding="24"
+                Background="{DynamicResource PalBgDeepBrush}">
             <ContentControl Content="{Binding CurrentView}"/>
         </Border>
     </Grid>

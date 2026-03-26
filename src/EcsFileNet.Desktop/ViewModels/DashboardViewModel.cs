@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -95,6 +96,16 @@ public partial class DashboardViewModel : ViewModelBase
     public string Title => "Dashboard";
     public string UserRoles => $"Roles: {string.Join(", ", _authService.GetRoles())}";
 
+    /// <summary>
+    /// Converts PascalCase to human-readable text with spaces.
+    /// E.g., "PendingReview" → "Pending Review"
+    /// </summary>
+    private static string ToHumanReadable(string pascalCase)
+    {
+        if (string.IsNullOrEmpty(pascalCase)) return pascalCase;
+        return Regex.Replace(pascalCase, "(?<!^)([A-Z])", " $1");
+    }
+
     [RelayCommand]
     public async Task LoadAsync()
     {
@@ -152,11 +163,11 @@ public partial class DashboardViewModel : ViewModelBase
                         .Select(s => new PieSeries<int>
                         {
                             Values = new[] { s.Count },
-                            Name = s.Stage,
+                            Name = ToHumanReadable(s.Stage),
                             DataLabelsPaint = new SolidColorPaint(SKColors.White),
                             DataLabelsSize = 12,
                             DataLabelsPosition = LiveChartsCore.Measure.PolarLabelsPosition.Middle,
-                            DataLabelsFormatter = _ => $"{s.Stage}: {s.Count}"
+                            DataLabelsFormatter = _ => $"{ToHumanReadable(s.Stage)}: {s.Count}"
                         })
                         .ToArray<ISeries>();
 
@@ -175,7 +186,7 @@ public partial class DashboardViewModel : ViewModelBase
                     {
                         new Axis
                         {
-                            Labels = analytics.ByType.Select(t => t.Type).ToArray()
+                            Labels = analytics.ByType.Select(t => ToHumanReadable(t.Type)).ToArray()
                         }
                     };
 

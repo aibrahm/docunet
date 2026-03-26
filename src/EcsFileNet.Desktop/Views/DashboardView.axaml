@@ -19,80 +19,107 @@
             <!-- Welcome Header -->
             <StackPanel Spacing="4">
                 <TextBlock Text="{Binding Title}"
-                           FontSize="32"
-                           FontWeight="Bold"/>
+                           FontSize="24"
+                           FontWeight="SemiBold"/>
                 <TextBlock Text="{Binding WelcomeMessage}"
-                           FontSize="18"/>
+                           FontSize="14"/>
                 <TextBlock Text="{Binding UserRoles}"
                            FontSize="12"
-                           Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"/>
+                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
             </StackPanel>
 
             <!-- Error Message -->
-            <Border Background="#FDE7E9" CornerRadius="4" Padding="12"
+            <Border Classes="alert-danger"
                     IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="#C42B1C"/>
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource PalDangerBrush}"/>
             </Border>
 
             <!-- Loading Indicator -->
             <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}"/>
 
-            <!-- Summary Cards - Use symmetric margins for RTL support -->
+            <!-- Summary Cards - Enterprise style: white card + colored left border + colored number -->
             <UniformGrid Columns="4" Margin="0,8">
 
                 <!-- Overdue Card -->
-                <Border Background="#C42B1C" CornerRadius="8" Padding="16" Margin="4,0">
+                <Border Classes="card" Margin="4,0" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resx:Resources.Overdue}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding OverdueCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
-                        <TextBlock Text="{x:Static resx:Resources.DocumentsLabel}" Foreground="#FFCCCC" FontSize="12"/>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource PalDangerBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static resx:Resources.Overdue}" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding OverdueCount}" FontSize="28" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PalTextPrimaryBrush}"/>
+                        <TextBlock Text="{x:Static resx:Resources.DocumentsLabel}" FontSize="12"
+                                   Foreground="{DynamicResource PalTextMutedBrush}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Due Soon Card -->
-                <Border Background="#F7630C" CornerRadius="8" Padding="16" Margin="4,0">
+                <Border Classes="card" Margin="4,0" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resx:Resources.DueSoon}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding DueSoonCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
-                        <TextBlock Text="{x:Static resx:Resources.WithinThreeDays}" Foreground="#FFE0CC" FontSize="12"/>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource PalWarningBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static resx:Resources.DueSoon}" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding DueSoonCount}" FontSize="28" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PalTextPrimaryBrush}"/>
+                        <TextBlock Text="{x:Static resx:Resources.WithinThreeDays}" FontSize="12"
+                                   Foreground="{DynamicResource PalTextMutedBrush}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Follow-up Card -->
-                <Border Background="#0078D4" CornerRadius="8" Padding="16" Margin="4,0">
+                <Border Classes="card" Margin="4,0" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resx:Resources.FollowUp}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding FollowUpCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
-                        <TextBlock Text="{x:Static resx:Resources.Reminders}" Foreground="#CCE4FF" FontSize="12"/>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource PalAccentBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static resx:Resources.FollowUp}" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding FollowUpCount}" FontSize="28" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PalTextPrimaryBrush}"/>
+                        <TextBlock Text="{x:Static resx:Resources.Reminders}" FontSize="12"
+                                   Foreground="{DynamicResource PalTextMutedBrush}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- My Assignments Card -->
-                <Border Background="#107C10" CornerRadius="8" Padding="16" Margin="4,0">
+                <Border Classes="card" Margin="4,0" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resx:Resources.MyTasks}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding MyAssignmentsCount}" Foreground="White" FontSize="36" FontWeight="Bold"/>
-                        <TextBlock Text="{x:Static resx:Resources.AssignedToMe}" Foreground="#CCFFCC" FontSize="12"/>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource PalSuccessBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static resx:Resources.MyTasks}" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding MyAssignmentsCount}" FontSize="28" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PalTextPrimaryBrush}"/>
+                        <TextBlock Text="{x:Static resx:Resources.AssignedToMe}" FontSize="12"
+                                   Foreground="{DynamicResource PalTextMutedBrush}"/>
                     </StackPanel>
                 </Border>
 
             </UniformGrid>
 
             <!-- Document Statistics -->
-            <Border Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
-                    CornerRadius="8" Padding="16" Margin="0,0,0,16">
+            <Border Classes="card" Background="{DynamicResource PalBgSurfaceBrush}"
+                    Margin="0,0,0,16">
                 <StackPanel Orientation="Horizontal" Spacing="32">
                     <StackPanel>
-                        <TextBlock Text="{x:Static resx:Resources.TotalDocuments}" FontSize="11" Foreground="Gray"/>
-                        <TextBlock Text="{Binding TotalDocuments}" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Static resx:Resources.TotalDocuments}" FontSize="11"
+                                   Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding TotalDocuments}" FontSize="20" FontWeight="Medium"/>
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="{x:Static resx:Resources.ThisMonth}" FontSize="11" Foreground="Gray"/>
-                        <TextBlock Text="{Binding DocumentsThisMonth}" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Static resx:Resources.ThisMonth}" FontSize="11"
+                                   Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding DocumentsThisMonth}" FontSize="20" FontWeight="Medium"/>
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="{x:Static resx:Resources.ThisWeek}" FontSize="11" Foreground="Gray"/>
-                        <TextBlock Text="{Binding DocumentsThisWeek}" FontSize="24" FontWeight="SemiBold"/>
+                        <TextBlock Text="{x:Static resx:Resources.ThisWeek}" FontSize="11"
+                                   Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding DocumentsThisWeek}" FontSize="20" FontWeight="Medium"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -100,12 +127,10 @@
             <!-- Charts Section -->
             <TextBlock Text="{x:Static resx:Resources.Analytics}" FontSize="18" FontWeight="SemiBold" Margin="0,8,0,12"/>
 
-            <!-- Charts Grid - Use symmetric margins for RTL support -->
+            <!-- Charts Grid -->
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,0,0,16">
                 <!-- Workflow Stages Pie Chart -->
-                <Border Grid.Row="0" Grid.Column="0"
-                        Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
-                        CornerRadius="8" Padding="16" Margin="0,0,4,8">
+                <Border Grid.Row="0" Grid.Column="0" Classes="card" Margin="0,0,4,8">
                     <StackPanel>
                         <TextBlock Text="{x:Static resx:Resources.ByWorkflowStage}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <lvc:PieChart Series="{Binding StageSeries}"
@@ -114,15 +139,13 @@
                                       IsVisible="{Binding StageSeries.Length}"/>
                         <TextBlock Text="{x:Static resx:Resources.NoDataAvailable}"
                                    HorizontalAlignment="Center"
-                                   Foreground="Gray"
+                                   Foreground="{DynamicResource PalTextSecondaryBrush}"
                                    IsVisible="{Binding !StageSeries.Length}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Document Types Bar Chart -->
-                <Border Grid.Row="0" Grid.Column="1"
-                        Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
-                        CornerRadius="8" Padding="16" Margin="4,0,0,8">
+                <Border Grid.Row="0" Grid.Column="1" Classes="card" Margin="4,0,0,8">
                     <StackPanel>
                         <TextBlock Text="{x:Static resx:Resources.ByDocumentType}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <lvc:CartesianChart Series="{Binding TypeSeries}"
@@ -131,15 +154,13 @@
                                             IsVisible="{Binding TypeSeries.Length}"/>
                         <TextBlock Text="{x:Static resx:Resources.NoDataAvailable}"
                                    HorizontalAlignment="Center"
-                                   Foreground="Gray"
+                                   Foreground="{DynamicResource PalTextSecondaryBrush}"
                                    IsVisible="{Binding !TypeSeries.Length}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Top Sources Horizontal Bar Chart -->
-                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                        Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
-                        CornerRadius="8" Padding="16" Margin="0,8,0,0">
+                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Classes="card" Margin="0,8,0,0">
                     <StackPanel>
                         <TextBlock Text="{x:Static resx:Resources.TopSources}" FontWeight="SemiBold" Margin="0,0,0,8"/>
                         <lvc:CartesianChart Series="{Binding SourceSeries}"
@@ -149,7 +170,7 @@
                                             IsVisible="{Binding SourceSeries.Length}"/>
                         <TextBlock Text="{x:Static resx:Resources.NoDataAvailable}"
                                    HorizontalAlignment="Center"
-                                   Foreground="Gray"
+                                   Foreground="{DynamicResource PalTextSecondaryBrush}"
                                    IsVisible="{Binding !SourceSeries.Length}"/>
                     </StackPanel>
                 </Border>
@@ -162,7 +183,7 @@
             <ItemsControl ItemsSource="{Binding Alerts}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border BorderBrush="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"
+                        <Border BorderBrush="{DynamicResource PalBorderSubtleBrush}"
                                 BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,8">
                             <Grid ColumnDefinitions="Auto,*,Auto">
                                 <!-- Alert Type Badge -->
@@ -175,11 +196,12 @@
                                 <StackPanel Grid.Column="1">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <TextBlock Text="{Binding ReferenceNumber}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding WorkflowStage}" Foreground="Gray" FontSize="11"/>
+                                        <TextBlock Text="{Binding WorkflowStage}"
+                                                   Foreground="{DynamicResource PalTextSecondaryBrush}" FontSize="11"/>
                                     </StackPanel>
                                     <TextBlock Text="{Binding Subject}" TextTrimming="CharacterEllipsis"/>
                                     <TextBlock Text="{Binding AssignedTo, StringFormat='Assigned to: {0}'}"
-                                               Foreground="Gray" FontSize="11"
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}" FontSize="11"
                                                IsVisible="{Binding AssignedTo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                                 </StackPanel>
 
@@ -188,7 +210,7 @@
                                     <TextBlock Text="{Binding DaysOverdue, StringFormat='{}{0} days'}"
                                                FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                     <TextBlock Text="{Binding DeadlineDate, StringFormat='{}{0:d}'}"
-                                               Foreground="Gray" FontSize="11" HorizontalAlignment="Right"/>
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}" FontSize="11" HorizontalAlignment="Right"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -199,7 +221,7 @@
             <!-- Empty state when no alerts -->
             <TextBlock Text="{x:Static resx:Resources.NoPendingDeadlines}"
                        FontSize="14"
-                       Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
+                       Foreground="{DynamicResource PalTextMutedBrush}"
                        HorizontalAlignment="Center"
                        Margin="0,20,0,0"
                        IsVisible="{Binding !Alerts.Count}"/>

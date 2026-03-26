@@ -91,7 +91,7 @@ public partial class ArchiveViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Failed to load archived documents: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Failed to load archived documents: {ex.Message}");
         }
         finally
         {
@@ -108,7 +108,7 @@ public partial class ArchiveViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Failed to load categories: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Failed to load categories: {ex.Message}");
         }
     }
 
@@ -124,7 +124,7 @@ public partial class ArchiveViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Failed to load archive statistics: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Failed to load archive statistics: {ex.Message}");
         }
     }
 
@@ -150,7 +150,7 @@ public partial class ArchiveViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Failed to search archived documents: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Failed to search archived documents: {ex.Message}");
         }
         finally
         {
@@ -177,7 +177,7 @@ public partial class ArchiveViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Failed to unarchive document: {ex.Message}");
+            System.Diagnostics.Debug.WriteLine($"Failed to unarchive document: {ex.Message}");
         }
         finally
         {

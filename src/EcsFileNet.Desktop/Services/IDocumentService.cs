@@ -145,7 +145,9 @@ public record CreateDocumentRequest(
     DateTime? RegistrationDate = null,
     DateTime? ExpectedCompletionDate = null,
     DateTime? FollowUpDate = null,
-    string? Notes = null
+    string? Notes = null,
+    bool EnableOcr = true,
+    System.Collections.Generic.List<EcsFileNet.Shared.Models.OcrRegion>? OcrRegions = null
 );
 
 /// <summary>

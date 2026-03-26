@@ -13,18 +13,13 @@ public partial class NewDocumentDialog : Window
     {
         InitializeComponent();
 
-        // Wire up view model actions
         if (DataContext is NewDocumentDialogViewModel vm)
-        {
             SetupViewModel(vm);
-        }
 
         DataContextChanged += (s, e) =>
         {
             if (DataContext is NewDocumentDialogViewModel viewModel)
-            {
                 SetupViewModel(viewModel);
-            }
         };
     }
 
@@ -36,8 +31,6 @@ public partial class NewDocumentDialog : Window
 
     private async Task<string?> OpenFilePickerAsync()
     {
-        var storageProvider = StorageProvider;
-
         var options = new FilePickerOpenOptions
         {
             Title = "Select Document File",
@@ -54,21 +47,13 @@ public partial class NewDocumentDialog : Window
             }
         };
 
-        var result = await storageProvider.OpenFilePickerAsync(options);
-
-        if (result.Count > 0)
-        {
-            return result[0].Path.LocalPath;
-        }
-
-        return null;
+        var result = await StorageProvider.OpenFilePickerAsync(options);
+        return result.Count > 0 ? result[0].Path.LocalPath : null;
     }
 
     private void OnCancel(object? sender, RoutedEventArgs e)
     {
         if (DataContext is NewDocumentDialogViewModel vm)
-        {
             vm.Cancel();
-        }
     }
 }

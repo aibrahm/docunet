@@ -4,11 +4,11 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using EcsFileNet.Desktop.Models;
+using ImageMagick;
 using Microsoft.Extensions.Logging;
-using PDFtoImage;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
-using SkiaSharp;
+using UglyToad.PdfPig;
 
 namespace EcsFileNet.Desktop.Services;
 
@@ -82,11 +82,16 @@ public class DocumentRenderService : IDocumentRenderService
         if (string.IsNullOrEmpty(mimeType))
             throw new ArgumentNullException(nameof(mimeType));
 
-        // Create a memory stream copy to allow seeking
+        // If the stream supports seeking, use it directly; otherwise copy
+        if (stream.CanSeek)
+        {
+            stream.Position = 0;
+            return await GetPageCountInternalAsync(stream, mimeType);
+        }
+
         using var memoryStream = new MemoryStream();
         await stream.CopyToAsync(memoryStream);
         memoryStream.Position = 0;
-
         return await GetPageCountInternalAsync(memoryStream, mimeType);
     }
 
@@ -142,11 +147,16 @@ public class DocumentRenderService : IDocumentRenderService
         if (pageNumber < 1)
             throw new ArgumentOutOfRangeException(nameof(pageNumber), "Page number must be 1 or greater.");
 
-        // Create a memory stream copy to allow seeking
+        // If the stream supports seeking, use it directly; otherwise copy
+        if (stream.CanSeek)
+        {
+            stream.Position = 0;
+            return await RenderPageInternalAsync(stream, mimeType, pageNumber, dpi);
+        }
+
         using var memoryStream = new MemoryStream();
         await stream.CopyToAsync(memoryStream);
         memoryStream.Position = 0;
-
         return await RenderPageInternalAsync(memoryStream, mimeType, pageNumber, dpi);
     }
 
@@ -181,19 +191,11 @@ public class DocumentRenderService : IDocumentRenderService
 
     private async Task<int> GetPdfPageCountAsync(Stream stream)
     {
-        await PdfRenderLock.WaitAsync();
-        try
+        return await Task.Run(() =>
         {
-            return await Task.Run(() =>
-            {
-                // PDFtoImage provides GetPageCount method
-                return Conversion.GetPageCount(stream);
-            });
-        }
-        finally
-        {
-            PdfRenderLock.Release();
-        }
+            using var pdf = PdfDocument.Open(stream);
+            return pdf.NumberOfPages;
+        });
     }
 
     private async Task<int> GetTiffPageCountAsync(Stream stream)
@@ -212,26 +214,37 @@ public class DocumentRenderService : IDocumentRenderService
         {
             return await Task.Run(() =>
             {
-                // PDFtoImage uses 0-based page index
                 var pageIndex = pageNumber - 1;
-                var options = new RenderOptions(Dpi: dpi);
+                var settings = new MagickReadSettings
+                {
+                    Density = new Density(dpi),
+                    FrameIndex = (uint)pageIndex,
+                    FrameCount = 1
+                };
 
-                // Get page size at 72 DPI for original dimensions
-                var pageSize = Conversion.GetPageSize(stream, pageIndex);
-                stream.Position = 0; // Reset stream after reading size
+                using var image = new MagickImage();
+                image.Read(stream, settings);
 
-                using var skBitmap = Conversion.ToImage(stream, page: pageIndex, options: options);
+                // Get original dimensions at 72 DPI
+                var originalWidth = (int)(image.Width * 72.0 / dpi);
+                var originalHeight = (int)(image.Height * 72.0 / dpi);
 
-                var avaloniaBitmap = ToAvaloniaBitmap(skBitmap);
+                // Convert to PNG for Avalonia bitmap
+                image.Format = MagickFormat.Png;
+                using var ms = new MemoryStream();
+                image.Write(ms);
+                ms.Position = 0;
+
+                var avaloniaBitmap = new Avalonia.Media.Imaging.Bitmap(ms);
 
                 return new PageRenderResult
                 {
                     PageNumber = pageNumber,
                     Bitmap = avaloniaBitmap,
-                    OriginalWidth = (int)pageSize.Width,
-                    OriginalHeight = (int)pageSize.Height,
-                    RenderedWidth = skBitmap.Width,
-                    RenderedHeight = skBitmap.Height
+                    OriginalWidth = originalWidth,
+                    OriginalHeight = originalHeight,
+                    RenderedWidth = (int)image.Width,
+                    RenderedHeight = (int)image.Height
                 };
             });
         }
@@ -296,16 +309,6 @@ public class DocumentRenderService : IDocumentRenderService
                 RenderedHeight = originalHeight
             };
         });
-    }
-
-    /// <summary>
-    /// Converts SkiaSharp bitmap to Avalonia bitmap using PNG encoding.
-    /// </summary>
-    private static Avalonia.Media.Imaging.Bitmap ToAvaloniaBitmap(SKBitmap skBitmap)
-    {
-        using var data = skBitmap.Encode(SKEncodedImageFormat.Png, 100);
-        using var stream = data.AsStream();
-        return new Avalonia.Media.Imaging.Bitmap(stream);
     }
 
     /// <summary>

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -15,28 +14,18 @@ public partial class NewDocumentDialogViewModel : ViewModelBase
 {
     private readonly IDocumentService _documentService;
     private readonly ICategoryService _categoryService;
-    private readonly ISourceEntityService? _sourceEntityService;
 
     public NewDocumentDialogViewModel()
     {
         _documentService = ServiceLocator.GetService<IDocumentService>();
         _categoryService = ServiceLocator.GetService<ICategoryService>();
-        _sourceEntityService = ServiceLocator.GetServiceOrDefault<ISourceEntityService>();
 
         CreateCommand = new AsyncRelayCommand(CreateAsync, CanCreate);
         BrowseCommand = new RelayCommand(Browse);
 
-        ReceivedDate = DateTimeOffset.Now;
         _ = LoadDataAsync();
     }
 
-    // Static enum collections for ComboBoxes
-    public static IEnumerable<DocumentType> DocumentTypes => Enum.GetValues<DocumentType>();
-    public static IEnumerable<DocumentSubType> SubTypes => Enum.GetValues<DocumentSubType>();
-    public static IEnumerable<UrgencyLevel> UrgencyLevels => Enum.GetValues<UrgencyLevel>();
-    public static IEnumerable<ConfidentialityLevel> ConfidentialityLevels => Enum.GetValues<ConfidentialityLevel>();
-
-    // Observable properties
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     private string _subject = string.Empty;
@@ -47,9 +36,6 @@ public partial class NewDocumentDialogViewModel : ViewModelBase
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
     private Category? _selectedCategory;
-
-    [ObservableProperty]
-    private DateTimeOffset? _receivedDate;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
@@ -67,81 +53,42 @@ public partial class NewDocumentDialogViewModel : ViewModelBase
     [ObservableProperty]
     private string? _errorMessage;
 
-    // Extended metadata properties (Phase 8)
     [ObservableProperty]
-    private DocumentType _documentType = DocumentType.Incoming;
+    private bool _enableOcr = true;
 
     [ObservableProperty]
-    private DocumentSubType _subType = DocumentSubType.General;
-
-    [ObservableProperty]
-    private SourceEntity? _selectedSourceEntity;
-
-    [ObservableProperty]
-    private ObservableCollection<SourceEntity> _sourceEntities = new();
-
-    [ObservableProperty]
-    private UrgencyLevel _urgency = UrgencyLevel.Normal;
-
-    [ObservableProperty]
-    private ConfidentialityLevel _confidentiality = ConfidentialityLevel.Public;
-
-    [ObservableProperty]
-    private string? _responsiblePersonName;
-
-    [ObservableProperty]
-    private string? _responsiblePersonPhone;
-
-    [ObservableProperty]
-    private string? _responsiblePersonEmail;
-
-    [ObservableProperty]
-    private DateTimeOffset? _registrationDate;
-
-    [ObservableProperty]
-    private DateTimeOffset? _expectedCompletionDate;
-
-    [ObservableProperty]
-    private DateTimeOffset? _followUpDate;
-
-    [ObservableProperty]
-    private string? _notes;
+    private OcrRegionEditorViewModel? _ocrRegionEditor;
 
     // Result
     public Document? CreatedDocument { get; private set; }
     public bool DialogResult { get; private set; }
 
-    // Action to close dialog (set by view)
+    // Actions set by view
     public Action? CloseDialog { get; set; }
-
-    // Action to open file picker (set by view)
     public Func<Task<string?>>? OpenFilePicker { get; set; }
 
     // Commands
     public IAsyncRelayCommand CreateCommand { get; }
     public IRelayCommand BrowseCommand { get; }
 
+    partial void OnEnableOcrChanged(bool value)
+    {
+        if (!value)
+        {
+            OcrRegionEditor = null;
+        }
+        else if (!string.IsNullOrEmpty(FilePath) && File.Exists(FilePath))
+        {
+            _ = InitOcrEditorAsync(FilePath);
+        }
+    }
+
     private async Task LoadDataAsync()
     {
-        // Load categories
         var cats = await _categoryService.GetActiveAsync();
         Categories = new ObservableCollection<Category>(cats);
         if (Categories.Count > 0)
             SelectedCategory = Categories[0];
-
-        // Load source entities if service is available
-        if (_sourceEntityService != null)
-        {
-            try
-            {
-                var entities = await _sourceEntityService.GetActiveAsync();
-                SourceEntities = new ObservableCollection<SourceEntity>(entities);
-            }
-            catch
-            {
-                // Ignore errors loading source entities - they're optional
-            }
-        }
     }
 
     private bool CanCreate()
@@ -152,21 +99,36 @@ public partial class NewDocumentDialogViewModel : ViewModelBase
                File.Exists(FilePath);
     }
 
-    private void Browse()
-    {
-        // View will handle actual file picker
-        _ = BrowseAsync();
-    }
+    private void Browse() => _ = BrowseAsync();
 
     private async Task BrowseAsync()
     {
         if (OpenFilePicker == null) return;
-
         var path = await OpenFilePicker();
         if (!string.IsNullOrEmpty(path))
         {
             FilePath = path;
             FileName = Path.GetFileName(path);
+
+            if (EnableOcr)
+            {
+                await InitOcrEditorAsync(path);
+            }
+        }
+    }
+
+    private async Task InitOcrEditorAsync(string path)
+    {
+        try
+        {
+            var editor = new OcrRegionEditorViewModel();
+            await editor.LoadFileAsync(path);
+            OcrRegionEditor = editor;
+        }
+        catch
+        {
+            // Preview is optional — don't block the dialog
+            OcrRegionEditor = null;
         }
     }
 
@@ -179,37 +141,25 @@ public partial class NewDocumentDialogViewModel : ViewModelBase
 
         try
         {
-            // Open file stream
             await using var fileStream = File.OpenRead(FilePath);
-            var originalFileName = Path.GetFileName(FilePath);
 
-            // Create document request with extended metadata
+            var regions = EnableOcr && OcrRegionEditor?.OcrRegions.Count > 0
+                ? OcrRegionEditor.OcrRegions.ToList()
+                : null;
+
             var request = new CreateDocumentRequest(
                 Subject: Subject,
                 CategoryId: SelectedCategory!.Id,
                 Sender: string.IsNullOrWhiteSpace(Sender) ? null : Sender,
-                ReceivedDate: ReceivedDate?.DateTime ?? DateTime.Today,
-                IsOutgoing: DocumentType == DocumentType.Outgoing,
-                ParentDocumentId: null,
+                ReceivedDate: DateTime.Today,
+                IsOutgoing: false,
                 InitialFileContent: fileStream,
-                InitialFileName: originalFileName,
-                // Extended metadata (Phase 8)
-                DocumentType: DocumentType,
-                SubType: SubType,
-                SourceEntityId: SelectedSourceEntity?.Id,
-                Urgency: Urgency,
-                Confidentiality: Confidentiality,
-                ResponsiblePersonName: string.IsNullOrWhiteSpace(ResponsiblePersonName) ? null : ResponsiblePersonName,
-                ResponsiblePersonPhone: string.IsNullOrWhiteSpace(ResponsiblePersonPhone) ? null : ResponsiblePersonPhone,
-                ResponsiblePersonEmail: string.IsNullOrWhiteSpace(ResponsiblePersonEmail) ? null : ResponsiblePersonEmail,
-                RegistrationDate: RegistrationDate?.DateTime,
-                ExpectedCompletionDate: ExpectedCompletionDate?.DateTime,
-                FollowUpDate: FollowUpDate?.DateTime,
-                Notes: string.IsNullOrWhiteSpace(Notes) ? null : Notes
+                InitialFileName: Path.GetFileName(FilePath),
+                EnableOcr: EnableOcr,
+                OcrRegions: regions
             );
 
             CreatedDocument = await _documentService.CreateAsync(request);
-
             DialogResult = true;
             CloseDialog?.Invoke();
         }

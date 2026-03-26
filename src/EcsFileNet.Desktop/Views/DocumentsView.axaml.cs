@@ -12,7 +12,6 @@ namespace EcsFileNet.Desktop.Views;
 
 public partial class DocumentsView : UserControl
 {
-    // Supported file extensions for document import
     private static readonly string[] SupportedExtensions = { ".pdf", ".tif", ".tiff", ".png", ".jpg", ".jpeg" };
 
     public DocumentsView()
@@ -29,19 +28,32 @@ public partial class DocumentsView : UserControl
             if (DataContext is DocumentsViewModel vm)
             {
                 vm.ShowNewDocumentDialog = ShowNewDocumentDialogAsync;
-                vm.ShowLinkDocumentDialog = ShowLinkDocumentDialogAsync;
                 vm.OpenFilePickerForImport = OpenFilePickerForImportAsync;
             }
         };
 
-        // Set OwnerWindow when attached to visual tree (not in DataContextChanged where TopLevel may be null)
         AttachedToVisualTree += (s, e) =>
         {
             if (DataContext is DocumentsViewModel vm)
             {
                 vm.OwnerWindow = TopLevel.GetTopLevel(this) as Window;
             }
+
+            // Wire double-click on DataGrid to open document detail
+            var grid = this.FindControl<DataGrid>("DocumentsGrid");
+            if (grid != null)
+            {
+                grid.DoubleTapped += OnDataGridDoubleTapped;
+            }
         };
+    }
+
+    private void OnDataGridDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (DataContext is DocumentsViewModel vm && vm.SelectedDocument != null)
+        {
+            vm.OpenDocumentDetailCommand.Execute(null);
+        }
     }
 
     private void OnDragEnter(object? sender, DragEventArgs e)
@@ -104,10 +116,7 @@ public partial class DocumentsView : UserControl
                 {
                     Patterns = new[] { "*.pdf", "*.tif", "*.tiff", "*.png", "*.jpg", "*.jpeg" }
                 },
-                new FilePickerFileType("All Files")
-                {
-                    Patterns = new[] { "*" }
-                }
+                new FilePickerFileType("All Files") { Patterns = new[] { "*" } }
             }
         });
 
@@ -125,12 +134,8 @@ public partial class DocumentsView : UserControl
     private async Task<Document?> ShowNewDocumentDialogAsync()
     {
         var viewModel = new NewDocumentDialogViewModel();
-        var dialog = new NewDocumentDialog
-        {
-            DataContext = viewModel
-        };
+        var dialog = new NewDocumentDialog { DataContext = viewModel };
 
-        // Find the parent window
         var parentWindow = TopLevel.GetTopLevel(this) as Window;
         if (parentWindow != null)
         {
@@ -138,24 +143,5 @@ public partial class DocumentsView : UserControl
         }
 
         return viewModel.DialogResult ? viewModel.CreatedDocument : null;
-    }
-
-    private async Task<(Guid?, LinkType?)> ShowLinkDocumentDialogAsync(Guid sourceDocumentId)
-    {
-        var dialog = new LinkDocumentDialog(sourceDocumentId);
-
-        // Find the parent window
-        var parentWindow = TopLevel.GetTopLevel(this) as Window;
-        if (parentWindow != null)
-        {
-            await dialog.ShowDialog(parentWindow);
-        }
-
-        if (dialog.ViewModel.DialogResult)
-        {
-            return (dialog.ViewModel.ResultDocumentId, dialog.ViewModel.ResultLinkType);
-        }
-
-        return (null, null);
     }
 }

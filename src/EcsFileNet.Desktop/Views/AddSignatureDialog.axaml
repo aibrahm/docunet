@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="EcsFileNet.Desktop.Views.AddSignatureDialog"
+        Title="Add Signature Requirement"
+        Width="450"
+        Height="400"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Margin="0,0,0,16">
+      <TextBlock Text="Add Signature Requirement" FontSize="20" FontWeight="Bold" />
+      <TextBlock Text="Assign someone to sign this document"
+                 Foreground="{DynamicResource PalTextSecondaryBrush}"
+                 FontSize="12"
+                 Margin="0,8,0,0" />
+    </StackPanel>
+
+    <!-- Form -->
+    <StackPanel Grid.Row="1" Spacing="12">
+      <!-- Assigned To Username -->
+      <StackPanel Spacing="4">
+        <TextBlock Text="Assigned To (Username)" FontWeight="SemiBold" />
+        <TextBox x:Name="UsernameBox"
+                 Watermark="e.g. ahmed.ali" />
+      </StackPanel>
+
+      <!-- Assigned To Display Name -->
+      <StackPanel Spacing="4">
+        <TextBlock Text="Display Name" FontWeight="SemiBold" />
+        <TextBox x:Name="DisplayNameBox"
+                 Watermark="e.g. Ahmed Ali" />
+      </StackPanel>
+
+      <!-- Role -->
+      <StackPanel Spacing="4">
+        <TextBlock Text="Role" FontWeight="SemiBold" />
+        <ComboBox x:Name="RoleCombo" SelectedIndex="0" HorizontalAlignment="Stretch">
+          <ComboBoxItem Content="Approver" />
+          <ComboBoxItem Content="Reviewer" />
+          <ComboBoxItem Content="Witness" />
+        </ComboBox>
+      </StackPanel>
+
+      <!-- Notes -->
+      <StackPanel Spacing="4">
+        <TextBlock Text="Notes (Optional)" FontWeight="SemiBold" />
+        <TextBox x:Name="NotesBox"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 Height="60"
+                 Watermark="Assignment notes..."
+                 VerticalContentAlignment="Top" />
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Buttons -->
+    <StackPanel Grid.Row="2"
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Spacing="12"
+                Margin="0,16,0,0">
+      <Button Content="Cancel"
+              Click="OnCancelClick"
+              Padding="24,10"
+              MinWidth="100" />
+      <Button x:Name="AddButton"
+              Content="Add"
+              Click="OnAddClick"
+              Padding="24,10"
+              MinWidth="100"
+              Classes="success" />
+    </StackPanel>
+  </Grid>
+</Window>

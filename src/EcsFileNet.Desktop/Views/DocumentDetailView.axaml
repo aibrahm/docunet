@@ -1,0 +1,417 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EcsFileNet.Desktop.ViewModels"
+             xmlns:models="using:EcsFileNet.Shared.Models"
+             xmlns:views="using:EcsFileNet.Desktop.Views"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:resx="clr-namespace:EcsFileNet.Desktop.Resources"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+             x:Class="EcsFileNet.Desktop.Views.DocumentDetailView"
+             x:DataType="vm:DocumentDetailViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- Row 0: Header -->
+        <Border Grid.Row="0" Padding="16,12" Background="{DynamicResource PalBgSurfaceBrush}">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <Button Grid.Column="0"
+                        Content="{x:Static resx:Resources.BackToList}"
+                        Command="{Binding GoBackCommand}"
+                        Classes="ghost"
+                        Margin="0,0,16,0"/>
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="{Binding Document.Subject}"
+                               FontSize="18" FontWeight="SemiBold"
+                               TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Document.ReferenceNumber}"
+                               FontSize="12"
+                               Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                </StackPanel>
+                <Button Grid.Column="2"
+                        Content="{x:Static resx:Resources.ArchiveDocument}"
+                        Command="{Binding ArchiveDocumentCommand}"
+                        IsVisible="{Binding CanArchiveDocument}"
+                        Classes="success"
+                        Padding="12,6"
+                        Margin="0,0,8,0"/>
+                <Button Grid.Column="3"
+                        Content="{x:Static resx:Resources.ViewDocument}"
+                        Command="{Binding OpenDocumentViewerCommand}"
+                        Padding="12,6"/>
+            </Grid>
+        </Border>
+
+        <!-- Row 1: Badges -->
+        <Border Grid.Row="1" Padding="16,8">
+            <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Classes="badge-info">
+                        <TextBlock Text="{Binding Document.WorkflowStage}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                    </Border>
+                    <Border Classes="badge-neutral">
+                        <TextBlock Text="{Binding Document.DocumentType}" Foreground="White" FontSize="11"/>
+                    </Border>
+                    <Border Classes="badge-warning">
+                        <TextBlock Text="{Binding Document.Urgency}" Foreground="White" FontSize="11"/>
+                    </Border>
+                    <Border Classes="badge-info">
+                        <TextBlock Text="{Binding Document.Confidentiality}" Foreground="White" FontSize="11"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Overdue Warning -->
+                <Border Classes="alert-danger" IsVisible="{Binding IsOverdue}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="!" FontWeight="Bold"
+                                   Foreground="{DynamicResource PalDangerBrush}"/>
+                        <TextBlock Text="{x:Static resx:Resources.Overdue}"
+                                   Foreground="{DynamicResource PalDangerBrush}" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Follow-up Reminder -->
+                <Border Classes="alert-warning" IsVisible="{Binding HasFollowUp}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="!" FontWeight="Bold"
+                                   Foreground="{DynamicResource PalWarningBrush}"/>
+                        <TextBlock Text="{x:Static resx:Resources.FollowUpSoon}"
+                                   Foreground="{DynamicResource PalWarningBrush}" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Row 2: Body with section sidebar + content -->
+        <Grid Grid.Row="2" ColumnDefinitions="160,*">
+
+            <!-- Col 0: Section Sidebar -->
+            <Border Grid.Column="0" Background="{DynamicResource PalBgSurfaceBrush}" Padding="8,16">
+                <StackPanel Spacing="2">
+                    <Button Content="{x:Static resx:Resources.Details}"
+                            Command="{Binding SelectSectionCommand}"
+                            CommandParameter="Details"
+                            Classes="section-navitem"
+                            Classes.selected="{Binding IsDetailsSelected}"/>
+                    <Button Content="{x:Static resx:Resources.Files}"
+                            Command="{Binding SelectSectionCommand}"
+                            CommandParameter="Files"
+                            Classes="section-navitem"
+                            Classes.selected="{Binding IsFilesSelected}"/>
+                    <Button Content="{x:Static resx:Resources.Workflow}"
+                            Command="{Binding SelectSectionCommand}"
+                            CommandParameter="Workflow"
+                            Classes="section-navitem"
+                            Classes.selected="{Binding IsWorkflowSelected}"/>
+                    <Button Content="{x:Static resx:Resources.Related}"
+                            Command="{Binding SelectSectionCommand}"
+                            CommandParameter="Related"
+                            Classes="section-navitem"
+                            Classes.selected="{Binding IsRelatedSelected}"/>
+                    <Button Content="OCR"
+                            Command="{Binding SelectSectionCommand}"
+                            CommandParameter="OCR"
+                            Classes="section-navitem"
+                            Classes.selected="{Binding IsOcrSelected}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Col 1: Content Area -->
+            <ScrollViewer Grid.Column="1" Padding="24">
+                <Panel>
+
+                    <!-- ═══════════ DETAILS SECTION ═══════════ -->
+                    <StackPanel Spacing="16" IsVisible="{Binding IsDetailsSelected}">
+                        <!-- Basic Info Grid -->
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2" Margin="0,0,8,12">
+                                <TextBlock Text="{x:Static resx:Resources.Sender}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding Document.Sender}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2" Margin="8,0,0,12">
+                                <TextBlock Text="{x:Static resx:Resources.Category}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding Document.Category.Name}" FontSize="13"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2" Margin="0,0,8,12">
+                                <TextBlock Text="{x:Static resx:Resources.Status}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding Document.Status}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="8,0,0,12">
+                                <TextBlock Text="{x:Static resx:Resources.Received}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding Document.ReceivedDate, StringFormat=\{0:yyyy-MM-dd\}}" FontSize="13"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="0" Spacing="2" Margin="0,0,8,12">
+                                <TextBlock Text="{x:Static resx:Resources.DocumentType}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding Document.DocumentType}" FontSize="13"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="1" Spacing="2" Margin="8,0,0,12">
+                                <TextBlock Text="{x:Static resx:Resources.SubType}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding Document.SubType}" FontSize="13"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Spacing="2" Margin="0,0,0,12"
+                                        IsVisible="{Binding Document.SourceEntity, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{x:Static resx:Resources.SourceOrganization}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding Document.SourceEntity.Name}" FontSize="13"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Spacing="2"
+                                        IsVisible="{Binding Document.ResponsiblePersonName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{x:Static resx:Resources.ResponsiblePerson}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                <TextBlock Text="{Binding Document.ResponsiblePersonName}" FontSize="13"/>
+                                <TextBlock Text="{Binding Document.ResponsiblePersonPhone}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"
+                                           IsVisible="{Binding Document.ResponsiblePersonPhone, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                <TextBlock Text="{Binding Document.ResponsiblePersonEmail}" FontSize="11"
+                                           Foreground="{DynamicResource PalTextSecondaryBrush}"
+                                           IsVisible="{Binding Document.ResponsiblePersonEmail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Barcode -->
+                        <StackPanel Spacing="4"
+                                    IsVisible="{Binding Document.Barcode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{x:Static resx:Resources.Barcode}" FontSize="11"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Document.Barcode}" FontFamily="Consolas" FontSize="14" VerticalAlignment="Center"/>
+                                <Button Content="{x:Static resx:Resources.PrintLabel}" Command="{Binding PrintBarcodeLabelCommand}" Padding="8,2" FontSize="11"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Dates Section -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{x:Static resx:Resources.Dates}" FontWeight="SemiBold"/>
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2" Margin="0,0,8,8"
+                                            IsVisible="{Binding Document.RegistrationDate, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <TextBlock Text="{x:Static resx:Resources.Registration}" FontSize="11"
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding Document.RegistrationDate, StringFormat=\{0:yyyy-MM-dd\}}" FontSize="12"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2" Margin="8,0,0,8"
+                                            IsVisible="{Binding Document.ExpectedCompletionDate, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <TextBlock Text="{x:Static resx:Resources.ExpectedCompletion}" FontSize="11"
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding Document.ExpectedCompletionDate, StringFormat=\{0:yyyy-MM-dd\}}" FontSize="12"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2" Margin="0,0,8,0"
+                                            IsVisible="{Binding Document.ActualCompletionDate, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <TextBlock Text="{x:Static resx:Resources.ActualCompletion}" FontSize="11"
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding Document.ActualCompletionDate, StringFormat=\{0:yyyy-MM-dd\}}" FontSize="12"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="8,0,0,0"
+                                            IsVisible="{Binding Document.FollowUpDate, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <TextBlock Text="{x:Static resx:Resources.FollowUp}" FontSize="11"
+                                               Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                    <TextBlock Text="{Binding Document.FollowUpDate, StringFormat=\{0:yyyy-MM-dd\}}" FontSize="12"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Notes -->
+                        <StackPanel Spacing="4"
+                                    IsVisible="{Binding Document.Notes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{x:Static resx:Resources.Notes}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding Document.Notes}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ═══════════ FILES SECTION ═══════════ -->
+                    <StackPanel Spacing="16" IsVisible="{Binding IsFilesSelected}">
+                        <!-- Versions -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{x:Static resx:Resources.Versions}" FontWeight="SemiBold" FontSize="14"/>
+                            <ItemsControl ItemsSource="{Binding Document.Versions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:DocumentVersion">
+                                        <Border Background="{DynamicResource PalBgSurfaceBrush}"
+                                                CornerRadius="4" Padding="12,8" Margin="0,2">
+                                            <Grid ColumnDefinitions="Auto,*">
+                                                <Border Classes="badge-info" CornerRadius="12" Padding="8,4" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding VersionNumber, StringFormat='v{0}'}" Foreground="White" FontSize="11" FontWeight="SemiBold"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding OriginalFileName}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding CreatedAt, StringFormat=\{0:yyyy-MM-dd HH:mm\}}" FontSize="11"
+                                                               Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Attachments -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{x:Static resx:Resources.Attachments}" FontWeight="SemiBold" FontSize="14"/>
+                            <ItemsControl ItemsSource="{Binding Document.Attachments}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:Attachment">
+                                        <Border Background="{DynamicResource PalBgSurfaceBrush}"
+                                                CornerRadius="4" Padding="12,8" Margin="0,2">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding OriginalFileName}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding Description}" FontSize="11"
+                                                           Foreground="{DynamicResource PalTextSecondaryBrush}"
+                                                           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{x:Static resx:Resources.NoAttachments}" FontStyle="Italic"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"
+                                       IsVisible="{Binding !Document.Attachments.Count}"/>
+                        </StackPanel>
+
+                        <!-- Extracted Text -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{x:Static resx:Resources.ExtractedText}" FontWeight="SemiBold" FontSize="14"/>
+                            <Border Background="{DynamicResource PalBgSurfaceBrush}"
+                                    Padding="12" CornerRadius="4"
+                                    IsVisible="{Binding Document.Content, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{Binding Document.Content}" TextWrapping="Wrap" FontSize="12"/>
+                            </Border>
+                            <TextBlock Text="{x:Static resx:Resources.NoTextExtracted}" FontStyle="Italic"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"
+                                       IsVisible="{Binding Document.Content, Converter={x:Static ObjectConverters.IsNull}}"/>
+                            <TextBlock Text="{Binding Document.OcrStatus, StringFormat='OCR Status: {0}'}" FontSize="11"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ═══════════ WORKFLOW SECTION ═══════════ -->
+                    <StackPanel Spacing="16" IsVisible="{Binding IsWorkflowSelected}">
+                        <views:WorkflowPanel DataContext="{Binding WorkflowPanel}"
+                                             IsVisible="{Binding $parent[UserControl].((vm:DocumentDetailViewModel)DataContext).WorkflowPanel, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                        <views:SignaturePanelView DataContext="{Binding SignaturePanel}"
+                                                  IsVisible="{Binding $parent[UserControl].((vm:DocumentDetailViewModel)DataContext).SignaturePanel, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+                    </StackPanel>
+
+                    <!-- ═══════════ RELATED SECTION ═══════════ -->
+                    <StackPanel Spacing="16" IsVisible="{Binding IsRelatedSelected}">
+                        <!-- Header with Add Link button -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{x:Static resx:Resources.RelatedDocuments}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="{x:Static resx:Resources.AddLink}" Command="{Binding AddManualLinkCommand}" Padding="12,6"/>
+                        </Grid>
+
+                        <!-- Existing Links -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{x:Static resx:Resources.LinkedDocuments}" FontWeight="SemiBold"/>
+                            <ItemsControl ItemsSource="{Binding RelatedDocuments}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RelatedDocumentItem">
+                                        <Border Background="{DynamicResource PalBgSurfaceBrush}"
+                                                CornerRadius="4" Padding="12" Margin="0,2">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{Binding ReferenceNumber}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Subject}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                                    <Border Classes="badge-neutral" CornerRadius="3" Padding="6,2" HorizontalAlignment="Left">
+                                                        <TextBlock Text="{Binding LinkType}" FontSize="10" Foreground="White"/>
+                                                    </Border>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="X"
+                                                        Command="{Binding $parent[UserControl].((vm:DocumentDetailViewModel)DataContext).RemoveLinkCommand}"
+                                                        CommandParameter="{Binding}" VerticalAlignment="Top" Padding="6,4"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{x:Static resx:Resources.NoLinkedDocuments}" FontStyle="Italic"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"
+                                       IsVisible="{Binding !RelatedDocuments.Count}"/>
+                        </StackPanel>
+
+                        <!-- Suggestions -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{x:Static resx:Resources.Suggestions}" FontWeight="SemiBold"/>
+                            <ItemsControl ItemsSource="{Binding SuggestedDocuments}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:RelatedDocumentItem">
+                                        <Border Background="{DynamicResource PalBgCardBrush}"
+                                                CornerRadius="4" Padding="12" Margin="0,2"
+                                                BorderBrush="{DynamicResource PalBorderSubtleBrush}" BorderThickness="1">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{Binding ReferenceNumber}" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Subject}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock Text="{Binding Score, StringFormat='Similarity: {0:P0}'}" FontSize="11"
+                                                               Foreground="{DynamicResource PalTextSecondaryBrush}"/>
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Content="{x:Static resx:Resources.Link}"
+                                                        Command="{Binding $parent[UserControl].((vm:DocumentDetailViewModel)DataContext).AcceptSuggestionCommand}"
+                                                        CommandParameter="{Binding}" VerticalAlignment="Center" Padding="12,6"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Text="{x:Static resx:Resources.NoSuggestionsAvailable}" FontStyle="Italic"
+                                       Foreground="{DynamicResource PalTextSecondaryBrush}"
+                                       IsVisible="{Binding !SuggestedDocuments.Count}"/>
+                        </StackPanel>
+
+                        <!-- Keywords -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="{x:Static resx:Resources.Keywords}" FontWeight="SemiBold"/>
+                            <ItemsControl ItemsSource="{Binding DocumentKeywords}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:DocumentKeyword">
+                                        <Border Background="{DynamicResource PalBgActiveBrush}"
+                                                CornerRadius="4" Padding="8,4" Margin="2">
+                                            <TextBlock Text="{Binding Keyword}" FontSize="12"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Loading indicator -->
+                        <TextBlock Text="{x:Static resx:Resources.Loading}" FontStyle="Italic"
+                                   Foreground="{DynamicResource PalTextSecondaryBrush}"
+                                   IsVisible="{Binding IsLoadingRelated}"/>
+                    </StackPanel>
+
+                    <!-- ═══════════ OCR SECTION ═══════════ -->
+                    <StackPanel Spacing="16" IsVisible="{Binding IsOcrSelected}">
+                        <TextBlock Text="OCR Status" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Document.OcrStatus}"/>
+
+                        <TextBlock Text="{x:Static resx:Resources.ExtractedText}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                        <Border Background="{DynamicResource PalBgSurfaceBrush}"
+                                Padding="16" CornerRadius="4"
+                                IsVisible="{Binding Document.Content, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <SelectableTextBlock Text="{Binding Document.Content}" TextWrapping="Wrap" FontSize="14"
+                                                   FontFamily="{StaticResource DefaultFontFamily}"/>
+                        </Border>
+                        <TextBlock Text="{x:Static resx:Resources.NoTextExtracted}" FontStyle="Italic"
+                                   Foreground="{DynamicResource PalTextSecondaryBrush}"
+                                   IsVisible="{Binding Document.Content, Converter={x:Static ObjectConverters.IsNull}}"/>
+                    </StackPanel>
+
+                </Panel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>
