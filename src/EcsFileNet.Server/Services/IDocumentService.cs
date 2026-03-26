@@ -30,10 +30,12 @@ public interface IDocumentService
     Task<Document?> GetByReferenceNumberAsync(string refNumber);
 
     /// <summary>
-    /// Gets a paginated list of documents, filtered by direction and confidentiality.
+    /// Gets a paginated list of documents, filtered by direction, status, category, urgency, and date range.
     /// </summary>
     Task<(List<Document> Items, int TotalCount)> GetListAsync(
-        int page, int pageSize, DocumentDirection? direction = null);
+        int page, int pageSize, DocumentDirection? direction = null, string? search = null,
+        DocumentStatus? status = null, int? categoryId = null,
+        UrgencyLevel? urgency = null, DateTime? dateFrom = null, DateTime? dateTo = null);
 
     /// <summary>
     /// Adds a new file version to a document.
@@ -76,4 +78,14 @@ public interface IDocumentService
     /// Gets documents pending admin review (Draft outgoing/internal, ordered oldest first).
     /// </summary>
     Task<(List<Document> Items, int TotalCount)> GetPendingReviewAsync(int page, int pageSize);
+
+    /// <summary>
+    /// Records an action taken on a Registered incoming document. Sets status to ActionRecorded.
+    /// </summary>
+    Task<Document> RecordActionAsync(Guid documentId, string actionTaken, string userId);
+
+    /// <summary>
+    /// Marks an ActionRecorded incoming document as Delivered to a person/department.
+    /// </summary>
+    Task<Document> MarkAsDeliveredAsync(Guid documentId, string deliveredTo, string userId);
 }

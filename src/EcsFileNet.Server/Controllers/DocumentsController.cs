@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EcsFileNet.Server.Controllers;
 
 /// <summary>
-/// REST API controller for document CRUD operations and barcode image generation.
+/// REST API controller for document CRUD operations.
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
@@ -15,18 +15,18 @@ namespace EcsFileNet.Server.Controllers;
 public class DocumentsController : ControllerBase
 {
     private readonly IDocumentService _documentService;
-    private readonly IBarcodeService _barcodeService;
     private readonly IFileStorageService _fileStorageService;
     private readonly IPdfService _pdfService;
     private readonly IDocumentLinkService _documentLinkService;
+    private readonly IBarcodeService _barcodeService;
 
-    public DocumentsController(IDocumentService documentService, IBarcodeService barcodeService, IFileStorageService fileStorageService, IPdfService pdfService, IDocumentLinkService documentLinkService)
+    public DocumentsController(IDocumentService documentService, IFileStorageService fileStorageService, IPdfService pdfService, IDocumentLinkService documentLinkService, IBarcodeService barcodeService)
     {
         _documentService = documentService;
-        _barcodeService = barcodeService;
         _fileStorageService = fileStorageService;
         _pdfService = pdfService;
         _documentLinkService = documentLinkService;
+        _barcodeService = barcodeService;
     }
 
     /// <summary>
@@ -41,6 +41,19 @@ public class DocumentsController : ControllerBase
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
+
+        // File upload validation
+        if (file is { Length: > 0 })
+        {
+            const long maxFileSize = 50 * 1024 * 1024; // 50 MB
+            if (file.Length > maxFileSize)
+                return BadRequest(new { error = $"File size ({file.Length / (1024.0 * 1024.0):F1} MB) exceeds the maximum allowed size of 50 MB." });
+
+            var allowedContentTypes = new[] { "application/pdf", "image/jpeg", "image/png", "image/tiff" };
+            var contentType = file.ContentType?.ToLowerInvariant() ?? "";
+            if (!allowedContentTypes.Contains(contentType))
+                return BadRequest(new { error = $"File type '{file.ContentType}' is not allowed. Accepted types: PDF, JPEG, PNG, TIFF." });
+        }
 
         var document = new Document
         {
@@ -105,13 +118,14 @@ public class DocumentsController : ControllerBase
     public async Task<ActionResult<DocumentListResponse>> GetList(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
-        [FromQuery] DocumentDirection? direction = null)
+        [FromQuery] DocumentDirection? direction = null,
+        [FromQuery] string? search = null)
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 20;
         if (pageSize > 100) pageSize = 100;
 
-        var (items, totalCount) = await _documentService.GetListAsync(page, pageSize, direction);
+        var (items, totalCount) = await _documentService.GetListAsync(page, pageSize, direction, search);
 
         var response = new DocumentListResponse
         {
@@ -155,22 +169,6 @@ public class DocumentsController : ControllerBase
     }
 
     /// <summary>
-    /// Gets the barcode image (PNG) for a document.
-    /// </summary>
-    [HttpGet("{id:guid}/barcode-image")]
-    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetBarcodeImage(Guid id)
-    {
-        var document = await _documentService.GetByIdAsync(id);
-        if (document == null)
-            return NotFound();
-
-        var imageBytes = _barcodeService.GenerateBarcode(document.Barcode);
-        return File(imageBytes, "image/png", $"{document.Barcode}.png");
-    }
-
-    /// <summary>
     /// Streams a document file for inline viewing or download.
     /// </summary>
     [HttpGet("{id:guid}/file")]
@@ -202,58 +200,6 @@ public class DocumentsController : ControllerBase
         {
             return NotFound();
         }
-    }
-
-    /// <summary>
-    /// Stamps the document barcode onto page 1 of the PDF at the given coordinates.
-    /// Creates a new document version with the stamped PDF.
-    /// </summary>
-    [HttpPost("{id:guid}/stamp-barcode")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> StampBarcode(Guid id, [FromBody] StampBarcodeRequest request)
-    {
-        var document = await _documentService.GetByIdAsync(id);
-        if (document == null)
-            return NotFound();
-
-        if (!document.Versions.Any())
-            return BadRequest("Document has no file versions to stamp.");
-
-        // Get latest version file
-        var latestVersion = document.Versions.OrderByDescending(v => v.VersionNumber).First();
-        var pdfStream = await _fileStorageService.GetFileAsync(latestVersion.FilePath);
-
-        // Generate barcode image
-        var barcodeImage = _barcodeService.GenerateBarcode(document.Barcode);
-
-        // Stamp barcode onto PDF
-        var stampedPdf = await _pdfService.StampBarcodeAsync(
-            pdfStream, barcodeImage,
-            request.XPercent, request.YPercent,
-            request.WidthPercent, request.HeightPercent);
-
-        // Save as new version
-        var createdBy = User.Identity?.Name ?? "system";
-        var newVersion = await _documentService.AddVersionAsync(
-            id, stampedPdf, latestVersion.FileName, "application/pdf", createdBy);
-
-        // Add timeline entry
-        // Access DbContext through the document service isn't ideal, so we add it here via the controller
-        // using a direct approach — the plan calls for timeline entry in the endpoint
-        var db = HttpContext.RequestServices.GetRequiredService<EcsFileNet.Server.Data.EcsFileNetDbContext>();
-        db.TimelineEntries.Add(new EcsFileNet.Shared.Models.TimelineEntry
-        {
-            DocumentId = id,
-            EntryType = EcsFileNet.Shared.Models.TimelineEntryType.BarcodeStamped,
-            Content = $"Barcode stamped on page 1 (v{newVersion.VersionNumber})",
-            CreatedAt = DateTime.UtcNow,
-            CreatedBy = createdBy
-        });
-        await db.SaveChangesAsync();
-
-        return Ok(new { newVersion.VersionNumber, newVersion.FileName, newVersion.FileSize });
     }
 
     /// <summary>
@@ -594,6 +540,70 @@ public class DocumentsController : ControllerBase
         return Ok(results);
     }
 
+    // ── Barcode Endpoints ────────────────────────────────────────────
+
+    /// <summary>
+    /// Returns the barcode label PNG image for a document.
+    /// </summary>
+    [HttpGet("{id:guid}/barcode-label")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetBarcodeLabel(Guid id)
+    {
+        var document = await _documentService.GetByIdAsync(id);
+        if (document == null)
+            return NotFound();
+
+        var labelBytes = _barcodeService.GenerateLabel(
+            document.Barcode, document.ReferenceNumber, document.ReceivedDate.ToString("yyyy-MM-dd"));
+
+        return File(labelBytes, "image/png");
+    }
+
+    /// <summary>
+    /// Stamps the barcode onto page 1 of the document's latest PDF version.
+    /// Creates a new version and records a timeline entry.
+    /// </summary>
+    [HttpPost("{id:guid}/stamp-barcode")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> StampBarcode(Guid id)
+    {
+        var document = await _documentService.GetByIdAsync(id);
+        if (document == null)
+            return NotFound();
+
+        if (!document.Versions.Any())
+            return BadRequest(new { error = "Document has no file versions." });
+
+        var latestVersion = document.Versions.OrderByDescending(v => v.VersionNumber).First();
+
+        var labelImage = _barcodeService.GenerateLabel(
+            document.Barcode, document.ReferenceNumber, document.ReceivedDate.ToString("yyyy-MM-dd"));
+
+        var pdfStream = await _fileStorageService.GetFileAsync(latestVersion.FilePath);
+        // Default position: top-right, 40% width, 3:1 aspect
+        await using var stampedPdf = await _pdfService.StampBarcodeAsync(pdfStream, labelImage, 0.57, 0.03, 0.40, 0.133);
+
+        var createdBy = User.Identity?.Name ?? "system";
+        var newVersion = await _documentService.AddVersionAsync(id, stampedPdf, latestVersion.FileName, "application/pdf", createdBy);
+
+        // Record timeline entry
+        var db = HttpContext.RequestServices.GetRequiredService<EcsFileNet.Server.Data.EcsFileNetDbContext>();
+        db.TimelineEntries.Add(new EcsFileNet.Shared.Models.TimelineEntry
+        {
+            DocumentId = id,
+            EntryType = EcsFileNet.Shared.Models.TimelineEntryType.BarcodeStamped,
+            Content = $"Barcode stamped on page 1 (v{newVersion.VersionNumber})",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = createdBy
+        });
+        await db.SaveChangesAsync();
+
+        return Ok(new { newVersion.VersionNumber, newVersion.FileName, newVersion.FileSize });
+    }
+
     /// <summary>
     /// Deletes a document (Admin only).
     /// </summary>
@@ -613,18 +623,6 @@ public class DocumentsController : ControllerBase
             return NotFound();
         }
     }
-}
-
-/// <summary>
-/// Request DTO for stamping a barcode at specific coordinates on page 1.
-/// All values are percentages (0-1 range) of the page dimensions.
-/// </summary>
-public class StampBarcodeRequest
-{
-    public double XPercent { get; set; }
-    public double YPercent { get; set; }
-    public double WidthPercent { get; set; }
-    public double HeightPercent { get; set; }
 }
 
 /// <summary>

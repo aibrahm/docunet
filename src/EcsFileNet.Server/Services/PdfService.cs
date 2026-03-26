@@ -18,45 +18,6 @@ public class PdfService : IPdfService
     }
 
     /// <inheritdoc />
-    public Task<Stream> StampBarcodeAsync(Stream pdfStream, byte[] barcodeImage, double xPercent, double yPercent, double widthPercent, double heightPercent)
-    {
-        // PDFSharp operations are synchronous, wrap in Task.Run to avoid blocking
-        return Task.Run(() =>
-        {
-            // Open the PDF document from the input stream
-            var document = PdfReader.Open(pdfStream, PdfDocumentOpenMode.Modify);
-            var page = document.Pages[0];
-
-            // Convert percentage coordinates to PDF points
-            double pageWidth = page.Width.Point;
-            double pageHeight = page.Height.Point;
-
-            double x = pageWidth * xPercent;
-            double y = pageHeight * yPercent;
-            double width = pageWidth * widthPercent;
-            double height = pageHeight * heightPercent;
-
-            // Draw the barcode image onto page 1
-            using var gfx = XGraphics.FromPdfPage(page);
-            using var barcodeStream = new MemoryStream(barcodeImage);
-            var xImage = XImage.FromStream(barcodeStream);
-
-            gfx.DrawImage(xImage, x, y, width, height);
-
-            _logger.LogInformation(
-                "Stamped barcode on page 1 at ({X:F1}, {Y:F1}) size ({W:F1} x {H:F1}) points",
-                x, y, width, height);
-
-            // Save to a new memory stream
-            var outputStream = new MemoryStream();
-            document.Save(outputStream, false);
-            outputStream.Position = 0;
-
-            return (Stream)outputStream;
-        });
-    }
-
-    /// <inheritdoc />
     public Task<Stream> ReplacePageOneAsync(Stream originalPdf, Stream newPageContent)
     {
         return Task.Run(() =>
@@ -141,6 +102,39 @@ public class PdfService : IPdfService
 
             var outputStream = new MemoryStream();
             extractedDoc.Save(outputStream, false);
+            outputStream.Position = 0;
+
+            return (Stream)outputStream;
+        });
+    }
+
+    /// <inheritdoc />
+    public Task<Stream> StampBarcodeAsync(Stream pdfStream, byte[] labelImage, double xPct, double yPct, double wPct, double hPct)
+    {
+        return Task.Run(() =>
+        {
+            var document = PdfReader.Open(pdfStream, PdfDocumentOpenMode.Modify);
+            if (document.PageCount == 0)
+                throw new InvalidOperationException("PDF has no pages.");
+
+            var page = document.Pages[0];
+            using var gfx = XGraphics.FromPdfPage(page);
+
+            using var imgStream = new MemoryStream(labelImage);
+            var xImage = XImage.FromStream(imgStream);
+
+            double x = page.Width.Point * xPct;
+            double y = page.Height.Point * yPct;
+            double w = page.Width.Point * wPct;
+            double h = page.Height.Point * hPct;
+
+            gfx.DrawImage(xImage, x, y, w, h);
+
+            _logger.LogInformation("Stamped barcode label on page 1 at ({X}, {Y}), size {W}x{H}pt",
+                x, y, w, h);
+
+            var outputStream = new MemoryStream();
+            document.Save(outputStream, false);
             outputStream.Position = 0;
 
             return (Stream)outputStream;

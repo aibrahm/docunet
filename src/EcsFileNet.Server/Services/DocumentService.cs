@@ -58,10 +58,10 @@ public class DocumentService : IDocumentService
             var maxSequence = await _db.Documents.MaxAsync(d => (long?)d.SequenceNumber) ?? 0;
             document.SequenceNumber = maxSequence + 1;
 
-            // 5. Generate Barcode from SequenceNumber (full date YYYYMMDD)
+            // 5. Generate Barcode from SequenceNumber (compact: ECS.YYYYMMDD.NNNN)
             var now = DateTime.UtcNow;
             var year = now.Year;
-            document.Barcode = $"ECS-{now:yyyyMMdd}-{document.SequenceNumber:D6}";
+            document.Barcode = $"ECS.{now:yyyyMMdd}.{document.SequenceNumber:D4}";
 
             // 6. Generate ReferenceNumber (direction-specific yearly counter)
             document.ReferenceNumber = await GenerateReferenceNumberAsync(document.Direction, year);
@@ -196,13 +196,16 @@ public class DocumentService : IDocumentService
 
     /// <inheritdoc />
     public async Task<(List<Document> Items, int TotalCount)> GetListAsync(
-        int page, int pageSize, DocumentDirection? direction = null)
+        int page, int pageSize, DocumentDirection? direction = null, string? search = null,
+        DocumentStatus? status = null, int? categoryId = null,
+        UrgencyLevel? urgency = null, DateTime? dateFrom = null, DateTime? dateTo = null)
     {
         var user = _httpContext.HttpContext?.User;
 
         var query = _db.Documents
             .Include(d => d.Category)
             .Include(d => d.SourceEntity)
+            .Include(d => d.RecipientOrg)
             .AsQueryable();
 
         // Apply confidentiality filter
@@ -215,6 +218,47 @@ public class DocumentService : IDocumentService
         if (direction.HasValue)
         {
             query = query.Where(d => d.Direction == direction.Value);
+        }
+
+        // Apply search filter (case-insensitive)
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLower();
+            query = query.Where(d =>
+                d.ReferenceNumber.ToLower().Contains(term) ||
+                d.Subject.ToLower().Contains(term) ||
+                d.Barcode.ToLower().Contains(term) ||
+                (d.SourceEntity != null && d.SourceEntity.Name.ToLower().Contains(term)) ||
+                (d.RecipientOrg != null && d.RecipientOrg.Name.ToLower().Contains(term)));
+        }
+
+        // Apply status filter
+        if (status.HasValue)
+        {
+            query = query.Where(d => d.Status == status.Value);
+        }
+
+        // Apply category filter
+        if (categoryId.HasValue)
+        {
+            query = query.Where(d => d.CategoryId == categoryId.Value);
+        }
+
+        // Apply urgency filter
+        if (urgency.HasValue)
+        {
+            query = query.Where(d => d.Urgency == urgency.Value);
+        }
+
+        // Apply date range filter
+        if (dateFrom.HasValue)
+        {
+            query = query.Where(d => d.ReceivedDate >= dateFrom.Value);
+        }
+        if (dateTo.HasValue)
+        {
+            var endOfDay = dateTo.Value.Date.AddDays(1);
+            query = query.Where(d => d.ReceivedDate < endOfDay);
         }
 
         var totalCount = await query.CountAsync();
@@ -464,6 +508,73 @@ public class DocumentService : IDocumentService
             .ToListAsync();
 
         return (items, totalCount);
+    }
+
+    /// <inheritdoc />
+    public async Task<Document> RecordActionAsync(Guid documentId, string actionTaken, string userId)
+    {
+        var document = await _db.Documents.FindAsync(documentId)
+            ?? throw new KeyNotFoundException($"Document with ID {documentId} not found.");
+
+        if (document.Direction != DocumentDirection.Incoming)
+            throw new InvalidOperationException("Only incoming documents support the Record Action workflow.");
+
+        if (document.Status != DocumentStatus.Registered)
+            throw new InvalidOperationException($"Only Registered documents can have an action recorded. Current status: {document.Status}.");
+
+        document.Status = DocumentStatus.ActionRecorded;
+        document.ActionTaken = actionTaken;
+        document.ActionTakenBy = userId;
+        document.ActionTakenAt = DateTime.UtcNow;
+        document.UpdatedAt = DateTime.UtcNow;
+        document.UpdatedBy = userId;
+
+        _db.TimelineEntries.Add(new TimelineEntry
+        {
+            DocumentId = documentId,
+            EntryType = TimelineEntryType.ActionRecorded,
+            Content = $"Action recorded: {actionTaken}",
+            OldValue = "Registered",
+            NewValue = "ActionRecorded",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = userId
+        });
+
+        await _db.SaveChangesAsync();
+        return (await GetByIdAsync(documentId))!;
+    }
+
+    /// <inheritdoc />
+    public async Task<Document> MarkAsDeliveredAsync(Guid documentId, string deliveredTo, string userId)
+    {
+        var document = await _db.Documents.FindAsync(documentId)
+            ?? throw new KeyNotFoundException($"Document with ID {documentId} not found.");
+
+        if (document.Direction != DocumentDirection.Incoming)
+            throw new InvalidOperationException("Only incoming documents support the delivery workflow.");
+
+        if (document.Status != DocumentStatus.ActionRecorded)
+            throw new InvalidOperationException($"Only ActionRecorded documents can be marked as delivered. Current status: {document.Status}.");
+
+        document.Status = DocumentStatus.Delivered;
+        document.DeliveredTo = deliveredTo;
+        document.DeliveredAt = DateTime.UtcNow;
+        document.UpdatedAt = DateTime.UtcNow;
+        document.UpdatedBy = userId;
+
+        _db.TimelineEntries.Add(new TimelineEntry
+        {
+            DocumentId = documentId,
+            EntryType = TimelineEntryType.DocumentDelivered,
+            Content = $"Document delivered to: {deliveredTo}",
+            OldValue = "ActionRecorded",
+            NewValue = "Delivered",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = userId
+        });
+
+        await _db.SaveChangesAsync();
+        return (await GetByIdAsync(documentId))!;
     }
 
     /// <summary>
