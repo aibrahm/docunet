@@ -1,43 +1,44 @@
 @using Microsoft.AspNetCore.Components.Authorization
 
-<aside class="bg-dark text-white p-3 d-flex flex-column" style="width: 250px; min-height: 100vh;">
-    <div class="fs-5 fw-bold mb-4">
-        <i class="bi bi-archive-fill me-2"></i>
-        ECS FileNet
+<aside class="app-sidebar bg-pal-sidebar-bg flex flex-col w-[220px] min-w-[220px] min-h-screen">
+    <div class="sidebar-brand-text px-4 py-4 border-b border-white/5">
+        <div class="brand-text text-white text-4xl">DOCUNET</div>
     </div>
 
-    <nav class="flex-grow-1">
-        <NavLink class="d-block text-white text-decoration-none py-2" href="/" Match="NavLinkMatch.All">
-            <i class="bi bi-house me-2"></i> Home
-        </NavLink>
-        <NavLink class="d-block text-white text-decoration-none py-2" href="/documents">
-            <i class="bi bi-file-earmark-text me-2"></i> Documents
-        </NavLink>
-        <NavLink class="d-block text-white text-decoration-none py-2" href="/topics">
-            <i class="bi bi-tags me-2"></i> Topics
-        </NavLink>
-        <NavLink class="d-block text-white text-decoration-none py-2" href="/dashboard">
-            <i class="bi bi-speedometer2 me-2"></i> Dashboard
-        </NavLink>
-        <AuthorizeView Roles="Admin">
-            <NavLink class="d-block text-white text-decoration-none py-2" href="/admin/review">
-                <i class="bi bi-clipboard-check me-2"></i> Review Queue
+    <nav class="grow py-2" role="navigation" aria-label="Main navigation">
+        <div class="mb-0.5">
+            <NavLink class="nav-item-link" href="/" Match="NavLinkMatch.All">
+                <i class="bi bi-house"></i> <span class="nav-item-text">Home</span>
             </NavLink>
-            <NavLink class="d-block text-white text-decoration-none py-2" href="/users">
-                <i class="bi bi-people me-2"></i> Users
+            <NavLink class="nav-item-link" href="/documents">
+                <i class="bi bi-file-earmark-text"></i> <span class="nav-item-text">Documents</span>
+            </NavLink>
+            <NavLink class="nav-item-link" href="/topics">
+                <i class="bi bi-tags"></i> <span class="nav-item-text">Topics</span>
+            </NavLink>
+        </div>
+
+        <div class="border-t border-white/10 mx-3 my-2"></div>
+
+        <AuthorizeView Roles="Admin">
+            <NavLink class="nav-item-link" href="/admin/review">
+                <i class="bi bi-clipboard-check"></i> <span class="nav-item-text">Review Queue</span>
+            </NavLink>
+            <NavLink class="nav-item-link" href="/users">
+                <i class="bi bi-people"></i> <span class="nav-item-text">Users</span>
             </NavLink>
         </AuthorizeView>
     </nav>
 
     <AuthorizeView>
         <Authorized>
-            <div class="border-top border-secondary pt-3 mt-3">
-                <div class="small text-secondary mb-2">
+            <div class="sidebar-footer-text border-t border-white/10 p-3">
+                <div class="text-xs text-pal-sidebar-text mb-1">
                     <i class="bi bi-person-circle me-1"></i>
-                    @context.User.Identity?.Name
+                    <span>@context.User.Identity?.Name</span>
                 </div>
-                <a href="/api/auth/logout" class="d-block text-white text-decoration-none py-2 small">
-                    <i class="bi bi-box-arrow-right me-2"></i> Logout
+                <a href="/api/auth/logout" class="nav-item-link text-xs py-1 mx-0 px-2">
+                    <i class="bi bi-box-arrow-right"></i> <span>Logout</span>
                 </a>
             </div>
         </Authorized>

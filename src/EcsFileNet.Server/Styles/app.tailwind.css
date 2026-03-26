@@ -1,0 +1,496 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════
+   DOCUNET — Design System
+   Precision enterprise document management
+   ═══════════════════════════════════════ */
+
+@theme {
+  /* ─── Backgrounds ─── */
+  --color-pal-bg-deep: #F5F6F8;
+  --color-pal-bg-card: #FFFFFF;
+  --color-pal-bg-hover: #EDEEF2;
+  --color-pal-bg-surface: #E8E9EE;
+  --color-pal-bg-input: #FFFFFF;
+
+  /* ─── Text ─── */
+  --color-pal-text-primary: #080B12;
+  --color-pal-text-secondary: #3A3F4B;
+  --color-pal-text-muted: #6C7283;
+
+  /* ─── Borders ─── */
+  --color-pal-border: #D4D6DD;
+  --color-pal-border-subtle: #E8E9EE;
+
+  /* ─── Accent (deep slate — serious, not startup) ─── */
+  --color-pal-accent: #1E3A5F;
+  --color-pal-accent-hover: #15294A;
+  --color-pal-accent-muted: #E8ECF1;
+
+  /* ─── Semantic (Bureaucratic Monolith spec) ─── */
+  --color-pal-danger: #9f403d;
+  --color-pal-danger-bg: #FDE8E8;
+  --color-pal-warning: #c29200;
+  --color-pal-warning-bg: #FEF3C7;
+  --color-pal-success: #2d5a27;
+  --color-pal-success-bg: #E6EFE9;
+  --color-pal-info: #455f87;
+  --color-pal-info-bg: #d5e3ff;
+  --color-pal-neutral: #64748B;
+  --color-pal-neutral-bg: #F1F5F9;
+  --color-pal-teal: #2c7a7b;
+
+  /* ─── Sidebar (near-black) ─── */
+  --color-pal-sidebar-bg: #09090B;
+  --color-pal-sidebar-hover: #18181B;
+  --color-pal-sidebar-selected: #27272A;
+  --color-pal-sidebar-text: #A1A1AA;
+
+  /* ─── Status Colors (Stitch spec) ─── */
+  --color-status-approved: #2d5a27;
+  --color-status-approved-bg: #E6EFE9;
+  --color-status-rejected: #9f403d;
+  --color-status-rejected-bg: #FDE8E8;
+  --color-status-sent: #2c7a7b;
+  --color-status-sent-bg: #E0F2F2;
+
+  /* ─── Direction Colors (Stitch spec) ─── */
+  --color-dir-incoming: #455f87;
+  --color-dir-incoming-bg: #d5e3ff;
+  --color-dir-outgoing: #2d5a27;
+  --color-dir-outgoing-bg: #E6EFE9;
+  --color-dir-internal: #64748B;
+  --color-dir-internal-bg: #F1F5F9;
+
+  /* ─── Overlay ─── */
+  --color-pal-overlay: rgba(0, 0, 0, 0.5);
+
+  /* ─── Font Families ─── */
+  --font-sans: 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-brand: 'Quano', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* ═══════════════════════════════════════
+   Component Classes
+   ═══════════════════════════════════════ */
+
+@layer components {
+  /* ─── Card — sharp, flat, serious ─── */
+  .pal-card {
+    @apply bg-pal-bg-card border border-pal-border rounded-sm;
+  }
+
+  .pal-card-header {
+    @apply px-3 py-2 border-b border-pal-border;
+  }
+
+  .pal-card-body {
+    @apply p-3;
+  }
+
+  /* ─── Badges — 18px fixed height, solid, per spec ─── */
+  .pal-badge {
+    @apply inline-flex items-center h-[18px] px-2 rounded-sm text-[11px] font-semibold uppercase tracking-tight whitespace-nowrap;
+  }
+
+  .pal-badge-primary {
+    @apply bg-pal-accent-muted text-pal-accent;
+  }
+
+  .pal-badge-success {
+    @apply bg-pal-success-bg text-pal-success;
+  }
+
+  .pal-badge-danger {
+    @apply bg-pal-danger text-white;
+  }
+
+  .pal-badge-warning {
+    @apply bg-pal-warning text-white;
+  }
+
+  .pal-badge-info {
+    @apply bg-pal-info text-white;
+  }
+
+  .pal-badge-neutral {
+    @apply bg-pal-neutral-bg text-pal-neutral;
+  }
+
+  .pal-badge-secondary {
+    @apply bg-pal-bg-surface text-pal-text-secondary;
+  }
+
+  .pal-badge-muted {
+    @apply bg-pal-bg-surface text-pal-text-muted;
+  }
+
+  .pal-badge-dark {
+    @apply bg-pal-text-primary/10 text-pal-text-primary;
+  }
+
+  /* Status badges — solid backgrounds, white text */
+  .pal-badge-approved {
+    @apply bg-status-approved text-white;
+  }
+
+  .pal-badge-rejected {
+    @apply bg-status-rejected text-white;
+  }
+
+  .pal-badge-sent {
+    background-color: #2c7a7b;
+    @apply text-white;
+  }
+
+  /* Direction badges — solid backgrounds, white text */
+  .pal-badge-incoming {
+    @apply bg-dir-incoming text-white;
+  }
+
+  .pal-badge-outgoing {
+    @apply bg-dir-outgoing text-white;
+  }
+
+  .pal-badge-internal {
+    @apply bg-pal-neutral text-white;
+  }
+
+  /* ─── Buttons ─── */
+  .pal-btn {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-sm text-sm font-medium
+           transition-all duration-150 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .pal-btn-sm {
+    @apply px-2 py-1 text-xs;
+  }
+
+  .pal-btn-primary {
+    @apply bg-pal-accent text-white hover:bg-pal-accent-hover
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pal-accent/30;
+  }
+
+  .pal-btn-success {
+    @apply bg-pal-success text-white hover:bg-pal-success/90
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pal-accent/30;
+  }
+
+  .pal-btn-danger {
+    @apply bg-pal-danger text-white hover:bg-pal-danger/90
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pal-accent/30;
+  }
+
+  .pal-btn-warning {
+    @apply bg-pal-warning text-white hover:bg-pal-warning/90
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pal-accent/30;
+  }
+
+  .pal-btn-secondary {
+    @apply bg-white text-pal-text-primary border border-pal-border hover:bg-pal-bg-hover
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pal-accent/30;
+  }
+
+  .pal-btn-ghost {
+    @apply bg-transparent text-pal-text-secondary hover:bg-pal-bg-hover hover:text-pal-text-primary
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pal-accent/30;
+  }
+
+  /* ─── Tables ─── */
+  .pal-table {
+    @apply w-full text-sm text-pal-text-primary;
+  }
+
+  .pal-table thead th {
+    @apply text-[10px] uppercase tracking-widest text-pal-text-muted font-bold
+           px-3 py-2 border-b border-pal-border whitespace-nowrap text-start bg-pal-bg-surface;
+  }
+
+  .pal-table tbody tr {
+    @apply transition-colors duration-150;
+  }
+
+  .pal-table tbody tr:nth-child(even) {
+    @apply bg-pal-bg-deep/50;
+  }
+
+  .pal-table tbody tr:hover {
+    @apply bg-pal-bg-hover;
+  }
+
+  .pal-table tbody tr:focus-visible {
+    @apply outline-none ring-2 ring-inset ring-pal-accent/30;
+  }
+
+  .pal-table tbody td {
+    @apply px-3 py-1.5 border-b border-pal-border-subtle align-middle;
+  }
+
+  /* ─── Alerts ─── */
+  .pal-alert {
+    @apply rounded-sm px-3 py-2 text-sm flex items-start gap-2;
+  }
+
+  .pal-alert-success {
+    @apply bg-pal-success-bg text-pal-success;
+  }
+
+  .pal-alert-danger {
+    @apply bg-pal-danger-bg text-pal-danger;
+  }
+
+  .pal-alert-warning {
+    @apply bg-pal-warning-bg text-pal-warning;
+  }
+
+  .pal-alert-info {
+    @apply bg-pal-info-bg text-pal-info;
+  }
+
+  .pal-alert .pal-alert-dismiss {
+    @apply ms-auto cursor-pointer opacity-60 hover:opacity-100;
+  }
+
+  .pal-alert-autodismiss {
+    animation: alertFade 4s ease-out forwards;
+  }
+
+  @keyframes alertFade {
+    0%, 70% { opacity: 1; }
+    100% { opacity: 0; pointer-events: none; }
+  }
+
+  /* ─── Form Controls ─── */
+  .pal-input {
+    @apply w-full px-2.5 py-1.5 text-sm bg-pal-bg-input border border-pal-border rounded-sm
+           text-pal-text-primary placeholder:text-pal-text-muted
+           focus-visible:outline-none focus-visible:border-pal-accent focus-visible:ring-1 focus-visible:ring-pal-accent/20
+           transition-colors duration-150;
+  }
+
+  .pal-input-sm {
+    @apply px-2 py-1 text-xs;
+  }
+
+  .pal-select {
+    @apply w-full px-2.5 py-1.5 text-sm bg-pal-bg-input border border-pal-border rounded-sm
+           text-pal-text-primary
+           focus-visible:outline-none focus-visible:border-pal-accent focus-visible:ring-1 focus-visible:ring-pal-accent/20
+           transition-colors duration-150;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236C7283' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 28px;
+  }
+
+  .pal-label {
+    @apply block text-sm text-pal-text-secondary mb-1;
+  }
+
+  .pal-checkbox {
+    @apply h-4 w-4 rounded border-pal-border text-pal-accent focus:ring-pal-accent/20;
+  }
+
+  /* ─── Spinner ─── */
+  .pal-spinner {
+    @apply inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin;
+  }
+
+  .pal-spinner-sm {
+    @apply w-3 h-3;
+  }
+
+  /* ─── Nav Item (dark sidebar) ─── */
+  .nav-item-link {
+    @apply flex items-center gap-2.5 px-3 py-1.5 mx-2 rounded-sm
+           text-pal-sidebar-text text-[13px] no-underline
+           transition-all duration-100
+           hover:bg-pal-sidebar-hover hover:text-white hover:no-underline;
+  }
+
+  .nav-item-link.active {
+    @apply bg-pal-sidebar-selected text-white font-semibold;
+    border-left: 3px solid var(--color-pal-accent);
+  }
+
+  /* ─── Direction border styling ─── */
+  .border-s-dir-incoming {
+    border-inline-start: 3px solid var(--color-dir-incoming);
+  }
+
+  .border-s-dir-outgoing {
+    border-inline-start: 3px solid var(--color-dir-outgoing);
+  }
+
+  .border-s-dir-internal {
+    border-inline-start: 3px solid var(--color-dir-internal);
+  }
+
+  .border-t-dir-incoming {
+    border-top: 3px solid var(--color-dir-incoming);
+  }
+
+  .border-t-dir-outgoing {
+    border-top: 3px solid var(--color-dir-outgoing);
+  }
+
+  .border-t-dir-internal {
+    border-top: 3px solid var(--color-dir-internal);
+  }
+
+  /* ─── Modal ─── */
+  .pal-modal-backdrop {
+    @apply fixed inset-0 z-50 bg-black/40 flex items-center justify-center;
+    animation: fadeIn 120ms ease-out;
+  }
+
+  .pal-modal {
+    @apply bg-white rounded-sm shadow-xl flex flex-col overflow-hidden;
+    animation: slideUp 150ms ease-out;
+    width: 92vw;
+    height: 90vh;
+    max-width: 1400px;
+  }
+
+  .pal-modal-header {
+    @apply flex items-center justify-between px-5 py-2 border-b border-pal-border;
+  }
+
+  .pal-modal-body {
+    @apply grow overflow-hidden flex flex-col;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── PDF Container ─── */
+  .pdf-container {
+    @apply bg-pal-bg-surface overflow-auto flex flex-col items-center p-6 grow;
+  }
+
+  .pdf-container canvas {
+    @apply shadow-md rounded-sm;
+  }
+
+  /* ─── Signature Canvas ─── */
+  .signature-canvas {
+    @apply border border-pal-border rounded-md cursor-crosshair;
+  }
+
+  /* ─── Segmented Control ─── */
+  .pal-segmented {
+    @apply inline-flex rounded-sm bg-pal-bg-surface p-0.5;
+  }
+
+  .pal-segmented-btn {
+    @apply px-3 py-1 text-sm font-medium rounded-sm
+           text-pal-text-secondary bg-transparent
+           transition-all duration-150
+           hover:text-pal-text-primary cursor-pointer;
+  }
+
+  .pal-segmented-btn-active {
+    @apply bg-white text-pal-text-primary shadow-sm;
+  }
+
+  /* ─── List Group ─── */
+  .pal-list-item {
+    @apply px-3 py-1.5 border-b border-pal-border-subtle last:border-b-0
+           text-sm text-pal-text-primary;
+  }
+
+  .pal-list-item-action {
+    @apply hover:bg-pal-bg-hover cursor-pointer transition-colors duration-150;
+  }
+}
+
+/* ═══════════════════════════════════════
+   Base Styles
+   ═══════════════════════════════════════ */
+
+@layer base {
+  /* ─── Brand fonts ─── */
+  @font-face {
+    font-family: 'Quano';
+    src: url('/fonts/Quano.otf') format('opentype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  html, body {
+    @apply text-pal-text-primary bg-pal-bg-deep antialiased;
+    font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code {
+    @apply text-pal-text-primary;
+    font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace;
+    font-size: 0.9em;
+    font-weight: 500;
+  }
+
+  /* Brand mark — Quano display */
+  .brand-text {
+    font-family: 'Quano', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 0.9;
+  }
+
+  /* Page headings — semibold display */
+  h1, h2, h3 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-weight: 700;
+  }
+
+  /* ─── Page header ─── */
+  .page-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    @apply text-xl font-bold text-pal-text-primary tracking-tight;
+  }
+
+  /* ─── Empty state ─── */
+  .empty-state {
+    @apply border border-dashed border-pal-border rounded-sm py-10 flex flex-col items-center justify-center text-center;
+  }
+
+  .empty-state i {
+    @apply text-3xl text-pal-text-muted mb-2;
+  }
+
+  .empty-state p {
+    @apply text-sm text-pal-text-muted;
+  }
+
+  /* Responsive sidebar collapse */
+  @media (max-width: 768px) {
+    .app-sidebar .nav-item-text,
+    .app-sidebar .sidebar-brand-text,
+    .app-sidebar .sidebar-footer-text {
+      display: none;
+    }
+  }
+
+  /* Respect reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
