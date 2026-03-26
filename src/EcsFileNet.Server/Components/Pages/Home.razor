@@ -1,25 +1,291 @@
 @page "/"
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@attribute [Authorize]
+@rendermode InteractiveServer
 @inject EcsFileNet.Server.Data.EcsFileNetDbContext DbContext
+@inject NavigationManager Navigation
 
-<h1>ECS FileNet - Document Management System</h1>
+<PageTitle>DOCUNET</PageTitle>
 
-<p>System is running. Phase 1 foundation complete.</p>
-
-<div class="card mt-4" style="max-width: 400px;">
-    <div class="card-body">
-        <h5 class="card-title">Database Status</h5>
-        <p class="card-text">
-            Categories in database: <strong>@_categoryCount</strong>
-        </p>
+<div class="py-4">
+    @* ── Top bar — sticky frosted header ── *@
+    <div class="sticky top-0 z-40 -mx-4 px-4 py-2.5 mb-3 bg-pal-bg-deep/80 backdrop-blur-md border-b border-pal-border flex items-center justify-between gap-4">
+        <div class="relative">
+            <i class="bi bi-search absolute start-3 top-1/2 -translate-y-1/2 text-pal-text-muted text-xs"></i>
+            <input type="text" class="w-80 pl-9 pr-4 py-1.5 bg-white border border-pal-border text-sm rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pal-accent/20 focus-visible:border-pal-accent transition-all"
+                   placeholder="Search documents..." @bind="_searchQuery" @bind:event="oninput" @onkeydown="HandleSearchKeyDown" />
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="/documents/register" class="pal-btn pal-btn-primary shrink-0">
+                <i class="bi bi-plus-lg"></i> Register
+            </a>
+            <div class="text-right">
+                <p class="text-xs font-bold text-pal-text-primary leading-none">Welcome, @_currentUser</p>
+            </div>
+        </div>
     </div>
+
+    @* ── Stats bar — dark navy strip ── *@
+    <div class="bg-pal-accent text-white px-4 py-2.5 mb-4 flex items-center justify-between border border-[#15294A]">
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-white/50">Activity:</span>
+                <span class="text-sm font-medium" style="font-family: 'IBM Plex Mono', monospace">Today @_todayIncoming in @_todaySent sent</span>
+            </div>
+            <div class="h-4 w-px bg-white/20"></div>
+            <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-white/50">Status:</span>
+                <span class="text-sm font-medium @(_overdue > 0 ? "text-orange-400" : "")" style="font-family: 'IBM Plex Mono', monospace">@_overdue overdue</span>
+                <span class="text-white/30">|</span>
+                <span class="text-sm font-medium" style="font-family: 'IBM Plex Mono', monospace">@_pendingReview awaiting review</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 bg-black/20 px-3 py-1 border border-white/10">
+            <span class="text-sm" style="font-family: 'IBM Plex Mono', monospace">@_totalDocs total</span>
+            <span class="text-white/30">·</span>
+            <span class="text-sm" style="font-family: 'IBM Plex Mono', monospace">@_topicCount topics</span>
+        </div>
+    </div>
+
+    @* ── Main grid ── *@
+    <div class="grid grid-cols-1 @(_pendingDocs != null && _pendingDocs.Any() ? "lg:grid-cols-2" : "") gap-4 mb-4">
+
+        @* ── Overdue & Urgent — the red zone ── *@
+        <div class="pal-card self-start">
+            <div class="px-3 py-2 bg-pal-bg-deep border-b border-pal-border flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill text-pal-danger text-xs"></i>
+                    <span class="text-[11px] font-bold text-pal-text-primary uppercase tracking-wider">Overdue & Urgent</span>
+                    @if (_urgentDocs != null && _urgentDocs.Any())
+                    {
+                        <span class="text-[11px] font-medium text-pal-danger">@_urgentDocs.Count</span>
+                    }
+                </div>
+                <a href="/admin/review" class="text-[11px] text-pal-accent hover:underline">Review queue</a>
+            </div>
+            @if (_urgentDocs != null && _urgentDocs.Any())
+            {
+                @foreach (var doc in _urgentDocs)
+                {
+                    <div class="px-3 py-2 border-b border-pal-border-subtle last:border-b-0 cursor-pointer hover:bg-pal-bg-hover transition-colors duration-150 @(doc.Urgency == UrgencyLevel.VeryUrgent ? "border-s-2 border-s-pal-danger" : doc.Urgency == UrgencyLevel.Urgent ? "border-s-2 border-s-pal-warning" : "")"
+                         tabindex="0" @onclick="() => Nav(doc.Id)" @onkeydown="@(e => { if (e.Key == "Enter") Nav(doc.Id); })">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="text-sm text-pal-text-primary truncate">@doc.Subject</div>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <code class="text-[11px] text-pal-text-muted bg-pal-bg-surface px-1 border border-pal-border-subtle">@doc.ReferenceNumber</code>
+                                    @if (doc.SourceEntity != null)
+                                    {
+                                        <span class="text-[11px] text-pal-text-secondary font-medium">@doc.SourceEntity.Name</span>
+                                    }
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                @if (doc.Deadline.HasValue && doc.Deadline.Value < DateTime.UtcNow)
+                                {
+                                    var days = (DateTime.UtcNow - doc.Deadline.Value).Days;
+                                    <span class="text-[11px] font-semibold text-pal-danger">@(days == 0 ? "Today" : $"{days}d late")</span>
+                                }
+                                <span class="pal-badge @UrgencyBadge(doc.Urgency) text-[10px]">@FormatUrgency(doc.Urgency)</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="px-3 py-4 text-center text-xs text-pal-text-muted">
+                    Nothing overdue or urgent.
+                </div>
+            }
+        </div>
+
+        @* ── Needs Processing — incoming docs not yet stamped ── *@
+        @if (_pendingDocs != null && _pendingDocs.Any())
+        {
+            <div class="pal-card self-start">
+                <div class="px-3 py-2 bg-pal-bg-deep border-b border-pal-border flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="bi bi-clock-history text-pal-accent text-xs"></i>
+                        <span class="text-[11px] font-bold text-pal-text-primary uppercase tracking-wider">Needs Processing</span>
+                        <span class="text-[11px] font-medium text-pal-warning">@_pendingDocs.Count</span>
+                    </div>
+                </div>
+                @foreach (var doc in _pendingDocs)
+                {
+                    <div class="px-3 py-2 border-b border-pal-border-subtle last:border-b-0 cursor-pointer hover:bg-pal-bg-hover transition-colors duration-150"
+                         @onclick="() => Nav(doc.Id)">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="text-sm text-pal-text-primary truncate">@doc.Subject</div>
+                                <div class="flex items-center gap-1.5 mt-0.5">
+                                    <code class="text-[11px] text-pal-text-muted">@doc.ReferenceNumber</code>
+                                    <span class="pal-badge @DirectionBadge(doc.Direction) text-[10px] py-0">@doc.Direction</span>
+                                    @if (doc.Deadline.HasValue)
+                                    {
+                                        <span class="text-[11px] text-pal-text-muted">· due @FormatSmartDate(doc.Deadline.Value)</span>
+                                    }
+                                </div>
+                            </div>
+                            <span class="pal-badge pal-badge-muted text-[10px] shrink-0">@doc.Status</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    @* ── Recent correspondence ── *@
+    <div class="pal-card">
+        <div class="px-3 py-2 bg-pal-bg-deep border-b border-pal-border flex items-center justify-between">
+            <span class="text-[11px] font-bold text-pal-text-primary uppercase tracking-wider">Recent Correspondence Ledger</span>
+            <a href="/documents" class="text-[11px] text-pal-accent hover:underline">All documents</a>
+        </div>
+        @if (_recentDocs != null && _recentDocs.Any())
+        {
+            <table class="pal-table">
+                <thead>
+                    <tr>
+                        <th class="w-[120px]">Reference</th>
+                        <th>Subject</th>
+                        <th class="w-[100px]">From / To</th>
+                        <th class="w-[50px] text-center">Dir</th>
+                        <th class="w-[80px]">Status</th>
+                        <th class="w-[70px]">Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var doc in _recentDocs)
+                    {
+                        <tr class="cursor-pointer" @onclick="() => Nav(doc.Id)">
+                            <td><code class="text-[11px]">@doc.ReferenceNumber</code></td>
+                            <td class="max-w-[300px] truncate" title="@doc.Subject">@doc.Subject</td>
+                            <td class="text-xs text-pal-text-secondary truncate max-w-[140px]" title="@GetOrg(doc)">@GetOrg(doc)</td>
+                            <td class="text-center"><i class="bi @DirectionIcon(doc.Direction) @DirectionIconColor(doc.Direction)"></i></td>
+                            <td><span class="pal-badge @StatusBadge(doc.Status) text-[10px]">@doc.Status</span></td>
+                            <td class="text-[11px] text-pal-text-muted whitespace-nowrap">@FormatSmartDate(doc.ReceivedDate)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="px-4 py-8 text-center text-xs text-pal-text-muted">
+                No documents registered yet.
+                <a href="/documents/register" class="text-pal-accent hover:underline ms-1">Register your first document</a>
+            </div>
+        }
+    </div>
+
 </div>
 
 @code {
-    private int _categoryCount;
+    private int _totalDocs, _pendingReview, _overdue, _topicCount;
+    private int _todayIncoming, _todaySent;
+    private List<Document>? _recentDocs;
+    private List<Document>? _urgentDocs;
+    private List<Document>? _pendingDocs;
+    private string? _searchQuery;
+    private string _currentUser = "";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthState { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        _categoryCount = await DbContext.Categories.CountAsync();
+        if (AuthState != null)
+        {
+            var authState = await AuthState;
+            _currentUser = authState.User.Identity?.Name ?? "";
+        }
+
+        var today = DateTime.UtcNow.Date;
+
+        _totalDocs = await DbContext.Documents.CountAsync();
+        _topicCount = await DbContext.Topics.CountAsync();
+
+        _pendingReview = await DbContext.Documents.CountAsync(d =>
+            d.Status == DocumentStatus.Draft &&
+            (d.Direction == DocumentDirection.Outgoing || d.Direction == DocumentDirection.Internal));
+
+        _overdue = await DbContext.Documents.CountAsync(d =>
+            d.Deadline.HasValue && d.Deadline < DateTime.UtcNow &&
+            d.Status != DocumentStatus.Sent && d.Status != DocumentStatus.Rejected);
+
+        _todayIncoming = await DbContext.Documents.CountAsync(d =>
+            d.Direction == DocumentDirection.Incoming && d.CreatedAt >= today);
+
+        _todaySent = await DbContext.Documents.CountAsync(d =>
+            d.Status == DocumentStatus.Sent && d.CreatedAt >= today);
+
+        // Overdue & urgent — sorted by severity
+        _urgentDocs = await DbContext.Documents
+            .Include(d => d.SourceEntity)
+            .Where(d =>
+                d.Status != DocumentStatus.Sent && d.Status != DocumentStatus.Rejected &&
+                ((d.Deadline.HasValue && d.Deadline < DateTime.UtcNow) ||
+                 d.Urgency == UrgencyLevel.VeryUrgent))
+            .OrderByDescending(d => d.Urgency).ThenBy(d => d.Deadline)
+            .Take(6).ToListAsync();
+
+        // Pending action — drafts needing review, registered needing processing
+        _pendingDocs = await DbContext.Documents
+            .Where(d =>
+                (d.Status == DocumentStatus.Draft &&
+                 (d.Direction == DocumentDirection.Outgoing || d.Direction == DocumentDirection.Internal)) ||
+                (d.Status == DocumentStatus.Registered && d.Direction == DocumentDirection.Incoming &&
+                 !DbContext.TimelineEntries.Any(t => t.DocumentId == d.Id && t.EntryType == TimelineEntryType.BarcodeStamped)))
+            .OrderByDescending(d => d.CreatedAt)
+            .Take(6).ToListAsync();
+
+        _recentDocs = await DbContext.Documents
+            .Include(d => d.Category).Include(d => d.SourceEntity).Include(d => d.RecipientOrg)
+            .OrderByDescending(d => d.CreatedAt)
+            .Take(8).ToListAsync();
+
     }
+
+    private void Nav(Guid id) => Navigation.NavigateTo($"/documents/{id}");
+
+    private void HandleSearchKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(_searchQuery))
+            Navigation.NavigateTo($"/documents?q={Uri.EscapeDataString(_searchQuery.Trim())}");
+    }
+
+    private static string GetOrg(Document doc) => doc.Direction switch
+    {
+        DocumentDirection.Incoming => doc.SourceEntity?.Name ?? doc.SenderName ?? "—",
+        DocumentDirection.Outgoing => doc.RecipientOrg?.Name ?? doc.RecipientPersonName ?? "—",
+        _ => "—"
+    };
+
+    private static string FormatSmartDate(DateTime utcDate)
+    {
+        var today = DateTime.UtcNow.Date;
+        if (utcDate.Date == today) return "Today";
+        if (utcDate.Date == today.AddDays(-1)) return "Yesterday";
+        if (utcDate.Date == today.AddDays(1)) return "Tomorrow";
+        if (utcDate.Year == today.Year) return utcDate.ToString("MMM dd");
+        return utcDate.ToString("yyyy-MM-dd");
+    }
+
+    private static string DirectionIcon(DocumentDirection dir) => dir switch
+    {
+        DocumentDirection.Incoming => "bi-arrow-down-left",
+        DocumentDirection.Outgoing => "bi-arrow-up-right",
+        DocumentDirection.Internal => "bi-arrow-left-right",
+        _ => "bi-circle"
+    };
+
+    private static string DirectionIconColor(DocumentDirection dir) => dir switch
+    {
+        DocumentDirection.Incoming => "text-pal-accent",
+        DocumentDirection.Outgoing => "text-pal-success",
+        DocumentDirection.Internal => "text-pal-neutral",
+        _ => "text-pal-text-muted"
+    };
 }
