@@ -111,6 +111,20 @@ public class EcsFileNetDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.UpdatedBy)
                 .HasMaxLength(100);
 
+            entity.Property(e => e.ActionTaken)
+                .HasMaxLength(500);
+
+            entity.Property(e => e.ActionTakenBy)
+                .HasMaxLength(100);
+
+            entity.Property(e => e.DeliveredTo)
+                .HasMaxLength(200);
+
+            entity.Property(e => e.IsDeleted)
+                .HasDefaultValue(false);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+
             entity.Property(e => e.CreatedAt)
                 .HasDefaultValueSql("datetime('now')");
 

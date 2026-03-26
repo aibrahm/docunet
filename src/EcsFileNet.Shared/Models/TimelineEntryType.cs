@@ -14,5 +14,7 @@ public enum TimelineEntryType
     FileScanUploaded = 6,
     ReminderSet = 7,
     LinkedDocument = 8,
-    MetadataEdited = 9
+    MetadataEdited = 9,
+    ActionRecorded = 10,
+    DocumentDelivered = 11
 }

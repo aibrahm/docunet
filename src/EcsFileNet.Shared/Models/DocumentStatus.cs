@@ -28,5 +28,15 @@ public enum DocumentStatus
     /// <summary>
     /// Finalized outgoing document (terminal state for outgoing).
     /// </summary>
-    Sent = 4
+    Sent = 4,
+
+    /// <summary>
+    /// Incoming document has had an action recorded (referred, noted, etc.).
+    /// </summary>
+    ActionRecorded = 5,
+
+    /// <summary>
+    /// Incoming document delivered to relevant department/person.
+    /// </summary>
+    Delivered = 6
 }

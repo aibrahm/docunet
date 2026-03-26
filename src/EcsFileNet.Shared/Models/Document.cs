@@ -128,6 +128,36 @@ public class Document
     /// </summary>
     public string? UpdatedBy { get; set; }
 
+    /// <summary>
+    /// What action was taken on the document (e.g., "Referred to Legal Dept", "Filed for reference").
+    /// </summary>
+    public string? ActionTaken { get; set; }
+
+    /// <summary>
+    /// Who recorded the action (username).
+    /// </summary>
+    public string? ActionTakenBy { get; set; }
+
+    /// <summary>
+    /// When the action was recorded.
+    /// </summary>
+    public DateTime? ActionTakenAt { get; set; }
+
+    /// <summary>
+    /// Who received the document (department/person name).
+    /// </summary>
+    public string? DeliveredTo { get; set; }
+
+    /// <summary>
+    /// When the document was delivered.
+    /// </summary>
+    public DateTime? DeliveredAt { get; set; }
+
+    /// <summary>
+    /// Soft delete flag.
+    /// </summary>
+    public bool IsDeleted { get; set; }
+
     // Navigation properties
 
     public Category Category { get; set; } = null!;
