@@ -5,92 +5,73 @@
 @inject IDocumentService DocumentService
 @inject NavigationManager Navigation
 
-<PageTitle>Review Queue - ECS FileNet</PageTitle>
+<PageTitle>Review Queue - DOCUNET</PageTitle>
 
-<div class="container-fluid py-4">
+<div class="py-4">
     @* Header *@
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div class="d-flex align-items-center gap-2">
-            <h2 class="mb-0">Review Queue</h2>
+    <div class="flex justify-between items-center mb-4">
+        <div class="flex items-center gap-2">
+            <h2 class="page-title">Review Queue</h2>
             @if (!_loading && _totalCount > 0)
             {
-                <span class="badge bg-warning text-dark fs-6">@_totalCount</span>
+                <span class="pal-badge pal-badge-warning text-base">@_totalCount</span>
             }
         </div>
     </div>
 
     @if (_loading)
     {
-        <div class="text-center py-5">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <p class="mt-2 text-muted">Loading review queue...</p>
+        <div class="text-center py-12">
+            <span class="pal-spinner text-pal-accent"></span>
+            <p class="mt-3 text-pal-text-muted text-sm">Loading review queue...</p>
         </div>
     }
     else if (_documents == null || !_documents.Any())
     {
-        <div class="text-center py-5">
-            <i class="bi bi-clipboard-check display-4 text-success"></i>
-            <h4 class="mt-3">No documents awaiting review</h4>
-            <p class="text-muted">All caught up! There are no outgoing or internal documents pending approval.</p>
+        <div class="text-center py-12">
+            <i class="bi bi-clipboard-check text-3xl text-pal-success"></i>
+            <h4 class="mt-4 font-medium text-pal-text-primary">No documents awaiting review</h4>
+            <p class="text-pal-text-muted mt-1">All caught up! There are no outgoing or internal documents pending approval.</p>
         </div>
     }
     else
     {
-        <div class="card">
-            <div class="card-body p-0">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Ref#</th>
-                            <th>Subject</th>
-                            <th>Direction</th>
-                            <th>Category</th>
-                            <th>Created By</th>
-                            <th>Created Date</th>
-                            <th>Urgency</th>
+        <div class="pal-card overflow-hidden">
+            <table class="pal-table">
+                <thead>
+                    <tr>
+                        <th>Ref#</th>
+                        <th>Subject</th>
+                        <th>Direction</th>
+                        <th>Category</th>
+                        <th>Created By</th>
+                        <th>Created Date</th>
+                        <th>Urgency</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var doc in _documents)
+                    {
+                        <tr class="cursor-pointer" tabindex="0" @onclick="() => NavigateToDetail(doc.Id)" @onkeydown="@(e => { if (e.Key == "Enter") NavigateToDetail(doc.Id); })">
+                            <td><code>@doc.ReferenceNumber</code></td>
+                            <td>@doc.Subject</td>
+                            <td><span class="pal-badge @DirectionBadge(doc.Direction)">@doc.Direction</span></td>
+                            <td class="text-pal-text-secondary">@(doc.Category?.Name ?? "-")</td>
+                            <td class="text-pal-text-secondary">@doc.CreatedBy</td>
+                            <td class="text-pal-text-secondary whitespace-nowrap">@doc.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td><span class="pal-badge @UrgencyBadge(doc.Urgency)">@FormatUrgency(doc.Urgency)</span></td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var doc in _documents)
-                        {
-                            <tr style="cursor: pointer" @onclick="() => NavigateToDetail(doc.Id)">
-                                <td><code>@doc.ReferenceNumber</code></td>
-                                <td>@doc.Subject</td>
-                                <td><span class="badge @GetDirectionBadgeClass(doc.Direction)">@doc.Direction</span></td>
-                                <td>@(doc.Category?.Name ?? "-")</td>
-                                <td>@doc.CreatedBy</td>
-                                <td>@doc.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
-                                <td><span class="badge @GetUrgencyBadgeClass(doc.Urgency)">@FormatUrgency(doc.Urgency)</span></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+                    }
+                </tbody>
+            </table>
         </div>
 
         @* Pagination *@
         @if (TotalPages > 1)
         {
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <span class="text-muted small">
-                    Showing @((_currentPage - 1) * _pageSize + 1)-@Math.Min(_currentPage * _pageSize, _totalCount) of @_totalCount documents
-                </span>
-                <div class="btn-group">
-                    <button class="btn btn-outline-secondary btn-sm" disabled="@(_currentPage <= 1)"
-                            @onclick="PreviousPage">
-                        <i class="bi bi-chevron-left"></i> Previous
-                    </button>
-                    <button class="btn btn-outline-secondary btn-sm disabled">
-                        Page @_currentPage of @TotalPages
-                    </button>
-                    <button class="btn btn-outline-secondary btn-sm" disabled="@(_currentPage >= TotalPages)"
-                            @onclick="NextPage">
-                        Next <i class="bi bi-chevron-right"></i>
-                    </button>
-                </div>
-            </div>
+            <PaginationBar CurrentPage="_currentPage" TotalPages="TotalPages" TotalCount="_totalCount"
+                           PageSize="_pageSize" ItemName="documents"
+                           OnPreviousPage="PreviousPage" OnNextPage="NextPage" />
         }
     }
 </div>
@@ -141,29 +122,4 @@
         Navigation.NavigateTo($"/documents/{id}");
     }
 
-    private static string GetDirectionBadgeClass(DocumentDirection direction) => direction switch
-    {
-        DocumentDirection.Incoming => "bg-primary",
-        DocumentDirection.Outgoing => "bg-success",
-        DocumentDirection.Internal => "bg-secondary",
-        _ => "bg-secondary"
-    };
-
-    private static string GetUrgencyBadgeClass(UrgencyLevel urgency) => urgency switch
-    {
-        UrgencyLevel.Normal => "bg-light text-dark border",
-        UrgencyLevel.Urgent => "bg-warning text-dark",
-        UrgencyLevel.VeryUrgent => "bg-danger",
-        UrgencyLevel.Custom => "bg-info",
-        _ => "bg-light text-dark border"
-    };
-
-    private static string FormatUrgency(UrgencyLevel urgency) => urgency switch
-    {
-        UrgencyLevel.Normal => "Normal",
-        UrgencyLevel.Urgent => "Urgent",
-        UrgencyLevel.VeryUrgent => "Very Urgent",
-        UrgencyLevel.Custom => "Custom",
-        _ => urgency.ToString()
-    };
 }

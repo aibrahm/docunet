@@ -6,66 +6,63 @@
 @inject IDocumentService DocumentService
 @inject ICategoryService CategoryService
 @inject ISourceEntityService SourceEntityService
+@inject IDocumentLinkService DocumentLinkService
 @inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
-<PageTitle>Register Document - ECS FileNet</PageTitle>
+<PageTitle>Register Document - DOCUNET</PageTitle>
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="bi bi-file-earmark-plus me-2"></i>Register New Document</h2>
+<div class="py-4">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="page-title">
+            <i class="bi bi-file-earmark-plus me-2"></i>Register New Document
+        </h2>
     </div>
 
     @if (!string.IsNullOrEmpty(_message))
     {
-        <div class="alert @(_isError ? "alert-danger" : "alert-success") alert-dismissible fade show" role="alert">
-            @_message
-            <button type="button" class="btn-close" @onclick="() => _message = string.Empty"></button>
+        <div class="pal-alert @(_isError ? "pal-alert-danger" : "pal-alert-success") mb-4">
+            <span>@_message</span>
+            <button class="pal-alert-dismiss" @onclick="() => _message = string.Empty">
+                <i class="bi bi-x-lg"></i>
+            </button>
         </div>
     }
 
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">Document Details</h5>
+    <div class="pal-card">
+        <div class="pal-card-header">
+            <h5 class="font-medium">Document Details</h5>
         </div>
-        <div class="card-body">
+        <div class="pal-card-body">
             @* Direction Selector *@
-            <div class="mb-4">
-                <label class="form-label fw-bold">Direction</label>
-                <div class="btn-group" role="group">
-                    <input type="radio" class="btn-check" name="direction" id="dirIncoming"
-                           checked="@(_direction == DocumentDirection.Incoming)"
-                           @onchange="() => _direction = DocumentDirection.Incoming" />
-                    <label class="btn btn-outline-primary" for="dirIncoming">
+            <div class="mb-6">
+                <label class="pal-label font-medium">Direction</label>
+                <div class="pal-segmented">
+                    <button class="pal-segmented-btn @(_direction == DocumentDirection.Incoming ? "pal-segmented-btn-active" : "")"
+                            @onclick="() => _direction = DocumentDirection.Incoming">
                         <i class="bi bi-box-arrow-in-down me-1"></i> Incoming
-                    </label>
-
-                    <input type="radio" class="btn-check" name="direction" id="dirOutgoing"
-                           checked="@(_direction == DocumentDirection.Outgoing)"
-                           @onchange="() => _direction = DocumentDirection.Outgoing" />
-                    <label class="btn btn-outline-primary" for="dirOutgoing">
+                    </button>
+                    <button class="pal-segmented-btn @(_direction == DocumentDirection.Outgoing ? "pal-segmented-btn-active" : "")"
+                            @onclick="() => _direction = DocumentDirection.Outgoing">
                         <i class="bi bi-box-arrow-up me-1"></i> Outgoing
-                    </label>
-
-                    <input type="radio" class="btn-check" name="direction" id="dirInternal"
-                           checked="@(_direction == DocumentDirection.Internal)"
-                           @onchange="() => _direction = DocumentDirection.Internal" />
-                    <label class="btn btn-outline-primary" for="dirInternal">
+                    </button>
+                    <button class="pal-segmented-btn @(_direction == DocumentDirection.Internal ? "pal-segmented-btn-active" : "")"
+                            @onclick="() => _direction = DocumentDirection.Internal">
                         <i class="bi bi-arrow-left-right me-1"></i> Internal
-                    </label>
+                    </button>
                 </div>
             </div>
 
             @* Common Fields *@
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label">Subject <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" @bind="_subject" placeholder="Document subject" />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="md:col-span-2 lg:col-span-1">
+                    <label class="pal-label">Subject <span class="text-pal-danger">*</span></label>
+                    <input type="text" class="pal-input" @bind="_subject" placeholder="Document subject" aria-required="true" />
                 </div>
 
-                <div class="col-md-3">
-                    <label class="form-label">Category <span class="text-danger">*</span></label>
-                    <select class="form-select" @bind="_categoryId">
+                <div>
+                    <label class="pal-label">Category <span class="text-pal-danger">*</span></label>
+                    <select class="pal-select" @bind="_categoryId">
                         <option value="0">-- Select Category --</option>
                         @if (_categories != null)
                         {
@@ -77,9 +74,9 @@
                     </select>
                 </div>
 
-                <div class="col-md-3">
-                    <label class="form-label">Confidentiality</label>
-                    <select class="form-select" @bind="_confidentiality">
+                <div>
+                    <label class="pal-label">Confidentiality</label>
+                    <select class="pal-select" @bind="_confidentiality">
                         @foreach (var level in Enum.GetValues<ConfidentialityLevel>())
                         {
                             <option value="@level">@level</option>
@@ -87,9 +84,9 @@
                     </select>
                 </div>
 
-                <div class="col-md-3">
-                    <label class="form-label">Urgency</label>
-                    <select class="form-select" @bind="_urgency">
+                <div>
+                    <label class="pal-label">Urgency</label>
+                    <select class="pal-select" @bind="_urgency">
                         @foreach (var level in Enum.GetValues<UrgencyLevel>())
                         {
                             <option value="@level">@level</option>
@@ -99,9 +96,9 @@
 
                 @if (_urgency == UrgencyLevel.Custom)
                 {
-                    <div class="col-md-3">
-                        <label class="form-label">Custom Days <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control" @bind="_customDays" min="1" placeholder="Number of days" />
+                    <div>
+                        <label class="pal-label">Custom Days <span class="text-pal-danger">*</span></label>
+                        <input type="number" class="pal-input" @bind="_customDays" min="1" placeholder="Number of days" />
                     </div>
                 }
             </div>
@@ -109,12 +106,12 @@
             @* Incoming-specific fields *@
             @if (_direction == DocumentDirection.Incoming)
             {
-                <hr class="my-4" />
-                <h6 class="text-muted mb-3">Incoming Document Details</h6>
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Source Organization</label>
-                        <select class="form-select" @bind="_sourceEntityId">
+                <hr class="my-6 border-pal-border-subtle" />
+                <h6 class="text-pal-text-muted text-sm font-medium mb-3">Incoming Document Details</h6>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="pal-label">Source Organization</label>
+                        <select class="pal-select" @bind="_sourceEntityId">
                             <option value="0">-- None --</option>
                             @if (_sourceEntities != null)
                             {
@@ -125,9 +122,9 @@
                             }
                         </select>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Sender Name</label>
-                        <input type="text" class="form-control" @bind="_senderName" placeholder="Name of sender" />
+                    <div>
+                        <label class="pal-label">Sender Name</label>
+                        <input type="text" class="pal-input" @bind="_senderName" placeholder="Name of sender" />
                     </div>
                 </div>
             }
@@ -135,12 +132,12 @@
             @* Outgoing-specific fields *@
             @if (_direction == DocumentDirection.Outgoing)
             {
-                <hr class="my-4" />
-                <h6 class="text-muted mb-3">Outgoing Document Details</h6>
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Recipient Organization</label>
-                        <select class="form-select" @bind="_recipientOrgId">
+                <hr class="my-6 border-pal-border-subtle" />
+                <h6 class="text-pal-text-muted text-sm font-medium mb-3">Outgoing Document Details</h6>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="pal-label">Recipient Organization</label>
+                        <select class="pal-select" @bind="_recipientOrgId">
                             <option value="0">-- None --</option>
                             @if (_sourceEntities != null)
                             {
@@ -151,62 +148,111 @@
                             }
                         </select>
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Recipient Person Name</label>
-                        <input type="text" class="form-control" @bind="_recipientPersonName" placeholder="Recipient name" />
+                    <div>
+                        <label class="pal-label">Recipient Person Name</label>
+                        <input type="text" class="pal-input" @bind="_recipientPersonName" placeholder="Recipient name" />
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Prepared By Department</label>
-                        <input type="text" class="form-control" @bind="_preparedByDepartment" placeholder="Department" />
+                    <div>
+                        <label class="pal-label">Prepared By Department</label>
+                        <input type="text" class="pal-input" @bind="_preparedByDepartment" placeholder="Department" />
                     </div>
                 </div>
             }
 
-            @* File Upload *@
-            <hr class="my-4" />
-            <h6 class="text-muted mb-3">File Attachment</h6>
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label">
-                        PDF Document
-                        @if (_direction == DocumentDirection.Incoming)
+            @* Response To (optional) *@
+            <hr class="my-6 border-pal-border-subtle" />
+            <h6 class="text-pal-text-muted text-sm font-medium mb-3">
+                <i class="bi bi-reply me-1"></i> Response To
+                <span class="text-xs font-normal text-pal-text-muted">(optional — link this document as a reply)</span>
+            </h6>
+            @if (_responseToDoc != null)
+            {
+                <div class="flex items-center gap-2 mb-2 p-2 rounded bg-pal-bg-surface border border-pal-border-subtle">
+                    <span class="pal-badge @DirectionBadge(_responseToDoc.Direction)">@_responseToDoc.Direction</span>
+                    <code>@_responseToDoc.ReferenceNumber</code>
+                    <span class="text-sm">&mdash; @_responseToDoc.Subject</span>
+                    <button class="pal-btn pal-btn-sm pal-btn-ghost text-pal-text-muted ms-auto" @onclick="ClearResponseTo">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="max-w-xl">
+                    <div class="flex gap-1">
+                        <input type="text" class="pal-input pal-input-sm" placeholder="Search by ref, barcode, or subject..."
+                               @bind="_responseSearchQuery" @bind:event="oninput"
+                               @onkeyup="OnResponseSearchKeyUp" />
+                        <button class="pal-btn pal-btn-sm pal-btn-primary" @onclick="SearchResponseTo">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                    @if (_responseSearchResults != null)
+                    {
+                        @if (_responseSearchResults.Any())
                         {
-                            <span class="text-danger">*</span>
+                            <div class="divide-y divide-pal-border-subtle max-h-[200px] overflow-y-auto mt-1 border border-pal-border-subtle rounded">
+                                @foreach (var result in _responseSearchResults)
+                                {
+                                    <button class="pal-list-item pal-list-item-action w-full text-start text-xs"
+                                            @onclick="() => SelectResponseTo(result)">
+                                        <span class="pal-badge @DirectionBadge(result.Direction) me-1">@result.Direction</span>
+                                        <code>@result.ReferenceNumber</code> &mdash; @result.Subject
+                                    </button>
+                                }
+                            </div>
                         }
-                    </label>
-                    <InputFile class="form-control" accept=".pdf" OnChange="OnFileSelected" />
-                    @if (_direction != DocumentDirection.Incoming)
-                    {
-                        <div class="form-text text-muted">
-                            <i class="bi bi-info-circle me-1"></i>
-                            File can be uploaded after approval.
-                        </div>
-                    }
-                    @if (_selectedFile != null)
-                    {
-                        <div class="mt-2 text-success">
-                            <i class="bi bi-file-earmark-pdf me-1"></i>
-                            @_selectedFile.Name (@FormatFileSize(_selectedFile.Size))
-                        </div>
+                        else
+                        {
+                            <p class="text-pal-text-muted text-xs mt-1">No documents found.</p>
+                        }
                     }
                 </div>
+            }
+
+            @* File Upload *@
+            <hr class="my-6 border-pal-border-subtle" />
+            <h6 class="text-pal-text-muted text-sm font-medium mb-3">File Attachment</h6>
+            <div class="max-w-xl">
+                <label class="pal-label">
+                    PDF Document
+                    @if (_direction == DocumentDirection.Incoming)
+                    {
+                        <span class="text-pal-danger">*</span>
+                    }
+                </label>
+                <InputFile class="pal-input" accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff" OnChange="OnFileSelected" />
+                @if (_direction != DocumentDirection.Incoming)
+                {
+                    <p class="text-pal-text-muted text-xs mt-1">
+                        <i class="bi bi-info-circle me-1"></i>
+                        File can be uploaded after approval.
+                    </p>
+                }
+                @if (_selectedFile != null)
+                {
+                    <p class="mt-2 text-pal-success text-sm">
+                        <i class="bi bi-file-earmark-check me-1"></i>
+                        @_selectedFile.Name — @FormatFileSize(_selectedFile.Size)
+                    </p>
+                }
             </div>
 
             @* Submit *@
-            <div class="mt-4">
-                <button class="btn btn-success btn-lg me-2" @onclick="SubmitDocument" disabled="@_isSubmitting">
+            <div class="mt-6 flex gap-2">
+                <button class="pal-btn pal-btn-success" @onclick="SubmitDocument" disabled="@_isSubmitting">
                     @if (_isSubmitting)
                     {
-                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        <span class="pal-spinner pal-spinner-sm"></span>
                         <span>Registering...</span>
                     }
                     else
                     {
-                        <i class="bi bi-check-lg me-1"></i>
+                        <i class="bi bi-check-lg"></i>
                         <span>Register Document</span>
                     }
                 </button>
-                <a href="/documents" class="btn btn-secondary btn-lg">Cancel</a>
+                <a href="/documents" class="pal-btn pal-btn-secondary">Cancel</a>
             </div>
         </div>
     </div>
@@ -232,6 +278,11 @@
     private string _recipientPersonName = string.Empty;
     private string _preparedByDepartment = string.Empty;
 
+    // Response To
+    private string _responseSearchQuery = string.Empty;
+    private List<DocumentReferenceDto>? _responseSearchResults;
+    private DocumentReferenceDto? _responseToDoc;
+
     // File upload
     private IBrowserFile? _selectedFile;
 
@@ -250,12 +301,46 @@
         _sourceEntities = await SourceEntityService.GetActiveAsync();
     }
 
+    private async Task SearchResponseTo()
+    {
+        if (string.IsNullOrWhiteSpace(_responseSearchQuery)) return;
+        _responseSearchResults = await DocumentLinkService.SearchDocumentsForLinkingAsync(
+            _responseSearchQuery.Trim(), Guid.Empty, 10);
+    }
+
+    private async Task OnResponseSearchKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await SearchResponseTo();
+    }
+
+    private void SelectResponseTo(DocumentReferenceDto doc)
+    {
+        _responseToDoc = doc;
+        _responseSearchResults = null;
+        _responseSearchQuery = string.Empty;
+    }
+
+    private void ClearResponseTo()
+    {
+        _responseToDoc = null;
+        _responseSearchResults = null;
+        _responseSearchQuery = string.Empty;
+    }
+
+    private static readonly string[] AllowedContentTypes = { "application/pdf", "image/jpeg", "image/png", "image/tiff" };
+
     private void OnFileSelected(InputFileChangeEventArgs e)
     {
         var file = e.File;
         if (file.Size > MaxFileSize)
         {
-            SetMessage($"File size exceeds the maximum allowed size of {FormatFileSize(MaxFileSize)}.", true);
+            SetMessage($"File size ({FormatFileSize(file.Size)}) exceeds the maximum allowed size of {FormatFileSize(MaxFileSize)}.", true);
+            _selectedFile = null;
+            return;
+        }
+        if (!AllowedContentTypes.Contains(file.ContentType?.ToLowerInvariant()))
+        {
+            SetMessage($"File type '{file.ContentType}' is not allowed. Accepted types: PDF, JPEG, PNG, TIFF.", true);
             _selectedFile = null;
             return;
         }
@@ -336,6 +421,12 @@
             try
             {
                 await DocumentService.CreateAsync(document, fileStream, fileName, username);
+
+                // Set Response To link after creation (auto-threads into topic)
+                if (_responseToDoc != null)
+                {
+                    await DocumentLinkService.SetResponseToAsync(document.Id, _responseToDoc.DocumentId, username);
+                }
             }
             finally
             {
@@ -343,7 +434,7 @@
                     await fileStream.DisposeAsync();
             }
 
-            Navigation.NavigateTo("/documents");
+            Navigation.NavigateTo($"/documents/{document.Id}");
         }
         catch (Exception ex)
         {

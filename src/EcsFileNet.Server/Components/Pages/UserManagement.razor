@@ -7,70 +7,70 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject RoleManager<IdentityRole> RoleManager
 
-<PageTitle>User Management - ECS FileNet</PageTitle>
+<PageTitle>User Management - DOCUNET</PageTitle>
 
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>User Management</h2>
-        <button class="btn btn-primary" @onclick="ShowAddForm">
-            <i class="bi bi-person-plus me-1"></i> Add User
+<div class="py-4">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="page-title">User Management</h2>
+        <button class="pal-btn pal-btn-primary" @onclick="ShowAddForm">
+            <i class="bi bi-person-plus"></i> Add User
         </button>
     </div>
 
     @if (!string.IsNullOrEmpty(_message))
     {
-        <div class="alert @(_isError ? "alert-danger" : "alert-success") alert-dismissible fade show" role="alert">
-            @_message
-            <button type="button" class="btn-close" @onclick="() => _message = string.Empty"></button>
+        <div class="pal-alert @(_isError ? "pal-alert-danger" : "pal-alert-success pal-alert-autodismiss") mb-4">
+            <span>@_message</span>
+            <button class="pal-alert-dismiss" @onclick="() => _message = string.Empty">
+                <i class="bi bi-x-lg"></i>
+            </button>
         </div>
     }
 
     @* Add / Edit Form *@
     @if (_showForm)
     {
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">@(_editingUserId == null ? "Add New User" : "Edit User")</h5>
+        <div class="pal-card mb-4">
+            <div class="pal-card-header">
+                <h5 class="font-medium">@(_editingUserId == null ? "Add New User" : "Edit User")</h5>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-3">
-                        <label class="form-label">Username</label>
-                        <input type="text" class="form-control" @bind="_formUsername"
+            <div class="pal-card-body">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                        <label class="pal-label">Username</label>
+                        <input type="text" class="pal-input" @bind="_formUsername"
                                disabled="@(_editingUserId != null)" />
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Display Name</label>
-                        <input type="text" class="form-control" @bind="_formDisplayName" />
+                    <div>
+                        <label class="pal-label">Display Name</label>
+                        <input type="text" class="pal-input" @bind="_formDisplayName" />
                     </div>
                     @if (_editingUserId == null)
                     {
-                        <div class="col-md-3">
-                            <label class="form-label">Password</label>
-                            <input type="password" class="form-control" @bind="_formPassword" />
+                        <div>
+                            <label class="pal-label">Password</label>
+                            <input type="password" class="pal-input" @bind="_formPassword" />
                         </div>
                     }
-                    <div class="col-md-3">
-                        <label class="form-label">Roles</label>
-                        <div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="roleAdmin"
-                                       @bind="_formRoleAdmin" />
-                                <label class="form-check-label" for="roleAdmin">Admin</label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" id="roleClerk"
-                                       @bind="_formRoleClerk" />
-                                <label class="form-check-label" for="roleClerk">Clerk</label>
-                            </div>
+                    <div>
+                        <label class="pal-label">Roles</label>
+                        <div class="flex gap-4 mt-1">
+                            <label class="inline-flex items-center gap-1.5 text-sm">
+                                <input type="checkbox" class="pal-checkbox" @bind="_formRoleAdmin" />
+                                Admin
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 text-sm">
+                                <input type="checkbox" class="pal-checkbox" @bind="_formRoleClerk" />
+                                Clerk
+                            </label>
                         </div>
                     </div>
                 </div>
-                <div class="mt-3">
-                    <button class="btn btn-success me-2" @onclick="SaveUser">
-                        <i class="bi bi-check-lg me-1"></i> Save
+                <div class="mt-4 flex gap-2">
+                    <button class="pal-btn pal-btn-success" @onclick="SaveUser">
+                        <i class="bi bi-check-lg"></i> Save
                     </button>
-                    <button class="btn btn-secondary" @onclick="CancelForm">Cancel</button>
+                    <button class="pal-btn pal-btn-secondary" @onclick="CancelForm">Cancel</button>
                 </div>
             </div>
         </div>
@@ -79,82 +79,87 @@
     @* Reset Password Form *@
     @if (_showResetPassword)
     {
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Reset Password for @_resetUsername</h5>
+        <div class="pal-card mb-4">
+            <div class="pal-card-header">
+                <h5 class="font-medium">Reset Password for @_resetUsername</h5>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">New Password</label>
-                        <input type="password" class="form-control" @bind="_resetNewPassword" />
-                    </div>
+            <div class="pal-card-body">
+                <div class="max-w-sm">
+                    <label class="pal-label">New Password</label>
+                    <input type="password" class="pal-input" @bind="_resetNewPassword" />
                 </div>
-                <div class="mt-3">
-                    <button class="btn btn-warning me-2" @onclick="ResetPassword">
-                        <i class="bi bi-key me-1"></i> Reset
+                <div class="mt-4 flex gap-2">
+                    <button class="pal-btn pal-btn-warning" @onclick="ResetPassword">
+                        <i class="bi bi-key"></i> Reset
                     </button>
-                    <button class="btn btn-secondary" @onclick="() => _showResetPassword = false">Cancel</button>
+                    <button class="pal-btn pal-btn-secondary" @onclick="() => _showResetPassword = false">Cancel</button>
                 </div>
             </div>
         </div>
     }
 
     @* Users Table *@
-    <div class="card">
-        <div class="card-body p-0">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Username</th>
-                        <th>Display Name</th>
-                        <th>Roles</th>
-                        <th>Active</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (_users == null)
+    <div class="pal-card overflow-hidden">
+        <table class="pal-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Display Name</th>
+                    <th>Roles</th>
+                    <th>Active</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (_users == null)
+                {
+                    <tr><td colspan="5" class="text-center py-4 text-pal-text-muted">Loading...</td></tr>
+                }
+                else if (!_users.Any())
+                {
+                    <tr><td colspan="5" class="text-center py-4 text-pal-text-muted">No users found.</td></tr>
+                }
+                else
+                {
+                    @foreach (var u in _users)
                     {
-                        <tr><td colspan="5" class="text-center py-3">Loading...</td></tr>
-                    }
-                    else if (!_users.Any())
-                    {
-                        <tr><td colspan="5" class="text-center py-3">No users found.</td></tr>
-                    }
-                    else
-                    {
-                        @foreach (var u in _users)
-                        {
-                            <tr>
-                                <td>@u.UserName</td>
-                                <td>@u.DisplayName</td>
-                                <td>
-                                    @foreach (var role in u.Roles)
-                                    {
-                                        <span class="badge bg-primary me-1">@role</span>
-                                    }
-                                </td>
-                                <td>
-                                    <div class="form-check form-switch">
-                                        <input class="form-check-input" type="checkbox" checked="@u.IsActive"
-                                               @onchange="() => ToggleActive(u)" />
-                                    </div>
-                                </td>
-                                <td>
-                                    <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => EditUser(u)">
-                                        <i class="bi bi-pencil"></i> Edit
+                        <tr>
+                            <td class="font-medium">@u.UserName</td>
+                            <td class="text-pal-text-secondary">@u.DisplayName</td>
+                            <td>
+                                @foreach (var role in u.Roles)
+                                {
+                                    <span class="pal-badge pal-badge-primary me-1">@role</span>
+                                }
+                            </td>
+                            <td>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" class="sr-only peer" checked="@u.IsActive"
+                                           @onchange="() => ToggleActive(u)" />
+                                    <div class="w-9 h-5 bg-pal-bg-active rounded-full peer
+                                                peer-checked:bg-pal-success
+                                                after:content-[''] after:absolute after:top-0.5 after:start-[2px]
+                                                after:bg-white after:rounded-full after:h-4 after:w-4
+                                                after:transition-all peer-checked:after:translate-x-full"></div>
+                                </label>
+                            </td>
+                            <td>
+                                <div class="flex gap-1">
+                                    <button class="pal-btn pal-btn-sm pal-btn-ghost" @onclick="() => EditUser(u)"
+                                            aria-label="Edit @u.UserName">
+                                        <i class="bi bi-pencil"></i>
                                     </button>
-                                    <button class="btn btn-sm btn-outline-warning" @onclick="() => ShowResetPassword(u)">
-                                        <i class="bi bi-key"></i> Reset Password
+                                    <button class="pal-btn pal-btn-sm pal-btn-ghost text-pal-warning" @onclick="() => ShowResetPassword(u)"
+                                            aria-label="Reset password for @u.UserName">
+                                        <i class="bi bi-key"></i>
                                     </button>
-                                </td>
-                            </tr>
-                        }
+                                </div>
+                            </td>
+                        </tr>
                     }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
 
