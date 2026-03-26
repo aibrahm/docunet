@@ -19,11 +19,9 @@ export async function initPdfViewer(containerId, pdfUrl, scale) {
 
     // Show loading spinner
     container.innerHTML = `
-        <div class="pdf-loading text-center py-5">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading PDF...</span>
-            </div>
-            <p class="mt-2 text-muted">Loading document...</p>
+        <div class="text-center py-12">
+            <span class="pal-spinner text-white"></span>
+            <p class="mt-3 text-neutral-300 text-sm">Loading document...</p>
         </div>`;
 
     try {
@@ -71,10 +69,10 @@ export async function initPdfViewer(containerId, pdfUrl, scale) {
     } catch (err) {
         console.error('PDF viewer error:', err);
         container.innerHTML = `
-            <div class="text-center py-5 text-danger">
-                <i class="bi bi-exclamation-triangle display-4"></i>
+            <div class="text-center py-5 text-pal-danger">
+                <i class="bi bi-exclamation-triangle text-3xl"></i>
                 <p class="mt-2">Failed to load PDF document.</p>
-                <small class="text-muted">${err.message || 'Unknown error'}</small>
+                <small class="text-pal-text-muted">${err.message || 'Unknown error'}</small>
             </div>`;
         return { pageCount: 0, error: err.message || 'Unknown error' };
     }
@@ -105,154 +103,57 @@ export function getPageCount() {
     return pdfDoc ? pdfDoc.numPages : 0;
 }
 
-// ── Barcode Drag-to-Place Overlay ─────────────────────────────────────
-
-let barcodeOverlay = null;
-let barcodeState = null;
+// ── Page 1 Thumbnail Preview ──────────────────────────────────────────
 
 /**
- * Enable barcode stamp mode: shows a draggable barcode image overlay on page 1.
- * @param {string} containerId - DOM id of the pdf container
- * @param {string} barcodeImageUrl - URL to the barcode PNG image
+ * Render page 1 of a PDF as a thumbnail into a container.
+ * @param {string} containerId - DOM id of the thumbnail container
+ * @param {string} pdfUrl - URL to fetch the PDF from
+ * @param {number} maxWidth - Max width of the thumbnail in pixels
+ * @returns {Promise<{pageCount: number, error: string|null}>}
  */
-export function enableBarcodeStamp(containerId, barcodeImageUrl) {
-    disableBarcodeStamp();
-
+export async function renderThumbnail(containerId, pdfUrl, maxWidth) {
     const container = document.getElementById(containerId);
-    if (!container || renderedCanvases.length === 0) return;
+    if (!container) return { pageCount: 0, error: 'Container not found' };
 
-    const canvas = renderedCanvases[0];
-    const pageDiv = canvas.parentElement;
+    container.innerHTML = `
+        <div class="flex items-center justify-center py-8">
+            <span class="pal-spinner text-pal-accent"></span>
+        </div>`;
 
-    // Make page div the positioning context
-    pageDiv.style.position = 'relative';
+    try {
+        const pdfjsLib = await import('/lib/pdfjs/pdf.min.mjs');
+        pdfjsLib.GlobalWorkerOptions.workerSrc = '/lib/pdfjs/pdf.worker.min.mjs';
 
-    // Default barcode size: ~25% of page width, proportional height (~8%)
-    const defaultWidthPct = 0.25;
-    const defaultHeightPct = 0.08;
-    const defaultXPct = 0.70;
-    const defaultYPct = 0.03;
+        const doc = await pdfjsLib.getDocument(pdfUrl).promise;
+        const numPages = doc.numPages;
+        const page = await doc.getPage(1);
+        const unscaledViewport = page.getViewport({ scale: 1 });
+        const thumbScale = (maxWidth || 500) / unscaledViewport.width;
+        const viewport = page.getViewport({ scale: thumbScale });
 
-    // Create overlay image
-    const overlay = document.createElement('img');
-    overlay.src = barcodeImageUrl;
-    overlay.draggable = false;
-    overlay.style.cssText = `
-        position: absolute;
-        cursor: grab;
-        border: 2px dashed #0d6efd;
-        background: rgba(255,255,255,0.85);
-        z-index: 10;
-        user-select: none;
-        -webkit-user-select: none;
-    `;
+        container.innerHTML = '';
 
-    // Set initial position and size based on canvas dimensions
-    const setOverlayPosition = (xPct, yPct, wPct, hPct) => {
-        overlay.style.left = (xPct * canvas.offsetWidth) + 'px';
-        overlay.style.top = (yPct * canvas.offsetHeight) + 'px';
-        overlay.style.width = (wPct * canvas.offsetWidth) + 'px';
-        overlay.style.height = (hPct * canvas.offsetHeight) + 'px';
-    };
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.style.display = 'block';
+        canvas.style.width = '100%';
+        canvas.style.height = 'auto';
 
-    setOverlayPosition(defaultXPct, defaultYPct, defaultWidthPct, defaultHeightPct);
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
 
-    // Drag state
-    let isDragging = false;
-    let dragOffsetX = 0;
-    let dragOffsetY = 0;
-
-    const startDrag = (clientX, clientY) => {
-        isDragging = true;
-        const rect = overlay.getBoundingClientRect();
-        dragOffsetX = clientX - rect.left;
-        dragOffsetY = clientY - rect.top;
-        overlay.style.cursor = 'grabbing';
-    };
-
-    const doDrag = (clientX, clientY) => {
-        if (!isDragging) return;
-        const canvasRect = canvas.getBoundingClientRect();
-        let newLeft = clientX - canvasRect.left - dragOffsetX;
-        let newTop = clientY - canvasRect.top - dragOffsetY;
-
-        // Constrain to canvas boundaries
-        const overlayW = overlay.offsetWidth;
-        const overlayH = overlay.offsetHeight;
-        newLeft = Math.max(0, Math.min(newLeft, canvas.offsetWidth - overlayW));
-        newTop = Math.max(0, Math.min(newTop, canvas.offsetHeight - overlayH));
-
-        overlay.style.left = newLeft + 'px';
-        overlay.style.top = newTop + 'px';
-    };
-
-    const endDrag = () => {
-        isDragging = false;
-        overlay.style.cursor = 'grab';
-    };
-
-    // Mouse events
-    overlay.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        startDrag(e.clientX, e.clientY);
-    });
-
-    document.addEventListener('mousemove', (e) => doDrag(e.clientX, e.clientY));
-    document.addEventListener('mouseup', endDrag);
-
-    // Touch events
-    overlay.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        const touch = e.touches[0];
-        startDrag(touch.clientX, touch.clientY);
-    }, { passive: false });
-
-    document.addEventListener('touchmove', (e) => {
-        if (isDragging) {
-            e.preventDefault();
-            const touch = e.touches[0];
-            doDrag(touch.clientX, touch.clientY);
-        }
-    }, { passive: false });
-
-    document.addEventListener('touchend', endDrag);
-
-    pageDiv.appendChild(overlay);
-    barcodeOverlay = overlay;
-    barcodeState = {
-        canvas,
-        pageDiv,
-        mouseMoveHandler: (e) => doDrag(e.clientX, e.clientY),
-        mouseUpHandler: endDrag,
-        touchMoveHandler: (e) => {
-            if (isDragging) {
-                e.preventDefault();
-                doDrag(e.touches[0].clientX, e.touches[0].clientY);
-            }
-        },
-        touchEndHandler: endDrag
-    };
-
-    // Scroll to page 1 so user can see the overlay
-    pageDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-/**
- * Get the current barcode overlay position as percentages of page 1 dimensions.
- * @returns {{ xPercent: number, yPercent: number, widthPercent: number, heightPercent: number } | null}
- */
-export function getBarcodePosition() {
-    if (!barcodeOverlay || !barcodeState) return null;
-
-    const canvas = barcodeState.canvas;
-    const overlay = barcodeOverlay;
-
-    return {
-        xPercent: overlay.offsetLeft / canvas.offsetWidth,
-        yPercent: overlay.offsetTop / canvas.offsetHeight,
-        widthPercent: overlay.offsetWidth / canvas.offsetWidth,
-        heightPercent: overlay.offsetHeight / canvas.offsetHeight
-    };
+        container.appendChild(canvas);
+        await doc.destroy();
+        return { pageCount: numPages, error: null };
+    } catch (err) {
+        container.innerHTML = `
+            <div class="text-center py-4 text-pal-text-muted text-xs">
+                <i class="bi bi-file-earmark-x text-lg"></i>
+                <p class="mt-1">Preview unavailable</p>
+            </div>`;
+        return { pageCount: 0, error: err.message };
+    }
 }
 
 // ── Print Page 1 ──────────────────────────────────────────────────────
@@ -273,21 +174,146 @@ export function printPage1(url) {
     }
 }
 
+// ── Barcode Stamp Drag ───────────────────────────────────────────────
+
+let stampOverlay = null;
+let stampCleanup = null;
+
 /**
- * Remove the barcode overlay and clean up event listeners.
+ * Shows a draggable + resizable barcode label overlay on page 1.
+ * Default: 25% page width, top-right. Resizable 10%-50% of page width.
  */
-export function disableBarcodeStamp() {
-    if (barcodeOverlay && barcodeOverlay.parentElement) {
-        barcodeOverlay.parentElement.removeChild(barcodeOverlay);
-    }
+export function showStampOverlay(containerId, labelImageUrl) {
+    hideStampOverlay();
 
-    if (barcodeState) {
-        document.removeEventListener('mousemove', barcodeState.mouseMoveHandler);
-        document.removeEventListener('mouseup', barcodeState.mouseUpHandler);
-        document.removeEventListener('touchmove', barcodeState.touchMoveHandler);
-        document.removeEventListener('touchend', barcodeState.touchEndHandler);
-    }
+    const container = document.getElementById(containerId);
+    if (!container || renderedCanvases.length === 0) return;
 
-    barcodeOverlay = null;
-    barcodeState = null;
+    const canvas = renderedCanvases[0];
+    const pageDiv = canvas.parentElement;
+    pageDiv.style.position = 'relative';
+
+    const aspect = 3; // 3:1 width:height
+    const minWPct = 0.10, maxWPct = 0.50;
+    let wPct = 0.25;
+    let w = wPct * canvas.offsetWidth;
+    let h = w / aspect;
+    let xPos = canvas.offsetWidth - w - canvas.offsetWidth * 0.03;
+    let yPos = canvas.offsetHeight * 0.03;
+
+    // Wrapper for overlay + resize handle
+    const wrapper = document.createElement('div');
+    wrapper.style.cssText = `
+        position: absolute;
+        left: ${xPos}px; top: ${yPos}px;
+        width: ${w}px; height: ${h}px;
+        border: 2px solid #1E3A5F;
+        background: rgba(255,255,255,0.95);
+        z-index: 10;
+        user-select: none; -webkit-user-select: none;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        cursor: grab;
+    `;
+
+    const img = document.createElement('img');
+    img.src = labelImageUrl;
+    img.draggable = false;
+    img.style.cssText = 'width:100%;height:100%;pointer-events:none;display:block;';
+    wrapper.appendChild(img);
+
+    // Resize handle (bottom-right corner)
+    const handle = document.createElement('div');
+    handle.style.cssText = `
+        position:absolute; bottom:-4px; right:-4px;
+        width:12px; height:12px;
+        background:#1E3A5F; cursor:nwse-resize;
+        border:1px solid white; z-index:11;
+    `;
+    wrapper.appendChild(handle);
+
+    // Drag logic
+    let dragging = false, resizing = false, offX = 0, offY = 0;
+
+    const onDown = (cx, cy) => {
+        dragging = true;
+        const r = wrapper.getBoundingClientRect();
+        offX = cx - r.left;
+        offY = cy - r.top;
+        wrapper.style.cursor = 'grabbing';
+    };
+    const onMove = (cx, cy) => {
+        if (resizing) {
+            const cr = canvas.getBoundingClientRect();
+            let newW = cx - cr.left - parseFloat(wrapper.style.left);
+            newW = Math.max(minWPct * canvas.offsetWidth, Math.min(newW, maxWPct * canvas.offsetWidth));
+            let newH = newW / aspect;
+            wrapper.style.width = newW + 'px';
+            wrapper.style.height = newH + 'px';
+            return;
+        }
+        if (!dragging) return;
+        const cr = canvas.getBoundingClientRect();
+        let x = cx - cr.left - offX;
+        let y = cy - cr.top - offY;
+        x = Math.max(0, Math.min(x, canvas.offsetWidth - wrapper.offsetWidth));
+        y = Math.max(0, Math.min(y, canvas.offsetHeight - wrapper.offsetHeight));
+        wrapper.style.left = x + 'px';
+        wrapper.style.top = y + 'px';
+    };
+    const onUp = () => { dragging = false; resizing = false; wrapper.style.cursor = 'grab'; };
+
+    // Resize handle events
+    handle.addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation(); resizing = true; });
+    handle.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); resizing = true; }, { passive: false });
+
+    const mm = (e) => onMove(e.clientX, e.clientY);
+    const mu = onUp;
+    const tm = (e) => { if (dragging || resizing) { e.preventDefault(); onMove(e.touches[0].clientX, e.touches[0].clientY); } };
+
+    wrapper.addEventListener('mousedown', (e) => { if (e.target !== handle) { e.preventDefault(); onDown(e.clientX, e.clientY); } });
+    wrapper.addEventListener('touchstart', (e) => { if (e.target !== handle) { e.preventDefault(); onDown(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+    document.addEventListener('mousemove', mm);
+    document.addEventListener('mouseup', mu);
+    document.addEventListener('touchmove', tm, { passive: false });
+    document.addEventListener('touchend', mu);
+
+    pageDiv.appendChild(wrapper);
+    stampOverlay = wrapper;
+    stampCleanup = () => {
+        document.removeEventListener('mousemove', mm);
+        document.removeEventListener('mouseup', mu);
+        document.removeEventListener('touchmove', tm);
+        document.removeEventListener('touchend', mu);
+    };
+
+    // Scroll to page 1
+    pageDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/**
+ * Returns the current overlay position as percentages of the canvas.
+ */
+export function getStampPosition() {
+    if (!stampOverlay || renderedCanvases.length === 0) return null;
+    const canvas = renderedCanvases[0];
+    return {
+        xPercent: parseFloat(stampOverlay.style.left) / canvas.offsetWidth,
+        yPercent: parseFloat(stampOverlay.style.top) / canvas.offsetHeight,
+        widthPercent: stampOverlay.offsetWidth / canvas.offsetWidth,
+        heightPercent: stampOverlay.offsetHeight / canvas.offsetHeight
+    };
+}
+
+/**
+ * Removes the stamp overlay.
+ */
+export function hideStampOverlay() {
+    if (stampOverlay) {
+        stampOverlay.remove();
+        stampOverlay = null;
+    }
+    if (stampCleanup) {
+        stampCleanup();
+        stampCleanup = null;
+    }
 }
