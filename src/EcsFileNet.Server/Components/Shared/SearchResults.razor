@@ -1,0 +1,51 @@
+@* Inline document search — used by DocumentLinksCard *@
+@using EcsFileNet.Shared.DTOs
+
+<div class="mb-2" role="listbox">
+    <div class="flex gap-1 mb-1">
+        <input type="text" class="pal-input pal-input-sm" placeholder="Search by ref, barcode, subject..."
+               value="@Query" @oninput="e => OnQueryChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)"
+               @onkeyup="OnKeyUp" aria-label="Search documents" />
+        <button class="pal-btn pal-btn-sm pal-btn-primary" @onclick="OnSearch">
+            <i class="bi bi-search"></i>
+        </button>
+        <button class="pal-btn pal-btn-sm pal-btn-secondary" @onclick="OnCancel">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    @if (Results != null)
+    {
+        @if (Results.Any())
+        {
+            <div class="divide-y divide-pal-border-subtle max-h-[200px] overflow-y-auto">
+                @foreach (var result in Results)
+                {
+                    <button class="pal-list-item pal-list-item-action w-full text-start text-xs"
+                            role="option"
+                            @onclick="() => OnSelect.InvokeAsync(result.DocumentId)">
+                        <code>@result.ReferenceNumber</code> &mdash; @result.Subject
+                        <span class="pal-badge pal-badge-secondary ms-1">@result.Direction</span>
+                    </button>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-pal-text-muted text-xs">No documents found.</p>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public string Query { get; set; } = string.Empty;
+    [Parameter] public List<DocumentReferenceDto>? Results { get; set; }
+    [Parameter] public EventCallback<string> OnQueryChanged { get; set; }
+    [Parameter] public EventCallback OnSearch { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public EventCallback<Guid> OnSelect { get; set; }
+
+    private async Task OnKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await OnSearch.InvokeAsync();
+    }
+}

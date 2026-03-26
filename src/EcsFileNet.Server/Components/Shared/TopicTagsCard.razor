@@ -1,0 +1,129 @@
+@* Topic tags — de-carded, lightweight section *@
+@inject ITopicService TopicService
+
+<div>
+    <div class="flex justify-between items-center mb-2">
+        <span class="text-xs font-medium text-pal-text-muted uppercase tracking-wide">
+            <i class="bi bi-tags me-1"></i> Topics
+        </span>
+        @if (!_showSearch)
+        {
+            <button class="pal-btn pal-btn-sm pal-btn-ghost" @onclick="() => _showSearch = true" aria-label="Add topic">
+                <i class="bi bi-plus-lg"></i>
+            </button>
+        }
+    </div>
+
+    @* Primary Topic *@
+    @if (PrimaryTopic != null)
+    {
+        <div class="mb-2">
+            <span class="pal-badge pal-badge-primary me-1">
+                <i class="bi bi-star-fill me-1"></i> Primary
+            </span>
+            <a href="/topics" class="text-pal-accent no-underline hover:underline text-xs">@PrimaryTopic.Name</a>
+        </div>
+    }
+
+    @* Additional Topic Tags *@
+    @if (DocumentTopics.Any())
+    {
+        <div class="flex flex-wrap gap-1 mb-2">
+            @foreach (var topic in DocumentTopics.Where(t => t.Id != PrimaryTopicId))
+            {
+                <span class="pal-badge pal-badge-secondary flex items-center gap-1 h-auto whitespace-normal text-start">
+                    @topic.Name
+                    <button class="opacity-60 hover:opacity-100 cursor-pointer text-xs"
+                            @onclick="() => RemoveTag(topic.Id)" aria-label="Remove @topic.Name">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </span>
+            }
+        </div>
+    }
+    else if (PrimaryTopic == null)
+    {
+        <p class="text-pal-text-muted text-xs">No topics assigned.</p>
+    }
+
+    @* Topic Search *@
+    @if (_showSearch)
+    {
+        <div class="mt-2 border-t border-pal-border-subtle pt-2">
+            <div class="flex gap-1 mb-2">
+                <input type="text" class="pal-input pal-input-sm" placeholder="Search topics..."
+                       @bind="_query" @bind:event="oninput" @onkeyup="OnKeyUp" aria-label="Search topics" />
+                <button class="pal-btn pal-btn-sm pal-btn-primary" @onclick="Search">
+                    <i class="bi bi-search"></i>
+                </button>
+                <button class="pal-btn pal-btn-sm pal-btn-secondary" @onclick="CloseSearch">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            @if (_results != null)
+            {
+                @if (_results.Any())
+                {
+                    <div class="divide-y divide-pal-border-subtle">
+                        @foreach (var topic in _results)
+                        {
+                            <button class="pal-list-item pal-list-item-action w-full text-start text-xs"
+                                    @onclick="() => AddTag(topic.Id)">
+                                <i class="bi bi-tag me-1"></i> @topic.Name
+                            </button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-pal-text-muted text-xs">No topics found.</p>
+                }
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid DocumentId { get; set; }
+    [Parameter] public int? PrimaryTopicId { get; set; }
+    [Parameter] public Topic? PrimaryTopic { get; set; }
+    [Parameter, EditorRequired] public List<Topic> DocumentTopics { get; set; } = [];
+    [Parameter] public EventCallback OnTopicsChanged { get; set; }
+
+    private bool _showSearch;
+    private string _query = string.Empty;
+    private List<Topic>? _results;
+
+    private async Task Search()
+    {
+        if (string.IsNullOrWhiteSpace(_query)) return;
+        var (items, _) = await TopicService.GetListAsync(1, 10, _query);
+        _results = items;
+    }
+
+    private async Task OnKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") await Search();
+    }
+
+    private async Task AddTag(int topicId)
+    {
+        await TopicService.TagDocumentAsync(DocumentId, topicId);
+        CloseSearch();
+        await OnTopicsChanged.InvokeAsync();
+    }
+
+    private async Task RemoveTag(int topicId)
+    {
+        if (PrimaryTopicId == topicId) return;
+        await TopicService.UntagDocumentAsync(DocumentId, topicId);
+        await OnTopicsChanged.InvokeAsync();
+    }
+
+    private void CloseSearch()
+    {
+        _showSearch = false;
+        _query = string.Empty;
+        _results = null;
+    }
+}

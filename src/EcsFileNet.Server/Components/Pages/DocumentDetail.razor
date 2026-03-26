@@ -17,766 +17,246 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using EcsFileNet.Shared.DTOs
 
-<PageTitle>@(_document?.Subject ?? "Document") - ECS FileNet</PageTitle>
+<PageTitle>@(_document?.Subject ?? "Document") - DOCUNET</PageTitle>
 
-<div class="container-fluid py-4">
-    @* Back Button *@
-    <button class="btn btn-outline-secondary btn-sm mb-3" @onclick="GoBack">
-        <i class="bi bi-arrow-left me-1"></i> Back to Documents
-    </button>
+<div class="py-3">
+    <div class="flex items-center gap-3 mb-3">
+        <button class="pal-btn pal-btn-sm pal-btn-ghost" @onclick="GoBack">
+            <i class="bi bi-arrow-left"></i> Documents
+        </button>
+        @if (_document != null)
+        {
+            <span class="text-pal-text-muted text-xs">/</span>
+            <span class="text-sm text-pal-text-secondary truncate">@_document.ReferenceNumber</span>
+        }
+    </div>
 
     @if (_loading)
     {
-        <div class="text-center py-5">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <p class="mt-2 text-muted">Loading document...</p>
+        <div class="text-center py-12">
+            <span class="pal-spinner text-pal-accent"></span>
+            <p class="mt-3 text-pal-text-muted text-sm">Loading document...</p>
         </div>
     }
     else if (_document == null)
     {
-        <div class="text-center py-5">
-            <i class="bi bi-exclamation-triangle display-4 text-warning"></i>
-            <h4 class="mt-3">Document not found</h4>
-            <p class="text-muted">The document you are looking for does not exist or has been removed.</p>
-            <button class="btn btn-primary" @onclick="GoBack">
-                <i class="bi bi-arrow-left me-1"></i> Back to Documents
+        <div class="text-center py-12">
+            <i class="bi bi-exclamation-triangle text-3xl text-pal-warning"></i>
+            <h4 class="mt-4 font-medium text-pal-text-primary">Document not found</h4>
+            <p class="text-pal-text-muted mt-1">The document you are looking for does not exist or has been removed.</p>
+            <button class="pal-btn pal-btn-primary mt-3" @onclick="GoBack">
+                <i class="bi bi-arrow-left"></i> Back to Documents
             </button>
         </div>
     }
     else
     {
-        <div class="row">
-            @* Left Column - Metadata *@
-            <div class="col-lg-8">
-                @* Header Card *@
-                <div class="card mb-3">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h4 class="card-title mb-0">@_document.Subject</h4>
-                            <div class="d-flex gap-1">
-                                <span class="badge @GetDirectionBadgeClass(_document.Direction)">@_document.Direction</span>
-                                <span class="badge @GetStatusBadgeClass(_document.Status)">@_document.Status</span>
-                            </div>
-                        </div>
-                        <p class="text-muted mb-1">
-                            <i class="bi bi-hash me-1"></i> Reference: <code>@_document.ReferenceNumber</code>
-                        </p>
-                        <p class="text-muted mb-0">
-                            <i class="bi bi-upc-scan me-1"></i> Barcode: <code>@_document.Barcode</code>
-                        </p>
-                    </div>
-                </div>
-
-                @* Details Card *@
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h5 class="mb-0">Details</h5>
-                    </div>
-                    <div class="card-body">
-                        <dl class="row mb-0">
-                            <dt class="col-sm-4">Reference Number</dt>
-                            <dd class="col-sm-8"><code>@_document.ReferenceNumber</code></dd>
-
-                            <dt class="col-sm-4">Barcode</dt>
-                            <dd class="col-sm-8"><code>@_document.Barcode</code></dd>
-
-                            <dt class="col-sm-4">Direction</dt>
-                            <dd class="col-sm-8">
-                                <span class="badge @GetDirectionBadgeClass(_document.Direction)">@_document.Direction</span>
-                            </dd>
-
-                            <dt class="col-sm-4">Status</dt>
-                            <dd class="col-sm-8">
-                                <span class="badge @GetStatusBadgeClass(_document.Status)">@_document.Status</span>
-                            </dd>
-
-                            <dt class="col-sm-4">Category</dt>
-                            <dd class="col-sm-8">@(_document.Category?.Name ?? "-")</dd>
-
-                            <dt class="col-sm-4">Urgency</dt>
-                            <dd class="col-sm-8">
-                                <span class="badge @GetUrgencyBadgeClass(_document.Urgency)">@FormatUrgency(_document.Urgency)</span>
-                                @if (_document.Deadline.HasValue)
-                                {
-                                    <span class="ms-2 text-muted small">
-                                        Deadline: @_document.Deadline.Value.ToString("yyyy-MM-dd")
-                                    </span>
-                                }
-                            </dd>
-
-                            <dt class="col-sm-4">Confidentiality</dt>
-                            <dd class="col-sm-8">@_document.Confidentiality</dd>
-
-                            <dt class="col-sm-4">Received Date</dt>
-                            <dd class="col-sm-8">@_document.ReceivedDate.ToString("yyyy-MM-dd")</dd>
-
-                            <dt class="col-sm-4">Created By</dt>
-                            <dd class="col-sm-8">@_document.CreatedBy &mdash; @_document.CreatedAt.ToString("yyyy-MM-dd HH:mm")</dd>
-
-                            @if (_document.UpdatedAt.HasValue)
-                            {
-                                <dt class="col-sm-4">Updated By</dt>
-                                <dd class="col-sm-8">@(_document.UpdatedBy ?? "-") &mdash; @_document.UpdatedAt.Value.ToString("yyyy-MM-dd HH:mm")</dd>
-                            }
-                        </dl>
-                    </div>
-                </div>
-
-                @* Direction-specific Details Card *@
-                @if (_document.Direction == DocumentDirection.Incoming)
-                {
-                    <div class="card mb-3">
-                        <div class="card-header">
-                            <h5 class="mb-0">Incoming Details</h5>
-                        </div>
-                        <div class="card-body">
-                            <dl class="row mb-0">
-                                <dt class="col-sm-4">Source Organization</dt>
-                                <dd class="col-sm-8">@(_document.SourceEntity?.Name ?? "-")</dd>
-
-                                <dt class="col-sm-4">Sender Name</dt>
-                                <dd class="col-sm-8">@(_document.SenderName ?? "-")</dd>
-                            </dl>
-                        </div>
-                    </div>
-                }
-                else if (_document.Direction == DocumentDirection.Outgoing)
-                {
-                    <div class="card mb-3">
-                        <div class="card-header">
-                            <h5 class="mb-0">Outgoing Details</h5>
-                        </div>
-                        <div class="card-body">
-                            <dl class="row mb-0">
-                                <dt class="col-sm-4">Recipient Organization</dt>
-                                <dd class="col-sm-8">@(_document.RecipientOrg?.Name ?? "-")</dd>
-
-                                <dt class="col-sm-4">Recipient Person</dt>
-                                <dd class="col-sm-8">@(_document.RecipientPersonName ?? "-")</dd>
-
-                                <dt class="col-sm-4">Prepared By Department</dt>
-                                <dd class="col-sm-8">@(_document.PreparedByDepartment ?? "-")</dd>
-                            </dl>
-                        </div>
-                    </div>
-                }
-
-                @* Document Actions Toolbar *@
-                @if (_document.Versions.Any())
-                {
-                    <div class="card mb-3">
-                        <div class="card-body py-2">
-                            <div class="d-flex flex-wrap align-items-center gap-2">
-                                <span class="text-muted small me-1"><i class="bi bi-tools me-1"></i> Actions:</span>
-
-                                @* 1. Download *@
-                                <a href="@($"/api/documents/{_document.Id}/file?download=true")"
-                                   class="btn btn-sm btn-outline-primary"
-                                   target="_blank">
-                                    <i class="bi bi-download me-1"></i> Download
-                                </a>
-
-                                @* 2. Print Page 1 *@
-                                <button class="btn btn-sm btn-outline-info" @onclick="PrintPage1">
-                                    <i class="bi bi-printer me-1"></i> Print Page 1
-                                </button>
-
-                                @* 3. Stamp Barcode (only before stamping) *@
-                                @if (!_stampMode && !HasBarcodeBeenStamped())
-                                {
-                                    <button class="btn btn-sm btn-outline-warning" @onclick="StartStampMode">
-                                        <i class="bi bi-upc-scan me-1"></i> Stamp Barcode
-                                    </button>
-                                }
-
-                                @* 4. Replace Page 1 (only after barcode stamped) *@
-                                @if (HasBarcodeBeenStamped() && !_replacingPage)
-                                {
-                                    <button class="btn btn-sm btn-outline-success" @onclick="ShowReplaceUpload">
-                                        <i class="bi bi-file-earmark-arrow-up me-1"></i> Replace Page 1
-                                    </button>
-                                }
-
-                                @* Stamp mode confirm/cancel *@
-                                @if (_stampMode)
-                                {
-                                    <button class="btn btn-sm btn-success" @onclick="ConfirmStamp" disabled="@_stamping">
-                                        @if (_stamping)
-                                        {
-                                            <span class="spinner-border spinner-border-sm me-1"></span>
-                                        }
-                                        <i class="bi bi-check-lg me-1"></i> Confirm Stamp
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-secondary" @onclick="CancelStamp" disabled="@_stamping">
-                                        <i class="bi bi-x-lg me-1"></i> Cancel
-                                    </button>
-                                }
-
-                                @if (_pageCount > 0)
-                                {
-                                    <span class="badge bg-secondary ms-auto">@_pageCount page@(_pageCount != 1 ? "s" : "")</span>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                }
-
-                @* Workflow Action Feedback *@
-                @if (!string.IsNullOrEmpty(_workflowMessage))
-                {
-                    <div class="alert @(_workflowSuccess ? "alert-success" : "alert-danger") mb-3" role="alert">
-                        <i class="bi @(_workflowSuccess ? "bi-check-circle" : "bi-exclamation-triangle") me-1"></i>
-                        @_workflowMessage
-                    </div>
-                }
-
-                @* Workflow Actions — Approve/Reject (Admin only, Draft outgoing/internal) *@
-                @if (_isAdmin && IsOutgoingOrInternal() && _document.Status == DocumentStatus.Draft)
-                {
-                    <div class="card mb-3 border-primary">
-                        <div class="card-header bg-primary text-white">
-                            <h6 class="mb-0"><i class="bi bi-shield-check me-1"></i> Admin Review</h6>
-                        </div>
-                        <div class="card-body">
-                            @if (!_showRejectForm)
-                            {
-                                <div class="mb-3">
-                                    <label class="form-label small text-muted">Comment (optional)</label>
-                                    <input type="text" class="form-control form-control-sm" @bind="_approveComment"
-                                           placeholder="Optional approval comment..." disabled="@_processing" />
-                                </div>
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-success" @onclick="ApproveDocument" disabled="@_processing">
-                                        @if (_processing)
-                                        {
-                                            <span class="spinner-border spinner-border-sm me-1"></span>
-                                        }
-                                        <i class="bi bi-check-lg me-1"></i> Approve
-                                    </button>
-                                    <button class="btn btn-danger" @onclick="ShowRejectForm" disabled="@_processing">
-                                        <i class="bi bi-x-lg me-1"></i> Reject
-                                    </button>
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Rejection Reason <span class="text-danger">*</span></label>
-                                    <textarea class="form-control" rows="3" @bind="_rejectComment"
-                                              placeholder="Explain why this document is being rejected..."
-                                              disabled="@_processing"></textarea>
-                                </div>
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-danger" @onclick="RejectDocument" disabled="@(_processing || string.IsNullOrWhiteSpace(_rejectComment))">
-                                        @if (_processing)
-                                        {
-                                            <span class="spinner-border spinner-border-sm me-1"></span>
-                                        }
-                                        <i class="bi bi-x-lg me-1"></i> Confirm Rejection
-                                    </button>
-                                    <button class="btn btn-outline-secondary" @onclick="HideRejectForm" disabled="@_processing">
-                                        Cancel
-                                    </button>
-                                </div>
-                            }
-                        </div>
-                    </div>
-                }
-
-                @* Resubmit (when Rejected) *@
-                @if (_document.Status == DocumentStatus.Rejected && IsOutgoingOrInternal())
-                {
-                    <div class="card mb-3 border-warning">
-                        <div class="card-header bg-warning text-dark">
-                            <h6 class="mb-0"><i class="bi bi-arrow-counterclockwise me-1"></i> Document Rejected</h6>
-                        </div>
-                        <div class="card-body">
-                            <p class="text-muted small mb-3">
-                                This document was rejected. You can resubmit it for another review after making corrections.
-                            </p>
-                            <button class="btn btn-warning" @onclick="ResubmitDocument" disabled="@_processing">
-                                @if (_processing)
-                                {
-                                    <span class="spinner-border spinner-border-sm me-1"></span>
-                                }
-                                <i class="bi bi-arrow-counterclockwise me-1"></i> Resubmit for Review
-                            </button>
-                        </div>
-                    </div>
-                }
-
-                @* Finalize & Send (when Approved) *@
-                @if (_document.Status == DocumentStatus.Approved && IsOutgoingOrInternal())
-                {
-                    <div class="card mb-3 border-info">
-                        <div class="card-header bg-info text-white">
-                            <h6 class="mb-0"><i class="bi bi-send me-1"></i> Finalize &amp; Send</h6>
-                        </div>
-                        <div class="card-body">
-                            @* File upload section *@
-                            <div class="mb-3">
-                                <label class="form-label small fw-semibold">Upload Signed Document</label>
-                                <p class="text-muted small mb-2">Upload the scanned signed document (PDF, JPEG, PNG, or TIFF).</p>
-                                <InputFile OnChange="OnWorkflowFileSelected" accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif"
-                                           disabled="@_uploadingFile" />
-                                @if (_uploadingFile)
-                                {
-                                    <div class="mt-2">
-                                        <span class="spinner-border spinner-border-sm me-1"></span> Uploading file...
-                                    </div>
-                                }
-                                @if (!string.IsNullOrEmpty(_uploadMessage))
-                                {
-                                    <div class="mt-2 small text-success">
-                                        <i class="bi bi-check-circle me-1"></i> @_uploadMessage
-                                    </div>
-                                }
-                            </div>
-
-                            <hr />
-
-                            @* Mark as Sent form *@
-                            @if (!_showSendForm)
-                            {
-                                <button class="btn btn-outline-info" @onclick="ShowMarkAsSentForm">
-                                    <i class="bi bi-send me-1"></i> Mark as Sent
-                                </button>
-                            }
-                            else
-                            {
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Sent Date</label>
-                                    <input type="date" class="form-control form-control-sm" @bind="_sentDate" disabled="@_processing" />
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Delivery Method</label>
-                                    <input type="text" class="form-control form-control-sm" @bind="_deliveryMethod"
-                                           placeholder="e.g., By hand, Courier, Email" disabled="@_processing" />
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Notes</label>
-                                    <textarea class="form-control form-control-sm" rows="2" @bind="_sendNotes"
-                                              placeholder="Optional notes..." disabled="@_processing"></textarea>
-                                </div>
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-info text-white" @onclick="MarkAsSent" disabled="@_processing">
-                                        @if (_processing)
-                                        {
-                                            <span class="spinner-border spinner-border-sm me-1"></span>
-                                        }
-                                        <i class="bi bi-send-check me-1"></i> Confirm Sent
-                                    </button>
-                                    <button class="btn btn-outline-secondary" @onclick="HideSendForm" disabled="@_processing">
-                                        Cancel
-                                    </button>
-                                </div>
-                            }
-                        </div>
-                    </div>
-                }
-
-                @* Replace Page 1 Upload Panel *@
-                @if (_showReplaceUpload)
-                {
-                    <div class="card mb-3 border-success">
-                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-file-earmark-arrow-up me-1"></i> Replace Page 1 (Re-scan)</span>
-                            <button class="btn btn-sm btn-outline-light" @onclick="HideReplaceUpload" disabled="@_replacingPage">
-                                <i class="bi bi-x-lg"></i>
-                            </button>
-                        </div>
-                        <div class="card-body">
-                            <p class="text-muted small mb-2">
-                                Upload the re-scanned page 1 (after admin signing). Accepts PDF, JPEG, PNG, or TIFF.
-                            </p>
-                            <InputFile OnChange="OnReplaceFileSelected" accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif" disabled="@_replacingPage" />
-                            @if (_replacingPage)
-                            {
-                                <div class="mt-2">
-                                    <span class="spinner-border spinner-border-sm me-1"></span> Replacing page 1...
-                                </div>
-                            }
-                        </div>
-                    </div>
-                }
-
-                @* Document Viewer Card *@
-                @if (_document.Versions.Any())
-                {
-                    <div class="card mb-3">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="bi bi-file-earmark-pdf me-1"></i> Document Viewer</h5>
-                        </div>
-                        <div class="card-body p-0">
-                            @if (!string.IsNullOrEmpty(_stampMessage))
-                            {
-                                <div class="alert @(_stampSuccess ? "alert-success" : "alert-danger") m-3 mb-0" role="alert">
-                                    @_stampMessage
-                                </div>
-                            }
-                            <div id="pdf-container"
-                                 style="max-height: 800px; overflow-y: auto; background: #e9ecef; padding: 16px;">
-                            </div>
-                        </div>
-                    </div>
-                }
+        @* Stamp/Replace feedback *@
+        @if (!string.IsNullOrEmpty(_stampMessage))
+        {
+            <div class="pal-alert @(_stampSuccess ? "pal-alert-success pal-alert-autodismiss" : "pal-alert-danger") mb-3">
+                <span>@_stampMessage</span>
             </div>
+        }
 
-            @* Right Column *@
-            <div class="col-lg-4">
-                @* Barcode Image Card *@
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h5 class="mb-0"><i class="bi bi-upc-scan me-1"></i> Barcode</h5>
+        <div class="grid grid-cols-12 gap-8 max-w-[1600px] mx-auto w-full">
+            @* ══════════════════════════════════════════
+               LEFT COLUMN — Metadata & Details (col-span-5)
+               ══════════════════════════════════════════ *@
+            <div class="col-span-12 lg:col-span-5 space-y-6">
+
+                @* ── Header: Title + Badges ── *@
+                <div class="space-y-4">
+                    <h1 class="text-3xl font-bold text-pal-text-primary tracking-tight leading-none font-[family-name:var(--font-display)]">@_document.Subject</h1>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="h-[18px] px-2 pal-badge @DirectionBadge(_document.Direction) text-[11px] uppercase tracking-[0.05em] font-semibold flex items-center">@_document.Direction</span>
+                        <span class="h-[18px] px-2 pal-badge @StatusBadge(_document.Status) text-[11px] uppercase tracking-[0.05em] font-semibold flex items-center">@_document.Status</span>
+                        <span class="h-[18px] px-2 pal-badge @UrgencyBadge(_document.Urgency) text-[11px] uppercase tracking-[0.05em] font-semibold flex items-center">@FormatUrgency(_document.Urgency)</span>
                     </div>
-                    <div class="card-body text-center">
-                        <img src="@($"/api/documents/{_document.Id}/barcode-image")"
-                             alt="Barcode @_document.Barcode"
-                             class="img-fluid"
-                             style="max-height: 120px;" />
-                        <p class="mt-2 mb-0"><code>@_document.Barcode</code></p>
+
+                </div>
+
+                @* ── Barcode Label ── *@
+                <div class="border border-pal-border bg-white overflow-hidden">
+                    <div class="bg-pal-bg-surface px-4 py-2 border-b border-pal-border flex justify-between items-center">
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-pal-text-secondary">Barcode</span>
+                        @if (!_hasBarcodeStamp)
+                        {
+                            <button class="pal-btn pal-btn-sm pal-btn-primary" @onclick="StartStampMode" disabled="@_stamping">
+                                @if (_stamping) { <span class="pal-spinner pal-spinner-sm"></span> }
+                                <i class="bi bi-upc-scan"></i> Stamp on PDF
+                            </button>
+                        }
+                        else
+                        {
+                            <span class="text-[10px] text-pal-success font-semibold uppercase"><i class="bi bi-check-circle me-1"></i>Stamped</span>
+                        }
+                    </div>
+                    <div class="p-3">
+                        <img src="@($"/api/documents/{_document.Id}/barcode-label")" alt="Barcode label" class="w-full" />
                     </div>
                 </div>
 
-                @* File Versions Card *@
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h5 class="mb-0"><i class="bi bi-file-earmark me-1"></i> File Versions</h5>
+                @* ── Properties Grid ── *@
+                <div class="border border-pal-border bg-white overflow-hidden">
+                    <div class="bg-pal-bg-surface px-4 py-2 border-b border-pal-border">
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-pal-text-secondary">Document Properties</span>
                     </div>
-                    <div class="card-body">
+                    <div class="grid grid-cols-2">
+                        <div class="p-4 border-r border-b border-pal-border-subtle">
+                            <span class="text-[11px] uppercase tracking-wider text-pal-text-muted font-semibold block mb-1">Category</span>
+                            <span class="text-sm font-semibold text-pal-text-primary">@(_document.Category?.Name ?? "—")</span>
+                        </div>
+                        <div class="p-4 border-b border-pal-border-subtle">
+                            <span class="text-[11px] uppercase tracking-wider text-pal-text-muted font-semibold block mb-1">Confidentiality</span>
+                            <span class="text-sm font-semibold text-pal-text-primary">@_document.Confidentiality</span>
+                        </div>
+                        <div class="p-4 border-r border-b border-pal-border-subtle">
+                            <span class="text-[11px] uppercase tracking-wider text-pal-text-muted font-semibold block mb-1">Received</span>
+                            <span class="text-sm font-mono text-pal-text-primary">@_document.ReceivedDate.ToString("yyyy-MM-dd")</span>
+                        </div>
+                        <div class="p-4 border-b border-pal-border-subtle">
+                            <span class="text-[11px] uppercase tracking-wider text-pal-text-muted font-semibold block mb-1">Deadline</span>
+                            @if (_document.Deadline.HasValue)
+                            {
+                                <span class="text-sm font-mono font-bold @(_document.Deadline.Value < DateTime.UtcNow ? "text-pal-danger" : "text-pal-text-primary")">@_document.Deadline.Value.ToString("yyyy-MM-dd")</span>
+                            }
+                            else
+                            {
+                                <span class="text-sm text-pal-text-muted">—</span>
+                            }
+                        </div>
+                        @if (_document.Direction == DocumentDirection.Incoming)
+                        {
+                            <div class="p-4 border-r border-b border-pal-border-subtle">
+                                <span class="text-[11px] uppercase tracking-wider text-pal-text-muted font-semibold block mb-1">Source</span>
+                                <span class="text-sm font-semibold text-pal-text-primary">@(_document.SourceEntity?.Name ?? _document.SenderName ?? "—")</span>
+                            </div>
+                        }
+                        else if (_document.Direction == DocumentDirection.Outgoing)
+                        {
+                            <div class="p-4 border-r border-b border-pal-border-subtle">
+                                <span class="text-[11px] uppercase tracking-wider text-pal-text-muted font-semibold block mb-1">Recipient</span>
+                                <span class="text-sm font-semibold text-pal-text-primary">@(_document.RecipientOrg?.Name ?? _document.RecipientPersonName ?? "—")</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="p-4 border-r border-b border-pal-border-subtle"></div>
+                        }
+                        <div class="p-4 border-b border-pal-border-subtle">
+                            <span class="text-[11px] uppercase tracking-wider text-pal-text-muted font-semibold block mb-1">Created By</span>
+                            <span class="text-[11px] font-medium text-pal-text-secondary">@_document.CreatedBy <span class="font-mono">· @_document.CreatedAt.ToString("MM-dd HH:mm")</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                @* ── Versions & Attachments ── *@
+                <div class="border border-pal-border bg-white overflow-hidden">
+                    <div class="bg-pal-bg-surface px-4 py-2 border-b border-pal-border flex justify-between items-center">
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-pal-text-secondary">Versions & Attachments</span>
+                        <span class="text-[10px] bg-pal-bg-surface px-1.5 font-mono border border-pal-border-subtle">COUNT: @_document.Versions.Count.ToString("D2")</span>
+                    </div>
+                    <div class="p-2">
                         @if (_document.Versions.Any())
                         {
-                            <ul class="list-group list-group-flush">
-                                @foreach (var version in _document.Versions.OrderByDescending(v => v.VersionNumber))
-                                {
-                                    <li class="list-group-item px-0">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <span class="badge bg-secondary me-1">v@(version.VersionNumber)</span>
-                                                <span class="small">@version.FileName</span>
-                                            </div>
-                                        </div>
-                                        <small class="text-muted">
-                                            Uploaded by @version.CreatedBy on @version.CreatedAt.ToString("yyyy-MM-dd HH:mm")
-                                        </small>
-                                    </li>
-                                }
-                            </ul>
-                        }
-                        else
-                        {
-                            <p class="text-muted mb-0">No files uploaded yet.</p>
-                        }
-                    </div>
-                </div>
-
-                @* Topics Card *@
-                <div class="card mb-3">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="bi bi-tags me-1"></i> Topics</h5>
-                        @if (!_showTopicSearch)
-                        {
-                            <button class="btn btn-sm btn-outline-primary" @onclick="() => _showTopicSearch = true">
-                                <i class="bi bi-plus-lg me-1"></i> Add Topic
-                            </button>
-                        }
-                    </div>
-                    <div class="card-body">
-                        @* Primary Topic *@
-                        @if (_document.PrimaryTopic != null)
-                        {
-                            <div class="mb-2">
-                                <span class="badge bg-primary me-1">
-                                    <i class="bi bi-star-fill me-1"></i> Primary
-                                </span>
-                                <a href="/topics" class="text-decoration-none">@_document.PrimaryTopic.Name</a>
-                            </div>
-                        }
-
-                        @* Additional Topic Tags *@
-                        @if (_documentTopics.Any())
-                        {
-                            <div class="d-flex flex-wrap gap-1 mb-2">
-                                @foreach (var topic in _documentTopics.Where(t => t.Id != _document.PrimaryTopicId))
-                                {
-                                    <span class="badge bg-secondary d-flex align-items-center gap-1">
-                                        @topic.Name
-                                        <button class="btn-close btn-close-white ms-1" style="font-size: 0.6em;"
-                                                @onclick="() => RemoveTopicTag(topic.Id)"
-                                                title="Remove tag"></button>
-                                    </span>
-                                }
-                            </div>
-                        }
-                        else if (_document.PrimaryTopic == null)
-                        {
-                            <p class="text-muted small mb-0">No topics assigned.</p>
-                        }
-
-                        @* Topic Search *@
-                        @if (_showTopicSearch)
-                        {
-                            <div class="mt-2 border-top pt-2">
-                                <div class="input-group input-group-sm mb-2">
-                                    <input type="text" class="form-control" placeholder="Search topics..."
-                                           @bind="_topicSearchQuery" @bind:event="oninput"
-                                           @onkeyup="OnTopicSearchKeyUp" />
-                                    <button class="btn btn-outline-primary" @onclick="SearchTopics">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                    <button class="btn btn-outline-secondary" @onclick="() => { _showTopicSearch = false; _topicSearchResults = null; _topicSearchQuery = string.Empty; }">
-                                        <i class="bi bi-x-lg"></i>
-                                    </button>
-                                </div>
-                                @if (_topicSearchResults != null)
-                                {
-                                    @if (_topicSearchResults.Any())
-                                    {
-                                        <div class="list-group list-group-flush">
-                                            @foreach (var topic in _topicSearchResults)
-                                            {
-                                                <button class="list-group-item list-group-item-action py-1 small"
-                                                        @onclick="() => AddTopicTag(topic.Id)">
-                                                    <i class="bi bi-tag me-1"></i> @topic.Name
-                                                </button>
-                                            }
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <p class="text-muted small mb-0">No topics found.</p>
-                                    }
-                                }
-                            </div>
-                        }
-                    </div>
-                </div>
-
-                @* Links & References Card *@
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h5 class="mb-0"><i class="bi bi-link-45deg me-1"></i> Links &amp; References</h5>
-                    </div>
-                    <div class="card-body">
-                        @* Link Feedback *@
-                        @if (!string.IsNullOrEmpty(_linkMessage))
-                        {
-                            <div class="alert @(_linkSuccess ? "alert-success" : "alert-danger") py-1 small mb-2" role="alert">
-                                @_linkMessage
-                            </div>
-                        }
-
-                        @* Response To *@
-                        <h6 class="small fw-semibold text-muted mb-1">
-                            <i class="bi bi-reply me-1"></i> Response To
-                        </h6>
-                        @if (_document.ResponseTo != null)
-                        {
-                            <div class="d-flex align-items-center gap-1 mb-2">
-                                <a href="/documents/@_document.ResponseToId" class="text-decoration-none small">
-                                    <code>@_document.ResponseTo.ReferenceNumber</code> &mdash; @_document.ResponseTo.Subject
-                                </a>
-                                <button class="btn btn-sm btn-outline-danger py-0 px-1" style="font-size: 0.75em;"
-                                        @onclick="ClearResponseTo" title="Remove">
-                                    <i class="bi bi-x-lg"></i>
-                                </button>
-                            </div>
-                        }
-                        else if (!_showResponseToSearch)
-                        {
-                            <button class="btn btn-sm btn-outline-secondary mb-2" @onclick="() => _showResponseToSearch = true">
-                                <i class="bi bi-plus-lg me-1"></i> Set Response To
-                            </button>
-                        }
-
-                        @if (_showResponseToSearch)
-                        {
-                            <div class="mb-2">
-                                <div class="input-group input-group-sm mb-1">
-                                    <input type="text" class="form-control" placeholder="Search by ref, barcode, subject..."
-                                           @bind="_linkSearchQuery" @bind:event="oninput"
-                                           @onkeyup="OnLinkSearchKeyUp" />
-                                    <button class="btn btn-outline-primary" @onclick="SearchForLinking">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                    <button class="btn btn-outline-secondary" @onclick="CancelLinkSearch">
-                                        <i class="bi bi-x-lg"></i>
-                                    </button>
-                                </div>
-                                @if (_linkSearchResults != null)
-                                {
-                                    @if (_linkSearchResults.Any())
-                                    {
-                                        <div class="list-group list-group-flush" style="max-height: 200px; overflow-y: auto;">
-                                            @foreach (var result in _linkSearchResults)
-                                            {
-                                                <button class="list-group-item list-group-item-action py-1 small"
-                                                        @onclick="() => SetResponseTo(result.DocumentId)">
-                                                    <code>@result.ReferenceNumber</code> &mdash; @result.Subject
-                                                    <span class="badge bg-secondary ms-1">@result.Direction</span>
-                                                </button>
-                                            }
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <p class="text-muted small mb-0">No documents found.</p>
-                                    }
-                                }
-                            </div>
-                        }
-
-                        @* Responses (inverse — documents that reply to this one) *@
-                        @if (_document.Responses.Any())
-                        {
-                            <h6 class="small fw-semibold text-muted mb-1 mt-2">
-                                <i class="bi bi-chat-dots me-1"></i> Responses (@_document.Responses.Count)
-                            </h6>
-                            <div class="list-group list-group-flush mb-2">
-                                @foreach (var response in _document.Responses)
-                                {
-                                    <a href="/documents/@response.Id" class="list-group-item list-group-item-action py-1 small">
-                                        <code>@response.ReferenceNumber</code> &mdash; @response.Subject
-                                    </a>
-                                }
-                            </div>
-                        }
-
-                        <hr class="my-2" />
-
-                        @* Outgoing References *@
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <h6 class="small fw-semibold text-muted mb-0">
-                                <i class="bi bi-box-arrow-up-right me-1"></i> References
-                            </h6>
-                            @if (!_showReferenceSearch)
+                            @foreach (var v in _document.Versions.OrderByDescending(v => v.VersionNumber))
                             {
-                                <button class="btn btn-sm btn-outline-secondary py-0 px-1" style="font-size: 0.75em;"
-                                        @onclick="() => _showReferenceSearch = true" title="Add reference">
-                                    <i class="bi bi-plus-lg"></i>
-                                </button>
-                            }
-                        </div>
-                        @if (_outgoingReferences.Any())
-                        {
-                            <div class="list-group list-group-flush mb-2">
-                                @foreach (var r in _outgoingReferences)
-                                {
-                                    <div class="list-group-item py-1 px-0 d-flex justify-content-between align-items-center">
-                                        <a href="/documents/@r.DocumentId" class="text-decoration-none small">
-                                            <code>@r.ReferenceNumber</code> &mdash; @r.Subject
-                                        </a>
-                                        <button class="btn btn-sm btn-outline-danger py-0 px-1" style="font-size: 0.65em;"
-                                                @onclick="() => RemoveReference(r.DocumentId)" title="Remove">
-                                            <i class="bi bi-x-lg"></i>
-                                        </button>
+                                <div class="flex items-center justify-between p-2 bg-pal-bg-deep/50 hover:bg-pal-bg-hover transition-colors cursor-pointer mb-1 last:mb-0">
+                                    <div class="flex items-center gap-3">
+                                        <i class="bi bi-file-earmark-pdf text-pal-danger"></i>
+                                        <div class="flex flex-col">
+                                            <span class="text-xs font-bold text-pal-text-primary">v@(v.VersionNumber) @v.FileName</span>
+                                            <span class="text-[10px] text-pal-text-muted uppercase font-mono tracking-tight">PDF Archive</span>
+                                        </div>
                                     </div>
-                                }
-                            </div>
-                        }
-                        else if (!_showReferenceSearch)
-                        {
-                            <p class="text-muted small mb-2">No outgoing references.</p>
-                        }
-
-                        @if (_showReferenceSearch)
-                        {
-                            <div class="mb-2">
-                                <div class="input-group input-group-sm mb-1">
-                                    <input type="text" class="form-control" placeholder="Search by ref, barcode, subject..."
-                                           @bind="_refSearchQuery" @bind:event="oninput"
-                                           @onkeyup="OnRefSearchKeyUp" />
-                                    <button class="btn btn-outline-primary" @onclick="SearchForReference">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                    <button class="btn btn-outline-secondary" @onclick="CancelRefSearch">
-                                        <i class="bi bi-x-lg"></i>
-                                    </button>
+                                    <span class="font-mono text-[10px] text-pal-text-muted">@v.CreatedAt.ToString("MM-dd")</span>
                                 </div>
-                                @if (_refSearchResults != null)
-                                {
-                                    @if (_refSearchResults.Any())
-                                    {
-                                        <div class="list-group list-group-flush" style="max-height: 200px; overflow-y: auto;">
-                                            @foreach (var result in _refSearchResults)
-                                            {
-                                                <button class="list-group-item list-group-item-action py-1 small"
-                                                        @onclick="() => AddReference(result.DocumentId)">
-                                                    <code>@result.ReferenceNumber</code> &mdash; @result.Subject
-                                                    <span class="badge bg-secondary ms-1">@result.Direction</span>
-                                                </button>
-                                            }
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <p class="text-muted small mb-0">No documents found.</p>
-                                    }
-                                }
-                            </div>
-                        }
-
-                        @* Incoming References *@
-                        @if (_incomingReferences.Any())
-                        {
-                            <h6 class="small fw-semibold text-muted mb-1 mt-2">
-                                <i class="bi bi-box-arrow-in-down-left me-1"></i> Referenced By (@_incomingReferences.Count)
-                            </h6>
-                            <div class="list-group list-group-flush">
-                                @foreach (var r in _incomingReferences)
-                                {
-                                    <a href="/documents/@r.DocumentId" class="list-group-item list-group-item-action py-1 small">
-                                        <code>@r.ReferenceNumber</code> &mdash; @r.Subject
-                                    </a>
-                                }
-                            </div>
-                        }
-                    </div>
-                </div>
-
-                @* Timeline Card *@
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h5 class="mb-0"><i class="bi bi-clock-history me-1"></i> Timeline</h5>
-                    </div>
-                    <div class="card-body">
-                        @if (_document.TimelineEntries.Any())
-                        {
-                            <div class="list-group list-group-flush">
-                                @foreach (var entry in _document.TimelineEntries.OrderByDescending(e => e.CreatedAt))
-                                {
-                                    <div class="list-group-item px-0">
-                                        <div class="d-flex gap-2 align-items-start">
-                                            <i class="bi @GetTimelineIcon(entry.EntryType) text-muted mt-1"></i>
-                                            <div>
-                                                <span class="fw-semibold small">@FormatEntryType(entry.EntryType)</span>
-                                                @if (entry.EntryType == TimelineEntryType.StatusChanged && !string.IsNullOrEmpty(entry.OldValue) && !string.IsNullOrEmpty(entry.NewValue))
-                                                {
-                                                    <p class="mb-0 small">
-                                                        <span class="badge bg-secondary">@entry.OldValue</span>
-                                                        <i class="bi bi-arrow-right mx-1"></i>
-                                                        <span class="badge bg-secondary">@entry.NewValue</span>
-                                                    </p>
-                                                }
-                                                @if (!string.IsNullOrEmpty(entry.Content))
-                                                {
-                                                    <p class="mb-0 small @(entry.EntryType == TimelineEntryType.StatusChanged && entry.NewValue == "Rejected" ? "text-danger" : "")">@entry.Content</p>
-                                                }
-                                                <small class="text-muted">
-                                                    @entry.CreatedBy &mdash; @entry.CreatedAt.ToString("yyyy-MM-dd HH:mm")
-                                                </small>
-                                            </div>
-                                        </div>
-                                    </div>
-                                }
-                            </div>
+                            }
                         }
                         else
                         {
-                            <p class="text-muted mb-0">No timeline events.</p>
+                            <p class="text-pal-text-muted text-xs p-2">No files uploaded.</p>
                         }
+                    </div>
+                    @if (_document.Versions.Any())
+                    {
+                        <div class="px-4 py-2 border-t border-pal-border-subtle flex items-center gap-2">
+                            <button class="pal-btn pal-btn-sm pal-btn-primary" @onclick="OpenViewer">
+                                <i class="bi bi-arrows-fullscreen me-1"></i>Full View
+                            </button>
+                            <a href="@($"/api/documents/{_document.Id}/file?download=true")"
+                               class="pal-btn pal-btn-sm pal-btn-secondary" target="_blank">
+                                <i class="bi bi-download"></i>
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                @* ── Topics & Response Status — side by side ── *@
+                <div class="grid grid-cols-2 gap-4 items-start">
+                    <div class="border border-pal-border bg-white p-4">
+                        <TopicTagsCard DocumentId="_document.Id"
+                            PrimaryTopicId="_document.PrimaryTopicId" PrimaryTopic="_document.PrimaryTopic"
+                            DocumentTopics="_documentTopics" OnTopicsChanged="ReloadTopics" />
+                    </div>
+                    <div class="border border-pal-border bg-white p-4">
+                        <DocumentLinksCard DocumentId="_document.Id" Document="_document"
+                            OutgoingReferences="_outgoingReferences" IncomingReferences="_incomingReferences"
+                            CurrentUser="_currentUser" OnLinksChanged="ReloadLinksAndDocument" />
+                    </div>
+                </div>
+
+            </div>
+
+            @* ══════════════════════════════════════════
+               RIGHT COLUMN — PDF Preview, Workflow, Activity (col-span-7)
+               ══════════════════════════════════════════ *@
+            <div class="col-span-12 lg:col-span-7 flex flex-col gap-6">
+
+                @* ── PDF Preview ── *@
+                @if (_document.Versions.Any())
+                {
+                    <div class="border border-pal-border bg-white overflow-hidden cursor-pointer group relative min-h-[600px] flex flex-col" @onclick="OpenViewer">
+                        <div class="bg-pal-bg-surface flex-1 relative">
+                            <div id="pdf-thumbnail"></div>
+                            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-pal-bg-surface to-transparent pointer-events-none"></div>
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                                <span class="bg-white/95 backdrop-blur text-sm text-pal-text-primary px-3 py-1.5 rounded-sm shadow-sm border border-pal-border font-medium">
+                                    <i class="bi bi-arrows-fullscreen me-1.5"></i>Open full viewer
+                                </span>
+                            </div>
+                        </div>
+                        @if (_pageCount > 0)
+                        {
+                            <div class="px-4 py-2 border-t border-pal-border text-[11px] text-pal-text-muted flex justify-between items-center">
+                                <span class="font-mono">@_pageCount page@(_pageCount != 1 ? "s" : "") · PDF</span>
+                                <span class="text-pal-accent opacity-0 group-hover:opacity-100 transition-opacity">Click to open</span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="border border-pal-border bg-white">
+                        <div class="flex flex-col items-center justify-center py-16 text-pal-text-muted">
+                            <i class="bi bi-file-earmark-x text-3xl mb-2"></i>
+                            <p class="text-sm">No document uploaded yet</p>
+                        </div>
+                    </div>
+                }
+
+                @* ── Workflow Panel ── *@
+                <WorkflowPanel Document="_document" IsAdmin="_isAdmin"
+                    CurrentUser="_currentUser" OnDocumentChanged="ReloadDocument" />
+
+                @* ── Activity & Audit Timeline ── *@
+                <div class="border border-pal-border bg-white flex flex-col">
+                    <div class="bg-pal-bg-surface px-4 py-2 border-b border-pal-border">
+                        <span class="text-[11px] uppercase tracking-wider font-semibold text-pal-text-secondary">Activity & Audit Timeline</span>
+                    </div>
+                    <div class="p-6">
+                        <TimelineCard Entries="_document.TimelineEntries" />
                     </div>
                 </div>
             </div>
@@ -784,62 +264,115 @@
     }
 </div>
 
+@* ── Document Viewer Modal ── *@
+@if (_viewerOpen && _document != null)
+{
+    <div class="pal-modal-backdrop" @onclick="CloseViewer" @onclick:stopPropagation="false">
+        <div class="pal-modal" @onclick:stopPropagation="true" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+            <div class="pal-modal-header">
+                <h5 id="viewer-title" class="font-medium text-pal-text-primary">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> @_document.Subject
+                </h5>
+                <button class="pal-btn pal-btn-sm pal-btn-ghost text-pal-text-muted hover:text-pal-text-primary" @onclick="CloseViewer" aria-label="Close viewer">
+                    <i class="bi bi-x-lg text-lg"></i>
+                </button>
+            </div>
+            @* Action toolbar below header *@
+            <div class="px-5 py-2 border-b border-pal-border-subtle flex items-center gap-2 flex-wrap">
+                @if (_pageCount > 0)
+                {
+                    <span class="pal-badge pal-badge-secondary">@_pageCount page@(_pageCount != 1 ? "s" : "")</span>
+                }
+                <a href="@($"/api/documents/{_document.Id}/file?download=true")"
+                   class="pal-btn pal-btn-sm pal-btn-primary" target="_blank">
+                    <i class="bi bi-download"></i> Download
+                </a>
+                <button class="pal-btn pal-btn-sm pal-btn-secondary" @onclick="PrintPage1">
+                    <i class="bi bi-printer"></i> Print Page 1
+                </button>
+                @if (!_replacingPage && !_stampMode)
+                {
+                    <button class="pal-btn pal-btn-sm pal-btn-ghost text-pal-success" @onclick="ShowReplaceUpload">
+                        <i class="bi bi-file-earmark-arrow-up"></i> Replace Page 1
+                    </button>
+                }
+                @if (_stampMode)
+                {
+                    <button class="pal-btn pal-btn-sm pal-btn-success" @onclick="ConfirmStamp" disabled="@_stamping">
+                        @if (_stamping) { <span class="pal-spinner pal-spinner-sm"></span> }
+                        <i class="bi bi-check-lg"></i> Confirm Position
+                    </button>
+                    <button class="pal-btn pal-btn-sm pal-btn-secondary" @onclick="CancelStamp" disabled="@_stamping">
+                        Cancel
+                    </button>
+                }
+            </div>
+            <div class="pal-modal-body">
+                @* Replace Page Upload (inline in modal) *@
+                @if (_showReplaceUpload)
+                {
+                    <div class="px-5 py-2 bg-pal-success-bg border-b border-pal-border-subtle flex items-center gap-3">
+                        <span class="text-sm font-medium"><i class="bi bi-file-earmark-arrow-up me-1"></i> Re-scan Page 1:</span>
+                        <InputFile OnChange="OnReplaceFileSelected" accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif" disabled="@_replacingPage" />
+                        @if (_replacingPage) { <span class="pal-spinner pal-spinner-sm"></span> }
+                        <button class="pal-btn pal-btn-sm pal-btn-ghost text-pal-text-muted ms-auto" @onclick="() => _showReplaceUpload = false" disabled="@_replacingPage" aria-label="Cancel replace">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                }
+                <div id="pdf-container" class="pdf-container"></div>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
-    [Parameter]
-    public Guid Id { get; set; }
-
-    private Document? _document;
-    private bool _loading = true;
-    private int _pageCount;
-    private IJSObjectReference? _pdfModule;
-    private bool _pdfInitialized;
-    private bool _stampMode;
-    private bool _stamping;
-    private string? _stampMessage;
-    private bool _stampSuccess;
-    private bool _showReplaceUpload;
-    private bool _replacingPage;
-
-    // Linking state
-    private bool _showResponseToSearch;
-    private bool _showReferenceSearch;
-    private bool _showTopicSearch;
-    private string _linkSearchQuery = string.Empty;
-    private string _refSearchQuery = string.Empty;
-    private string _topicSearchQuery = string.Empty;
-    private List<DocumentReferenceDto>? _linkSearchResults;
-    private List<DocumentReferenceDto>? _refSearchResults;
-    private List<Topic>? _topicSearchResults;
-    private List<DocumentReferenceDto> _outgoingReferences = new();
-    private List<DocumentReferenceDto> _incomingReferences = new();
-    private List<Topic> _documentTopics = new();
-    private string? _linkMessage;
-    private bool _linkSuccess;
-
-    // Workflow state
-    private bool _isAdmin;
-    private string _currentUser = "system";
-    private bool _processing;
-    private bool _showRejectForm;
-    private bool _showSendForm;
-    private bool _uploadingFile;
-    private string? _approveComment;
-    private string? _rejectComment;
-    private string? _deliveryMethod;
-    private string? _sendNotes;
-    private DateTime _sentDate = DateTime.Today;
-    private string? _workflowMessage;
-    private bool _workflowSuccess;
-    private string? _uploadMessage;
+    [Parameter] public Guid Id { get; set; }
 
     [CascadingParameter]
     private Task<AuthenticationState>? AuthState { get; set; }
+
+    private Document? _document;
+    private bool _loading = true;
+    private bool _isAdmin;
+    private string _currentUser = "system";
+
+    // Viewer modal
+    private bool _viewerOpen;
+
+    // PDF viewer
+    private int _pageCount;
+    private IJSObjectReference? _pdfModule;
+    private bool _pdfInitialized;
+
+    // Feedback messages
+    private string? _stampMessage;
+    private bool _stampSuccess;
+
+    // Replace page
+    private bool _showReplaceUpload;
+    private bool _replacingPage;
+
+    // Barcode
+    private bool _hasBarcodeStamp;
+    private bool _stamping;
+    private bool _stampMode;
+
+    // Thumbnail
+    private bool _thumbnailRendered;
+
+    // Related data
+    private List<DocumentReferenceDto> _outgoingReferences = [];
+    private List<DocumentReferenceDto> _incomingReferences = [];
+    private List<Topic> _documentTopics = [];
+
+    // Escape key
+    private DotNetObjectReference<DocumentDetail>? _dotNetRef;
 
     protected override async Task OnInitializedAsync()
     {
         _loading = true;
 
-        // Resolve current user and admin role
         if (AuthState != null)
         {
             var authState = await AuthState;
@@ -853,44 +386,169 @@
         }
 
         _document = await DocumentService.GetByIdAsync(Id);
-
         if (_document != null)
         {
-            await LoadLinksAndTopicsAsync();
+            _hasBarcodeStamp = _document.TimelineEntries.Any(e => e.EntryType == TimelineEntryType.BarcodeStamped);
+            await LoadRelatedDataAsync();
         }
 
         _loading = false;
     }
 
-    private async Task LoadLinksAndTopicsAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("eval", @"
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        const ref = window._docDetailRef;
+                        if (ref) ref.invokeMethodAsync('OnEscapePressed');
+                    }
+                });
+            ");
+            await JS.InvokeVoidAsync("eval", $"window._docDetailRef = DotNet.createJSObjectReference({{}});");
+            // Store the actual reference
+            await JS.InvokeVoidAsync("eval", "window._docDetailRef = null;");
+        }
+        if (_dotNetRef != null)
+        {
+            await JS.InvokeVoidAsync("eval", "window._docDetailRef = " + "null;");
+        }
+
+        if (_viewerOpen && !_pdfInitialized && _document?.Versions.Any() == true)
+        {
+            await InitPdfInModal();
+        }
+
+        // Render page-1 thumbnail preview
+        if (!_thumbnailRendered && !_viewerOpen && _document?.Versions.Any() == true)
+        {
+            _thumbnailRendered = true;
+            try
+            {
+                _pdfModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/pdf-viewer.js?v=3");
+                var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
+                    "renderThumbnail", "pdf-thumbnail", $"/api/documents/{_document.Id}/file", 600);
+                if (_pageCount == 0 && result.PageCount > 0)
+                {
+                    _pageCount = result.PageCount;
+                    StateHasChanged();
+                }
+            }
+            catch (Exception ex) { Console.WriteLine($"Thumbnail render error: {ex.Message}"); }
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnEscapePressed()
+    {
+        if (_viewerOpen)
+        {
+            await CloseViewer();
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadRelatedDataAsync()
     {
         _outgoingReferences = await DocumentLinkService.GetReferencesAsync(Id);
         _incomingReferences = await DocumentLinkService.GetReferencedByAsync(Id);
         _documentTopics = await TopicService.GetDocumentTopicsAsync(Id);
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private async Task ReloadDocument()
     {
-        if (firstRender && _document != null && _document.Versions.Any() && !_pdfInitialized)
+        _document = await DocumentService.GetByIdAsync(Id);
+        if (_document != null)
         {
-            _pdfInitialized = true;
+            _hasBarcodeStamp = _document.TimelineEntries.Any(e => e.EntryType == TimelineEntryType.BarcodeStamped);
+            await LoadRelatedDataAsync();
+        }
+        _thumbnailRendered = false;
+        await ReloadPdfIfNeeded();
+    }
+
+    private async Task ReloadLinksAndDocument()
+    {
+        _document = await DocumentService.GetByIdAsync(Id);
+        if (_document != null)
+            await LoadRelatedDataAsync();
+    }
+
+    private async Task ReloadTopics()
+    {
+        _documentTopics = await TopicService.GetDocumentTopicsAsync(Id);
+    }
+
+    // ── Viewer Modal ──
+
+    private async Task OpenViewer()
+    {
+        _viewerOpen = true;
+        _showReplaceUpload = false;
+        StateHasChanged();
+        // Register escape key handler
+        if (_dotNetRef != null)
+        {
             try
             {
-                _pdfModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/pdf-viewer.js");
-                var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
-                    "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
-                _pageCount = result.PageCount;
-                StateHasChanged();
+                await JS.InvokeVoidAsync("eval",
+                    "window._docDetailEscHandler = function(e) { if (e.key === 'Escape' && window._docDetailRef) window._docDetailRef.invokeMethodAsync('OnEscapePressed'); };" +
+                    "document.addEventListener('keydown', window._docDetailEscHandler);");
+                await JS.InvokeVoidAsync("eval", "window._docDetailRef = DotNet.createJSObjectReference(arguments[0]);", _dotNetRef);
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"PDF viewer init error: {ex.Message}");
-            }
+            catch { }
         }
+        await Task.Yield();
+        await InitPdfInModal();
+    }
+
+    private async Task CloseViewer()
+    {
+        if (_pdfModule != null)
+        {
+            try { await _pdfModule.InvokeVoidAsync("destroyPdfViewer", "pdf-container"); }
+            catch (JSDisconnectedException) { }
+        }
+        // Clean up escape handler
+        try
+        {
+            await JS.InvokeVoidAsync("eval",
+                "if (window._docDetailEscHandler) { document.removeEventListener('keydown', window._docDetailEscHandler); window._docDetailEscHandler = null; window._docDetailRef = null; }");
+        }
+        catch { }
+        _viewerOpen = false;
+        _pdfInitialized = false;
+    }
+
+    private void ShowReplaceUpload()
+    {
+        _showReplaceUpload = true;
+        _stampMessage = null;
+    }
+
+    // ── PDF Viewer Lifecycle ──
+
+    private async Task InitPdfInModal()
+    {
+        if (_pdfInitialized || _document == null) return;
+        _pdfInitialized = true;
+        try
+        {
+            _pdfModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/pdf-viewer.js?v=3");
+            var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
+                "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
+            _pageCount = result.PageCount;
+            StateHasChanged();
+        }
+        catch (Exception ex) { Console.WriteLine($"PDF viewer init error: {ex.Message}"); }
     }
 
     public async ValueTask DisposeAsync()
     {
+        _dotNetRef?.Dispose();
         if (_pdfModule != null)
         {
             try
@@ -898,34 +556,108 @@
                 await _pdfModule.InvokeVoidAsync("destroyPdfViewer", "pdf-container");
                 await _pdfModule.DisposeAsync();
             }
-            catch (JSDisconnectedException)
-            {
-                // Circuit disconnected — safe to ignore
-            }
+            catch (JSDisconnectedException) { }
         }
     }
 
-    private bool HasBarcodeBeenStamped()
+    private async Task ReloadPdfIfNeeded()
     {
-        return _document?.TimelineEntries.Any(e => e.EntryType == TimelineEntryType.BarcodeStamped) ?? false;
+        if (_pdfModule != null && _document != null)
+        {
+            await _pdfModule.InvokeVoidAsync("destroyPdfViewer", "pdf-container");
+            var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
+                "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
+            _pageCount = result.PageCount;
+        }
+        else if (_document?.Versions.Any() == true && !_pdfInitialized)
+        {
+            _pdfInitialized = true;
+            _pdfModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/pdf-viewer.js?v=3");
+            var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
+                "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
+            _pageCount = result.PageCount;
+        }
     }
+
+    // ── Actions ──
+
+    private async Task PrintPage1()
+    {
+        if (_pdfModule == null || _document == null) return;
+        try
+        {
+            await _pdfModule.InvokeVoidAsync("printPage1", $"/api/documents/{_document.Id}/page1");
+            var createdBy = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
+            DbContext.TimelineEntries.Add(new TimelineEntry
+            {
+                DocumentId = _document.Id, EntryType = TimelineEntryType.PagePrinted,
+                Content = "Page 1 printed for admin signing",
+                CreatedAt = DateTime.UtcNow, CreatedBy = createdBy
+            });
+            await DbContext.SaveChangesAsync();
+            _document = await DocumentService.GetByIdAsync(Id);
+            _stampMessage = "Page 1 opened for printing."; _stampSuccess = true;
+        }
+        catch (Exception ex) { _stampMessage = $"Failed to print page 1: {ex.Message}"; _stampSuccess = false; }
+    }
+
+    private async Task OnReplaceFileSelected(InputFileChangeEventArgs e)
+    {
+        if (_document == null || _pdfModule == null) return;
+        _replacingPage = true; _stampMessage = null; StateHasChanged();
+        try
+        {
+            using var uploadMs = new MemoryStream();
+            await using (var browserStream = e.File.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024))
+            { await browserStream.CopyToAsync(uploadMs); }
+            uploadMs.Position = 0;
+
+            var latestVersion = _document.Versions.OrderByDescending(v => v.VersionNumber).First();
+            using var pdfStream = await FileStorageService.GetFileAsync(latestVersion.FilePath);
+            using var replacedPdf = await PdfService.ReplacePageOneAsync(pdfStream, uploadMs);
+
+            var createdBy = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
+            var newVersion = await DocumentService.AddVersionAsync(_document.Id, replacedPdf, latestVersion.FileName, "application/pdf", createdBy);
+
+            DbContext.TimelineEntries.Add(new TimelineEntry
+            {
+                DocumentId = _document.Id, EntryType = TimelineEntryType.PageReplaced,
+                Content = $"Page 1 replaced with re-scanned signed version (v{newVersion.VersionNumber})",
+                CreatedAt = DateTime.UtcNow, CreatedBy = createdBy
+            });
+            await DbContext.SaveChangesAsync();
+
+            _document = await DocumentService.GetByIdAsync(Id);
+            await ReloadPdfIfNeeded();
+            _showReplaceUpload = false; _stampSuccess = true;
+            _stampMessage = $"Page 1 replaced successfully (version {newVersion.VersionNumber}).";
+        }
+        catch (Exception ex) { _stampMessage = $"Failed to replace page 1: {ex.Message}"; _stampSuccess = false; }
+        finally { _replacingPage = false; }
+    }
+
+    // ── Barcode Stamp Flow ──
 
     private async Task StartStampMode()
     {
-        if (_pdfModule == null || _document == null) return;
-
+        if (_document == null || !_document.Versions.Any()) return;
+        // Open the viewer first, then show the overlay
+        if (!_viewerOpen)
+        {
+            await OpenViewer();
+            await Task.Delay(500); // Let PDF render
+        }
         _stampMode = true;
-        _stampMessage = null;
         StateHasChanged();
-
         try
         {
-            var barcodeUrl = $"/api/documents/{_document.Id}/barcode-image";
-            await _pdfModule.InvokeVoidAsync("enableBarcodeStamp", "pdf-container", barcodeUrl);
+            _pdfModule ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/pdf-viewer.js?v=3");
+            await _pdfModule.InvokeVoidAsync("showStampOverlay", "pdf-container",
+                $"/api/documents/{_document.Id}/barcode-label");
         }
         catch (Exception ex)
         {
-            _stampMessage = $"Failed to enable stamp mode: {ex.Message}";
+            _stampMessage = $"Failed to enter stamp mode: {ex.Message}";
             _stampSuccess = false;
             _stampMode = false;
         }
@@ -933,58 +665,36 @@
 
     private async Task CancelStamp()
     {
-        if (_pdfModule == null) return;
-
-        try
+        if (_pdfModule != null)
         {
-            await _pdfModule.InvokeVoidAsync("disableBarcodeStamp");
+            try { await _pdfModule.InvokeVoidAsync("hideStampOverlay"); } catch { }
         }
-        catch (JSDisconnectedException) { }
-
         _stampMode = false;
-        _stampMessage = null;
     }
 
     private async Task ConfirmStamp()
     {
         if (_pdfModule == null || _document == null) return;
-
         _stamping = true;
         _stampMessage = null;
         StateHasChanged();
-
         try
         {
-            // Get barcode position from JS overlay
-            var position = await _pdfModule.InvokeAsync<BarcodePosition>("getBarcodePosition");
-            if (position == null)
-            {
-                _stampMessage = "Could not read barcode position.";
-                _stampSuccess = false;
-                _stamping = false;
-                return;
-            }
+            var position = await _pdfModule.InvokeAsync<StampPosition>("getStampPosition");
+            if (position == null) { _stampMessage = "Could not read stamp position."; _stampSuccess = false; _stamping = false; return; }
 
-            // Get latest version file
+            await _pdfModule.InvokeVoidAsync("hideStampOverlay");
+
             var latestVersion = _document.Versions.OrderByDescending(v => v.VersionNumber).First();
             using var pdfStream = await FileStorageService.GetFileAsync(latestVersion.FilePath);
-
-            // Generate barcode image
-            var barcodeImage = BarcodeService.GenerateBarcode(_document.Barcode);
-
-            // Stamp barcode onto PDF
+            var labelImage = BarcodeService.GenerateLabel(
+                _document.Barcode, _document.ReferenceNumber, _document.ReceivedDate.ToString("yyyy-MM-dd"));
             using var stampedPdf = await PdfService.StampBarcodeAsync(
-                pdfStream, barcodeImage,
-                position.XPercent, position.YPercent,
-                position.WidthPercent, position.HeightPercent);
+                pdfStream, labelImage, position.XPercent, position.YPercent, position.WidthPercent, position.HeightPercent);
 
-            // Save as new version
             var createdBy = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
+            var newVersion = await DocumentService.AddVersionAsync(_document.Id, stampedPdf, latestVersion.FileName, "application/pdf", createdBy);
 
-            var newVersion = await DocumentService.AddVersionAsync(
-                _document.Id, stampedPdf, latestVersion.FileName, "application/pdf", createdBy);
-
-            // Add timeline entry
             DbContext.TimelineEntries.Add(new TimelineEntry
             {
                 DocumentId = _document.Id,
@@ -995,589 +705,24 @@
             });
             await DbContext.SaveChangesAsync();
 
-            // Disable stamp overlay
-            await _pdfModule.InvokeVoidAsync("disableBarcodeStamp");
-
-            // Reload the PDF viewer with the new version
-            await _pdfModule.InvokeVoidAsync("destroyPdfViewer", "pdf-container");
-            var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
-                "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
-            _pageCount = result.PageCount;
-
-            // Refresh document data
             _document = await DocumentService.GetByIdAsync(Id);
-
+            _hasBarcodeStamp = true;
             _stampMode = false;
-            _stampSuccess = true;
+            _thumbnailRendered = false;
+            await ReloadPdfIfNeeded();
             _stampMessage = $"Barcode stamped successfully (version {newVersion.VersionNumber}).";
+            _stampSuccess = true;
         }
         catch (Exception ex)
         {
             _stampMessage = $"Failed to stamp barcode: {ex.Message}";
             _stampSuccess = false;
         }
-        finally
-        {
-            _stamping = false;
-        }
+        finally { _stamping = false; _stampMode = false; }
     }
 
-    private async Task PrintPage1()
-    {
-        if (_pdfModule == null || _document == null) return;
-
-        try
-        {
-            var page1Url = $"/api/documents/{_document.Id}/page1";
-            await _pdfModule.InvokeVoidAsync("printPage1", page1Url);
-
-            // Record timeline entry for printing
-            var createdBy = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
-            DbContext.TimelineEntries.Add(new TimelineEntry
-            {
-                DocumentId = _document.Id,
-                EntryType = TimelineEntryType.PagePrinted,
-                Content = "Page 1 printed for admin signing",
-                CreatedAt = DateTime.UtcNow,
-                CreatedBy = createdBy
-            });
-            await DbContext.SaveChangesAsync();
-
-            // Refresh document data for timeline
-            _document = await DocumentService.GetByIdAsync(Id);
-            _stampMessage = "Page 1 opened for printing.";
-            _stampSuccess = true;
-        }
-        catch (Exception ex)
-        {
-            _stampMessage = $"Failed to print page 1: {ex.Message}";
-            _stampSuccess = false;
-        }
-    }
-
-    private void ShowReplaceUpload()
-    {
-        _showReplaceUpload = true;
-        _stampMessage = null;
-    }
-
-    private void HideReplaceUpload()
-    {
-        _showReplaceUpload = false;
-    }
-
-    private async Task OnReplaceFileSelected(InputFileChangeEventArgs e)
-    {
-        if (_document == null || _pdfModule == null) return;
-
-        _replacingPage = true;
-        _stampMessage = null;
-        StateHasChanged();
-
-        try
-        {
-            var file = e.File;
-            // Allow up to 50 MB for scanned pages
-            // Copy to MemoryStream because Blazor's IBrowserFile stream doesn't support synchronous reads (required by PDFSharp)
-            using var uploadMs = new MemoryStream();
-            await using (var browserStream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024))
-            {
-                await browserStream.CopyToAsync(uploadMs);
-            }
-            uploadMs.Position = 0;
-
-            // Get latest version file
-            var latestVersion = _document.Versions.OrderByDescending(v => v.VersionNumber).First();
-            using var pdfStream = await FileStorageService.GetFileAsync(latestVersion.FilePath);
-
-            // Replace page 1
-            using var replacedPdf = await PdfService.ReplacePageOneAsync(pdfStream, uploadMs);
-
-            // Save as new version
-            var createdBy = HttpContextAccessor.HttpContext?.User?.Identity?.Name ?? "system";
-            var newVersion = await DocumentService.AddVersionAsync(
-                _document.Id, replacedPdf, latestVersion.FileName, "application/pdf", createdBy);
-
-            // Add timeline entry
-            DbContext.TimelineEntries.Add(new TimelineEntry
-            {
-                DocumentId = _document.Id,
-                EntryType = TimelineEntryType.PageReplaced,
-                Content = $"Page 1 replaced with re-scanned signed version (v{newVersion.VersionNumber})",
-                CreatedAt = DateTime.UtcNow,
-                CreatedBy = createdBy
-            });
-            await DbContext.SaveChangesAsync();
-
-            // Reload PDF viewer with new version
-            await _pdfModule.InvokeVoidAsync("destroyPdfViewer", "pdf-container");
-            var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
-                "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
-            _pageCount = result.PageCount;
-
-            // Refresh document data
-            _document = await DocumentService.GetByIdAsync(Id);
-
-            _showReplaceUpload = false;
-            _stampSuccess = true;
-            _stampMessage = $"Page 1 replaced successfully (version {newVersion.VersionNumber}).";
-        }
-        catch (Exception ex)
-        {
-            _stampMessage = $"Failed to replace page 1: {ex.Message}";
-            _stampSuccess = false;
-        }
-        finally
-        {
-            _replacingPage = false;
-        }
-    }
-
-    // --- Workflow action methods ---
-
-    private bool IsOutgoingOrInternal() =>
-        _document?.Direction == DocumentDirection.Outgoing || _document?.Direction == DocumentDirection.Internal;
-
-    private void ShowRejectForm()
-    {
-        _showRejectForm = true;
-        _rejectComment = null;
-        _workflowMessage = null;
-    }
-
-    private void HideRejectForm()
-    {
-        _showRejectForm = false;
-        _rejectComment = null;
-    }
-
-    private void ShowMarkAsSentForm()
-    {
-        _showSendForm = true;
-        _sentDate = DateTime.Today;
-        _deliveryMethod = null;
-        _sendNotes = null;
-        _workflowMessage = null;
-    }
-
-    private void HideSendForm()
-    {
-        _showSendForm = false;
-    }
-
-    private async Task ApproveDocument()
-    {
-        if (_document == null) return;
-
-        _processing = true;
-        _workflowMessage = null;
-        StateHasChanged();
-
-        try
-        {
-            await DocumentService.ApproveAsync(_document.Id, _approveComment, _currentUser);
-            _document = await DocumentService.GetByIdAsync(Id);
-            _approveComment = null;
-            _workflowSuccess = true;
-            _workflowMessage = "Document approved successfully.";
-        }
-        catch (Exception ex)
-        {
-            _workflowSuccess = false;
-            _workflowMessage = $"Failed to approve: {ex.Message}";
-        }
-        finally
-        {
-            _processing = false;
-        }
-    }
-
-    private async Task RejectDocument()
-    {
-        if (_document == null || string.IsNullOrWhiteSpace(_rejectComment)) return;
-
-        _processing = true;
-        _workflowMessage = null;
-        StateHasChanged();
-
-        try
-        {
-            await DocumentService.RejectAsync(_document.Id, _rejectComment!, _currentUser);
-            _document = await DocumentService.GetByIdAsync(Id);
-            _showRejectForm = false;
-            _rejectComment = null;
-            _workflowSuccess = true;
-            _workflowMessage = "Document rejected.";
-        }
-        catch (Exception ex)
-        {
-            _workflowSuccess = false;
-            _workflowMessage = $"Failed to reject: {ex.Message}";
-        }
-        finally
-        {
-            _processing = false;
-        }
-    }
-
-    private async Task ResubmitDocument()
-    {
-        if (_document == null) return;
-
-        _processing = true;
-        _workflowMessage = null;
-        StateHasChanged();
-
-        try
-        {
-            await DocumentService.ResubmitAsync(_document.Id, _currentUser);
-            _document = await DocumentService.GetByIdAsync(Id);
-            _workflowSuccess = true;
-            _workflowMessage = "Document resubmitted for review.";
-        }
-        catch (Exception ex)
-        {
-            _workflowSuccess = false;
-            _workflowMessage = $"Failed to resubmit: {ex.Message}";
-        }
-        finally
-        {
-            _processing = false;
-        }
-    }
-
-    private async Task OnWorkflowFileSelected(InputFileChangeEventArgs e)
-    {
-        if (_document == null) return;
-
-        _uploadingFile = true;
-        _uploadMessage = null;
-        _workflowMessage = null;
-        StateHasChanged();
-
-        try
-        {
-            var file = e.File;
-            using var ms = new MemoryStream();
-            await using (var browserStream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024))
-            {
-                await browserStream.CopyToAsync(ms);
-            }
-            ms.Position = 0;
-
-            var newVersion = await DocumentService.AddVersionAsync(
-                _document.Id, ms, file.Name, file.ContentType, _currentUser);
-
-            // Add timeline entry for file upload
-            DbContext.TimelineEntries.Add(new TimelineEntry
-            {
-                DocumentId = _document.Id,
-                EntryType = TimelineEntryType.FileScanUploaded,
-                Content = $"Signed document uploaded (v{newVersion.VersionNumber}): {file.Name}",
-                CreatedAt = DateTime.UtcNow,
-                CreatedBy = _currentUser
-            });
-            await DbContext.SaveChangesAsync();
-
-            _document = await DocumentService.GetByIdAsync(Id);
-            _uploadMessage = $"File uploaded successfully (version {newVersion.VersionNumber}).";
-
-            // Reload PDF viewer if initialized
-            if (_pdfModule != null)
-            {
-                await _pdfModule.InvokeVoidAsync("destroyPdfViewer", "pdf-container");
-                var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
-                    "initPdfViewer", "pdf-container", $"/api/documents/{_document!.Id}/file", 1.5);
-                _pageCount = result.PageCount;
-            }
-            else if (_document!.Versions.Any() && !_pdfInitialized)
-            {
-                // First file upload — initialize the PDF viewer
-                _pdfInitialized = true;
-                _pdfModule = await JS.InvokeAsync<IJSObjectReference>("import", "./js/pdf-viewer.js");
-                var result = await _pdfModule.InvokeAsync<PdfViewerResult>(
-                    "initPdfViewer", "pdf-container", $"/api/documents/{_document.Id}/file", 1.5);
-                _pageCount = result.PageCount;
-            }
-        }
-        catch (Exception ex)
-        {
-            _workflowSuccess = false;
-            _workflowMessage = $"Failed to upload file: {ex.Message}";
-        }
-        finally
-        {
-            _uploadingFile = false;
-        }
-    }
-
-    private async Task MarkAsSent()
-    {
-        if (_document == null) return;
-
-        _processing = true;
-        _workflowMessage = null;
-        StateHasChanged();
-
-        try
-        {
-            await DocumentService.MarkAsSentAsync(
-                _document.Id, _sentDate, _deliveryMethod, _sendNotes, _currentUser);
-            _document = await DocumentService.GetByIdAsync(Id);
-            _showSendForm = false;
-            _workflowSuccess = true;
-            _workflowMessage = "Document marked as sent.";
-        }
-        catch (Exception ex)
-        {
-            _workflowSuccess = false;
-            _workflowMessage = $"Failed to mark as sent: {ex.Message}";
-        }
-        finally
-        {
-            _processing = false;
-        }
-    }
-
-    // --- Linking action methods ---
-
-    private async Task SearchForLinking()
-    {
-        if (string.IsNullOrWhiteSpace(_linkSearchQuery)) return;
-        _linkSearchResults = await DocumentLinkService.SearchDocumentsForLinkingAsync(_linkSearchQuery, Id);
-    }
-
-    private async Task OnLinkSearchKeyUp(KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter") await SearchForLinking();
-    }
-
-    private async Task SetResponseTo(Guid targetId)
-    {
-        _linkMessage = null;
-        try
-        {
-            await DocumentLinkService.SetResponseToAsync(Id, targetId, _currentUser);
-            _document = await DocumentService.GetByIdAsync(Id);
-            await LoadLinksAndTopicsAsync();
-            _showResponseToSearch = false;
-            _linkSearchQuery = string.Empty;
-            _linkSearchResults = null;
-            _linkSuccess = true;
-            _linkMessage = "Response To link set successfully.";
-        }
-        catch (Exception ex)
-        {
-            _linkSuccess = false;
-            _linkMessage = $"Failed to set Response To: {ex.Message}";
-        }
-    }
-
-    private async Task ClearResponseTo()
-    {
-        _linkMessage = null;
-        try
-        {
-            await DocumentLinkService.ClearResponseToAsync(Id, _currentUser);
-            _document = await DocumentService.GetByIdAsync(Id);
-            _linkSuccess = true;
-            _linkMessage = "Response To link removed.";
-        }
-        catch (Exception ex)
-        {
-            _linkSuccess = false;
-            _linkMessage = $"Failed to remove Response To: {ex.Message}";
-        }
-    }
-
-    private void CancelLinkSearch()
-    {
-        _showResponseToSearch = false;
-        _linkSearchQuery = string.Empty;
-        _linkSearchResults = null;
-    }
-
-    private async Task SearchForReference()
-    {
-        if (string.IsNullOrWhiteSpace(_refSearchQuery)) return;
-        _refSearchResults = await DocumentLinkService.SearchDocumentsForLinkingAsync(_refSearchQuery, Id);
-    }
-
-    private async Task OnRefSearchKeyUp(KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter") await SearchForReference();
-    }
-
-    private async Task AddReference(Guid targetId)
-    {
-        _linkMessage = null;
-        try
-        {
-            await DocumentLinkService.AddReferenceAsync(Id, targetId, _currentUser);
-            _document = await DocumentService.GetByIdAsync(Id);
-            await LoadLinksAndTopicsAsync();
-            _showReferenceSearch = false;
-            _refSearchQuery = string.Empty;
-            _refSearchResults = null;
-            _linkSuccess = true;
-            _linkMessage = "Reference added.";
-        }
-        catch (Exception ex)
-        {
-            _linkSuccess = false;
-            _linkMessage = $"Failed to add reference: {ex.Message}";
-        }
-    }
-
-    private async Task RemoveReference(Guid targetId)
-    {
-        _linkMessage = null;
-        try
-        {
-            await DocumentLinkService.RemoveReferenceAsync(Id, targetId, _currentUser);
-            _document = await DocumentService.GetByIdAsync(Id);
-            await LoadLinksAndTopicsAsync();
-            _linkSuccess = true;
-            _linkMessage = "Reference removed.";
-        }
-        catch (Exception ex)
-        {
-            _linkSuccess = false;
-            _linkMessage = $"Failed to remove reference: {ex.Message}";
-        }
-    }
-
-    private void CancelRefSearch()
-    {
-        _showReferenceSearch = false;
-        _refSearchQuery = string.Empty;
-        _refSearchResults = null;
-    }
-
-    // --- Topic action methods ---
-
-    private async Task SearchTopics()
-    {
-        if (string.IsNullOrWhiteSpace(_topicSearchQuery)) return;
-        var (items, _) = await TopicService.GetListAsync(1, 10, _topicSearchQuery);
-        _topicSearchResults = items;
-    }
-
-    private async Task OnTopicSearchKeyUp(KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter") await SearchTopics();
-    }
-
-    private async Task AddTopicTag(int topicId)
-    {
-        _linkMessage = null;
-        try
-        {
-            await TopicService.TagDocumentAsync(Id, topicId);
-            _documentTopics = await TopicService.GetDocumentTopicsAsync(Id);
-            _showTopicSearch = false;
-            _topicSearchQuery = string.Empty;
-            _topicSearchResults = null;
-            _linkSuccess = true;
-            _linkMessage = "Topic tag added.";
-        }
-        catch (Exception ex)
-        {
-            _linkSuccess = false;
-            _linkMessage = $"Failed to add topic tag: {ex.Message}";
-        }
-    }
-
-    private async Task RemoveTopicTag(int topicId)
-    {
-        if (_document?.PrimaryTopicId == topicId) return; // Don't remove primary topic
-
-        _linkMessage = null;
-        try
-        {
-            await TopicService.UntagDocumentAsync(Id, topicId);
-            _documentTopics = await TopicService.GetDocumentTopicsAsync(Id);
-            _linkSuccess = true;
-            _linkMessage = "Topic tag removed.";
-        }
-        catch (Exception ex)
-        {
-            _linkSuccess = false;
-            _linkMessage = $"Failed to remove topic tag: {ex.Message}";
-        }
-    }
-
-    private void GoBack()
-    {
-        Navigation.NavigateTo("/documents");
-    }
+    private void GoBack() => Navigation.NavigateTo("/documents");
 
     private record PdfViewerResult(int PageCount, string? Error);
-    private record BarcodePosition(double XPercent, double YPercent, double WidthPercent, double HeightPercent);
-
-    private static string GetDirectionBadgeClass(DocumentDirection direction) => direction switch
-    {
-        DocumentDirection.Incoming => "bg-primary",
-        DocumentDirection.Outgoing => "bg-success",
-        DocumentDirection.Internal => "bg-secondary",
-        _ => "bg-secondary"
-    };
-
-    private static string GetStatusBadgeClass(DocumentStatus status) => status switch
-    {
-        DocumentStatus.Registered => "bg-info",
-        DocumentStatus.Draft => "bg-warning text-dark",
-        DocumentStatus.Approved => "bg-success",
-        DocumentStatus.Rejected => "bg-danger",
-        DocumentStatus.Sent => "bg-primary",
-        _ => "bg-secondary"
-    };
-
-    private static string GetUrgencyBadgeClass(UrgencyLevel urgency) => urgency switch
-    {
-        UrgencyLevel.Normal => "bg-light text-dark border",
-        UrgencyLevel.Urgent => "bg-warning text-dark",
-        UrgencyLevel.VeryUrgent => "bg-danger",
-        UrgencyLevel.Custom => "bg-info",
-        _ => "bg-light text-dark border"
-    };
-
-    private static string FormatUrgency(UrgencyLevel urgency) => urgency switch
-    {
-        UrgencyLevel.Normal => "Normal",
-        UrgencyLevel.Urgent => "Urgent",
-        UrgencyLevel.VeryUrgent => "Very Urgent",
-        UrgencyLevel.Custom => "Custom",
-        _ => urgency.ToString()
-    };
-
-    private static string GetTimelineIcon(TimelineEntryType type) => type switch
-    {
-        TimelineEntryType.Created => "bi-plus-circle",
-        TimelineEntryType.BarcodeStamped => "bi-upc-scan",
-        TimelineEntryType.PagePrinted => "bi-printer",
-        TimelineEntryType.AdminAction => "bi-shield-check",
-        TimelineEntryType.StatusChanged => "bi-arrow-repeat",
-        TimelineEntryType.PageReplaced => "bi-file-earmark-arrow-up",
-        TimelineEntryType.FileScanUploaded => "bi-upload",
-        TimelineEntryType.ReminderSet => "bi-bell",
-        TimelineEntryType.LinkedDocument => "bi-link-45deg",
-        TimelineEntryType.MetadataEdited => "bi-pencil",
-        _ => "bi-circle"
-    };
-
-    private static string FormatEntryType(TimelineEntryType type) => type switch
-    {
-        TimelineEntryType.Created => "Created",
-        TimelineEntryType.BarcodeStamped => "Barcode Stamped",
-        TimelineEntryType.PagePrinted => "Page Printed",
-        TimelineEntryType.AdminAction => "Admin Action",
-        TimelineEntryType.StatusChanged => "Status Changed",
-        TimelineEntryType.PageReplaced => "Page Replaced",
-        TimelineEntryType.FileScanUploaded => "File Uploaded",
-        TimelineEntryType.ReminderSet => "Reminder Set",
-        TimelineEntryType.LinkedDocument => "Document Linked",
-        TimelineEntryType.MetadataEdited => "Metadata Edited",
-        _ => type.ToString()
-    };
+    private record StampPosition(double XPercent, double YPercent, double WidthPercent, double HeightPercent);
 }

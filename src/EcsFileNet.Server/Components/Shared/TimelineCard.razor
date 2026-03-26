@@ -1,0 +1,60 @@
+@* Timeline — vertical line with dots *@
+
+<div>
+    @if (Entries.Any())
+    {
+        <div class="relative ml-2">
+            @* Vertical line *@
+            <div class="absolute left-[4px] top-1 bottom-1 w-px bg-pal-border"></div>
+
+            @foreach (var entry in Entries.OrderByDescending(e => e.CreatedAt))
+            {
+                <div class="relative flex gap-3 pb-4 last:pb-0">
+                    @* Dot *@
+                    <div class="relative z-10 mt-1 w-[9px] h-[9px] rounded-full @DotColor(entry.EntryType) border-2 border-white shrink-0"></div>
+                    @* Content *@
+                    <div class="flex-1 min-w-0 flex justify-between gap-4">
+                        <div class="min-w-0">
+                            <span class="text-xs font-semibold text-pal-text-primary">@FormatEntryType(entry.EntryType)</span>
+                            @if (entry.EntryType == TimelineEntryType.StatusChanged && !string.IsNullOrEmpty(entry.OldValue) && !string.IsNullOrEmpty(entry.NewValue))
+                            {
+                                <span class="text-xs text-pal-text-secondary ms-1">@entry.OldValue → @entry.NewValue</span>
+                            }
+                            @if (!string.IsNullOrEmpty(entry.Content))
+                            {
+                                <p class="text-xs text-pal-text-muted mt-0.5 leading-snug @(entry.EntryType == TimelineEntryType.StatusChanged && entry.NewValue == "Rejected" ? "text-pal-danger" : "")">@entry.Content</p>
+                            }
+                        </div>
+                        <div class="shrink-0 text-[10px] font-mono text-pal-text-muted text-right leading-tight">
+                            <div>@entry.CreatedAt.ToString("MM-dd HH:mm")</div>
+                            @if (!string.IsNullOrEmpty(entry.CreatedBy))
+                            {
+                                <div>@entry.CreatedBy</div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="text-pal-text-muted text-xs">No activity yet.</p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ICollection<TimelineEntry> Entries { get; set; } = [];
+
+    private static string DotColor(TimelineEntryType type) => type switch
+    {
+        TimelineEntryType.Created => "bg-pal-accent",
+        TimelineEntryType.StatusChanged => "bg-pal-info",
+        TimelineEntryType.BarcodeStamped => "bg-pal-success",
+        TimelineEntryType.AdminAction => "bg-pal-warning",
+        TimelineEntryType.PageReplaced => "bg-pal-success",
+        TimelineEntryType.ActionRecorded => "bg-pal-warning",
+        TimelineEntryType.DocumentDelivered => "bg-[#2c7a7b]",
+        _ => "bg-pal-neutral"
+    };
+}

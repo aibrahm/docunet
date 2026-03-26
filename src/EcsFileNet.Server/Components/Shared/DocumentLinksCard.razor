@@ -1,0 +1,238 @@
+@* Links & References — de-carded, lightweight section *@
+@inject IDocumentLinkService DocumentLinkService
+
+<div>
+    <div class="text-xs font-medium text-pal-text-muted uppercase tracking-wide mb-2">
+        <i class="bi bi-link-45deg me-1"></i> Links &amp; References
+    </div>
+
+    @* Feedback *@
+    @if (!string.IsNullOrEmpty(_message))
+    {
+        <div class="pal-alert @(_success ? "pal-alert-success" : "pal-alert-danger") py-1 text-xs mb-2">
+            <span>@_message</span>
+        </div>
+    }
+
+    @* ── Response To ── *@
+    <div class="text-xs font-medium text-pal-text-muted mb-1">
+        <i class="bi bi-reply me-1"></i> Response To
+    </div>
+    @if (Document.ResponseTo != null)
+    {
+        <div class="flex items-center gap-1 mb-2">
+            <a href="/documents/@Document.ResponseToId" class="text-pal-accent no-underline hover:underline text-xs">
+                <code>@Document.ResponseTo.ReferenceNumber</code> &mdash; @Document.ResponseTo.Subject
+            </a>
+            <button class="pal-btn pal-btn-sm pal-btn-ghost text-pal-danger py-0 px-1 text-xs"
+                    @onclick="ClearResponseTo" aria-label="Remove response link">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    }
+    else if (!_showResponseSearch)
+    {
+        <button class="pal-btn pal-btn-sm pal-btn-secondary mb-2" @onclick="() => _showResponseSearch = true">
+            <i class="bi bi-plus-lg"></i> Set Response To
+        </button>
+    }
+
+    @if (_showResponseSearch)
+    {
+        <SearchResults Query="@_responseQuery" Results="@_responseResults"
+                       OnQueryChanged="v => _responseQuery = v"
+                       OnSearch="SearchResponse" OnCancel="CancelResponseSearch"
+                       OnSelect="SetResponseTo" />
+    }
+
+    @* ── Responses (inverse) ── *@
+    @if (Document.Responses.Any())
+    {
+        <div class="text-xs font-medium text-pal-text-muted mb-1 mt-3">
+            <i class="bi bi-chat-dots me-1"></i> Responses (@Document.Responses.Count)
+        </div>
+        <div class="divide-y divide-pal-border-subtle mb-2">
+            @foreach (var response in Document.Responses)
+            {
+                <a href="/documents/@response.Id" class="pal-list-item pal-list-item-action block text-xs text-pal-accent no-underline hover:underline">
+                    <code>@response.ReferenceNumber</code> &mdash; @response.Subject
+                </a>
+            }
+        </div>
+    }
+
+    <hr class="border-pal-border-subtle my-2" />
+
+    @* ── Outgoing References ── *@
+    <div class="flex justify-between items-center mb-1">
+        <div class="text-xs font-medium text-pal-text-muted">
+            <i class="bi bi-box-arrow-up-right me-1"></i> References
+        </div>
+        @if (!_showRefSearch)
+        {
+            <button class="pal-btn pal-btn-sm pal-btn-ghost py-0 px-1 text-xs"
+                    @onclick="() => _showRefSearch = true" aria-label="Add reference">
+                <i class="bi bi-plus-lg"></i>
+            </button>
+        }
+    </div>
+    @if (OutgoingReferences.Any())
+    {
+        <div class="divide-y divide-pal-border-subtle mb-2">
+            @foreach (var r in OutgoingReferences)
+            {
+                <div class="py-1 flex justify-between items-center">
+                    <a href="/documents/@r.DocumentId" class="text-pal-accent no-underline hover:underline text-xs">
+                        <code>@r.ReferenceNumber</code> &mdash; @r.Subject
+                    </a>
+                    <button class="pal-btn pal-btn-sm pal-btn-ghost text-pal-danger py-0 px-1 text-xs"
+                            @onclick="() => RemoveReference(r.DocumentId)" aria-label="Remove reference to @r.ReferenceNumber">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            }
+        </div>
+    }
+    else if (!_showRefSearch)
+    {
+        <p class="text-pal-text-muted text-xs mb-2">No outgoing references.</p>
+    }
+
+    @if (_showRefSearch)
+    {
+        <SearchResults Query="@_refQuery" Results="@_refResults"
+                       OnQueryChanged="v => _refQuery = v"
+                       OnSearch="SearchRef" OnCancel="CancelRefSearch"
+                       OnSelect="AddReference" />
+    }
+
+    @* ── Incoming References ── *@
+    @if (IncomingReferences.Any())
+    {
+        <div class="text-xs font-medium text-pal-text-muted mb-1 mt-3">
+            <i class="bi bi-box-arrow-in-down-left me-1"></i> Referenced By (@IncomingReferences.Count)
+        </div>
+        <div class="divide-y divide-pal-border-subtle">
+            @foreach (var r in IncomingReferences)
+            {
+                <a href="/documents/@r.DocumentId" class="pal-list-item pal-list-item-action block text-xs text-pal-accent no-underline hover:underline">
+                    <code>@r.ReferenceNumber</code> &mdash; @r.Subject
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid DocumentId { get; set; }
+    [Parameter, EditorRequired] public Document Document { get; set; } = default!;
+    [Parameter, EditorRequired] public List<DocumentReferenceDto> OutgoingReferences { get; set; } = [];
+    [Parameter, EditorRequired] public List<DocumentReferenceDto> IncomingReferences { get; set; } = [];
+    [Parameter] public string CurrentUser { get; set; } = "system";
+    [Parameter] public EventCallback OnLinksChanged { get; set; }
+
+    private string? _message;
+    private bool _success;
+
+    // Response To search
+    private bool _showResponseSearch;
+    private string _responseQuery = string.Empty;
+    private List<DocumentReferenceDto>? _responseResults;
+
+    // Reference search
+    private bool _showRefSearch;
+    private string _refQuery = string.Empty;
+    private List<DocumentReferenceDto>? _refResults;
+
+    private async Task SearchResponse()
+    {
+        if (string.IsNullOrWhiteSpace(_responseQuery)) return;
+        _responseResults = await DocumentLinkService.SearchDocumentsForLinkingAsync(_responseQuery, DocumentId);
+    }
+
+    private async Task SetResponseTo(Guid targetId)
+    {
+        try
+        {
+            await DocumentLinkService.SetResponseToAsync(DocumentId, targetId, CurrentUser);
+            CancelResponseSearch();
+            _success = true;
+            _message = "Response To link set.";
+            await OnLinksChanged.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            _success = false;
+            _message = $"Failed: {ex.Message}";
+        }
+    }
+
+    private async Task ClearResponseTo()
+    {
+        try
+        {
+            await DocumentLinkService.ClearResponseToAsync(DocumentId, CurrentUser);
+            _success = true;
+            _message = "Response To link removed.";
+            await OnLinksChanged.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            _success = false;
+            _message = $"Failed: {ex.Message}";
+        }
+    }
+
+    private void CancelResponseSearch()
+    {
+        _showResponseSearch = false;
+        _responseQuery = string.Empty;
+        _responseResults = null;
+    }
+
+    private async Task SearchRef()
+    {
+        if (string.IsNullOrWhiteSpace(_refQuery)) return;
+        _refResults = await DocumentLinkService.SearchDocumentsForLinkingAsync(_refQuery, DocumentId);
+    }
+
+    private async Task AddReference(Guid targetId)
+    {
+        try
+        {
+            await DocumentLinkService.AddReferenceAsync(DocumentId, targetId, CurrentUser);
+            CancelRefSearch();
+            _success = true;
+            _message = "Reference added.";
+            await OnLinksChanged.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            _success = false;
+            _message = $"Failed: {ex.Message}";
+        }
+    }
+
+    private async Task RemoveReference(Guid targetId)
+    {
+        try
+        {
+            await DocumentLinkService.RemoveReferenceAsync(DocumentId, targetId, CurrentUser);
+            _success = true;
+            _message = "Reference removed.";
+            await OnLinksChanged.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            _success = false;
+            _message = $"Failed: {ex.Message}";
+        }
+    }
+
+    private void CancelRefSearch()
+    {
+        _showRefSearch = false;
+        _refQuery = string.Empty;
+        _refResults = null;
+    }
+}

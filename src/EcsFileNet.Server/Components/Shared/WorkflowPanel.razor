@@ -1,0 +1,355 @@
+@* Workflow actions: Admin Review, Resubmit, Finalize & Send, Replace Page 1 *@
+@using EcsFileNet.Server.Data
+@inject IDocumentService DocumentService
+@inject IFileStorageService FileStorageService
+@inject IPdfService PdfService
+@inject EcsFileNetDbContext DbContext
+@inject IHttpContextAccessor HttpContextAccessor
+
+@* Workflow Action Feedback *@
+@if (!string.IsNullOrEmpty(_workflowMessage))
+{
+    <div class="pal-alert @(_workflowSuccess ? "pal-alert-success pal-alert-autodismiss" : "pal-alert-danger") mb-3">
+        <i class="bi @(_workflowSuccess ? "bi-check-circle" : "bi-exclamation-triangle")"></i>
+        <span>@_workflowMessage</span>
+    </div>
+}
+
+@* ── Admin Review (Approve/Reject) ── *@
+@if (IsAdmin && IsOutgoingOrInternal && Document.Status == DocumentStatus.Draft)
+{
+    <div class="pal-card mb-3 border-pal-accent">
+        <div class="pal-card-header bg-pal-accent text-white">
+            <i class="bi bi-shield-check me-1"></i> Admin Review
+        </div>
+        <div class="pal-card-body">
+            @if (!_showRejectForm)
+            {
+                <div class="mb-3">
+                    <label class="pal-label">Comment (optional)</label>
+                    <input type="text" class="pal-input pal-input-sm" @bind="_approveComment"
+                           placeholder="Optional approval comment..." disabled="@_processing" />
+                </div>
+                <div class="flex gap-2">
+                    <button class="pal-btn pal-btn-success" @onclick="Approve" disabled="@_processing">
+                        @if (_processing) { <span class="pal-spinner pal-spinner-sm"></span> }
+                        <i class="bi bi-check-lg"></i> Approve
+                    </button>
+                    <button class="pal-btn pal-btn-danger" @onclick="() => _showRejectForm = true" disabled="@_processing">
+                        <i class="bi bi-x-lg"></i> Reject
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <label class="pal-label font-medium">Rejection Reason <span class="text-pal-danger">*</span></label>
+                    <textarea class="pal-input" rows="3" @bind="_rejectComment"
+                              placeholder="Explain why this document is being rejected..."
+                              disabled="@_processing"></textarea>
+                </div>
+                <div class="flex gap-2">
+                    <button class="pal-btn pal-btn-danger" @onclick="Reject"
+                            disabled="@(_processing || string.IsNullOrWhiteSpace(_rejectComment))">
+                        @if (_processing) { <span class="pal-spinner pal-spinner-sm"></span> }
+                        <i class="bi bi-x-lg"></i> Confirm Rejection
+                    </button>
+                    <button class="pal-btn pal-btn-secondary" @onclick="() => { _showRejectForm = false; _rejectComment = null; }" disabled="@_processing">
+                        Cancel
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@* ── Resubmit (when Rejected) ── *@
+@if (Document.Status == DocumentStatus.Rejected && IsOutgoingOrInternal)
+{
+    <div class="pal-card mb-3 border-pal-warning">
+        <div class="pal-card-header bg-pal-warning text-white">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Document Rejected
+        </div>
+        <div class="pal-card-body">
+            <p class="text-pal-text-muted text-sm mb-3">
+                This document was rejected. You can resubmit it for another review.
+            </p>
+            <button class="pal-btn pal-btn-warning" @onclick="Resubmit" disabled="@_processing">
+                @if (_processing) { <span class="pal-spinner pal-spinner-sm"></span> }
+                <i class="bi bi-arrow-counterclockwise"></i> Resubmit for Review
+            </button>
+        </div>
+    </div>
+}
+
+@* ── Finalize & Send (when Approved) ── *@
+@if (Document.Status == DocumentStatus.Approved && IsOutgoingOrInternal)
+{
+    <div class="pal-card mb-3 border-pal-info">
+        <div class="pal-card-header bg-pal-info text-white">
+            <i class="bi bi-send me-1"></i> Finalize &amp; Send
+        </div>
+        <div class="pal-card-body">
+            @* File upload *@
+            <div class="mb-3">
+                <label class="pal-label font-medium">Upload Signed Document</label>
+                <p class="text-pal-text-muted text-xs mb-2">Upload the scanned signed document (PDF, JPEG, PNG, or TIFF).</p>
+                <InputFile OnChange="OnWorkflowFileSelected" accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif"
+                           disabled="@_uploadingFile" />
+                @if (_uploadingFile)
+                {
+                    <div class="mt-2 text-sm"><span class="pal-spinner pal-spinner-sm me-1"></span> Uploading file...</div>
+                }
+                @if (!string.IsNullOrEmpty(_uploadMessage))
+                {
+                    <div class="mt-2 text-xs text-pal-success"><i class="bi bi-check-circle me-1"></i> @_uploadMessage</div>
+                }
+            </div>
+
+            <hr class="border-pal-border-subtle my-3" />
+
+            @if (!_showSendForm)
+            {
+                <button class="pal-btn pal-btn-secondary" @onclick="() => { _showSendForm = true; _sentDate = DateTime.Today; }">
+                    <i class="bi bi-send"></i> Mark as Sent
+                </button>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <label class="pal-label font-medium">Sent Date</label>
+                    <input type="date" class="pal-input pal-input-sm" @bind="_sentDate" disabled="@_processing" />
+                </div>
+                <div class="mb-3">
+                    <label class="pal-label font-medium">Delivery Method</label>
+                    <input type="text" class="pal-input pal-input-sm" @bind="_deliveryMethod"
+                           placeholder="e.g., By hand, Courier, Email" disabled="@_processing" />
+                </div>
+                <div class="mb-3">
+                    <label class="pal-label font-medium">Notes</label>
+                    <textarea class="pal-input pal-input-sm" rows="2" @bind="_sendNotes"
+                              placeholder="Optional notes..." disabled="@_processing"></textarea>
+                </div>
+                <div class="flex gap-2">
+                    <button class="pal-btn pal-btn-primary" @onclick="MarkAsSent" disabled="@_processing">
+                        @if (_processing) { <span class="pal-spinner pal-spinner-sm"></span> }
+                        <i class="bi bi-send-check"></i> Confirm Sent
+                    </button>
+                    <button class="pal-btn pal-btn-secondary" @onclick="() => _showSendForm = false" disabled="@_processing">
+                        Cancel
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@* ── Incoming: Record Action (when Registered) ── *@
+@if (Document.Direction == DocumentDirection.Incoming && Document.Status == DocumentStatus.Registered)
+{
+    <div class="pal-card mb-3 border-pal-accent">
+        <div class="pal-card-header bg-pal-accent text-white">
+            <i class="bi bi-pencil-square me-1"></i> Record Action
+        </div>
+        <div class="pal-card-body">
+            <p class="text-pal-text-muted text-sm mb-3">
+                Record the action taken on this incoming document (e.g., referred, filed, noted).
+            </p>
+            <div class="mb-3">
+                <label class="pal-label font-medium">Action Taken <span class="text-pal-danger">*</span></label>
+                <textarea class="pal-input" rows="3" @bind="_actionTaken" @bind:event="oninput"
+                          placeholder="e.g., Referred to Legal Department, Filed for reference..."
+                          disabled="@_processing"></textarea>
+            </div>
+            <button class="pal-btn pal-btn-primary" @onclick="RecordAction"
+                    disabled="@(_processing || string.IsNullOrWhiteSpace(_actionTaken))">
+                @if (_processing) { <span class="pal-spinner pal-spinner-sm"></span> }
+                <i class="bi bi-check2-square"></i> Record Action
+            </button>
+        </div>
+    </div>
+}
+
+@* ── Incoming: Mark as Delivered (when ActionRecorded) ── *@
+@if (Document.Direction == DocumentDirection.Incoming && Document.Status == DocumentStatus.ActionRecorded)
+{
+    <div class="pal-card mb-3 border-pal-info">
+        <div class="pal-card-header bg-pal-info text-white">
+            <i class="bi bi-box-arrow-right me-1"></i> Mark as Delivered
+        </div>
+        <div class="pal-card-body">
+            <p class="text-pal-text-muted text-sm mb-3">
+                Record who received this document for final delivery.
+            </p>
+            @if (!string.IsNullOrEmpty(Document.ActionTaken))
+            {
+                <div class="mb-3 p-2 rounded" style="background: var(--pal-surface-alt, #f0f0f0);">
+                    <span class="text-xs text-pal-text-muted">Action taken:</span>
+                    <p class="text-sm mb-0">@Document.ActionTaken</p>
+                </div>
+            }
+            <div class="mb-3">
+                <label class="pal-label font-medium">Delivered To <span class="text-pal-danger">*</span></label>
+                <input type="text" class="pal-input pal-input-sm" @bind="_deliveredTo" @bind:event="oninput"
+                       placeholder="e.g., Legal Dept - Ahmed Hassan"
+                       disabled="@_processing" />
+            </div>
+            <button class="pal-btn pal-btn-primary" @onclick="MarkAsDelivered"
+                    disabled="@(_processing || string.IsNullOrWhiteSpace(_deliveredTo))">
+                @if (_processing) { <span class="pal-spinner pal-spinner-sm"></span> }
+                <i class="bi bi-send-check"></i> Confirm Delivery
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public Document Document { get; set; } = default!;
+    [Parameter] public bool IsAdmin { get; set; }
+    [Parameter] public string CurrentUser { get; set; } = "system";
+    [Parameter] public EventCallback OnDocumentChanged { get; set; }
+
+    private bool IsOutgoingOrInternal =>
+        Document.Direction == DocumentDirection.Outgoing || Document.Direction == DocumentDirection.Internal;
+
+    // State
+    private bool _processing;
+    private bool _showRejectForm;
+    private bool _showSendForm;
+    private bool _uploadingFile;
+    private string? _approveComment;
+    private string? _rejectComment;
+    private string? _deliveryMethod;
+    private string? _sendNotes;
+    private DateTime _sentDate = DateTime.Today;
+    private string? _actionTaken;
+    private string? _deliveredTo;
+    private string? _workflowMessage;
+    private bool _workflowSuccess;
+    private string? _uploadMessage;
+
+    private async Task Approve()
+    {
+        _processing = true; _workflowMessage = null; StateHasChanged();
+        try
+        {
+            await DocumentService.ApproveAsync(Document.Id, _approveComment, CurrentUser);
+            _approveComment = null;
+            _workflowSuccess = true;
+            _workflowMessage = "Document approved successfully.";
+            await OnDocumentChanged.InvokeAsync();
+        }
+        catch (Exception ex) { _workflowSuccess = false; _workflowMessage = $"Failed to approve: {ex.Message}"; }
+        finally { _processing = false; }
+    }
+
+    private async Task Reject()
+    {
+        if (string.IsNullOrWhiteSpace(_rejectComment)) return;
+        _processing = true; _workflowMessage = null; StateHasChanged();
+        try
+        {
+            await DocumentService.RejectAsync(Document.Id, _rejectComment!, CurrentUser);
+            _showRejectForm = false; _rejectComment = null;
+            _workflowSuccess = true;
+            _workflowMessage = "Document rejected.";
+            await OnDocumentChanged.InvokeAsync();
+        }
+        catch (Exception ex) { _workflowSuccess = false; _workflowMessage = $"Failed to reject: {ex.Message}"; }
+        finally { _processing = false; }
+    }
+
+    private async Task Resubmit()
+    {
+        _processing = true; _workflowMessage = null; StateHasChanged();
+        try
+        {
+            await DocumentService.ResubmitAsync(Document.Id, CurrentUser);
+            _workflowSuccess = true;
+            _workflowMessage = "Document resubmitted for review.";
+            await OnDocumentChanged.InvokeAsync();
+        }
+        catch (Exception ex) { _workflowSuccess = false; _workflowMessage = $"Failed to resubmit: {ex.Message}"; }
+        finally { _processing = false; }
+    }
+
+    private async Task OnWorkflowFileSelected(InputFileChangeEventArgs e)
+    {
+        _uploadingFile = true; _uploadMessage = null; _workflowMessage = null; StateHasChanged();
+        try
+        {
+            var file = e.File;
+            using var ms = new MemoryStream();
+            await using (var browserStream = file.OpenReadStream(maxAllowedSize: 50 * 1024 * 1024))
+            {
+                await browserStream.CopyToAsync(ms);
+            }
+            ms.Position = 0;
+
+            var newVersion = await DocumentService.AddVersionAsync(
+                Document.Id, ms, file.Name, file.ContentType, CurrentUser);
+
+            DbContext.TimelineEntries.Add(new TimelineEntry
+            {
+                DocumentId = Document.Id,
+                EntryType = TimelineEntryType.FileScanUploaded,
+                Content = $"Signed document uploaded (v{newVersion.VersionNumber}): {file.Name}",
+                CreatedAt = DateTime.UtcNow,
+                CreatedBy = CurrentUser
+            });
+            await DbContext.SaveChangesAsync();
+
+            _uploadMessage = $"File uploaded successfully (version {newVersion.VersionNumber}).";
+            await OnDocumentChanged.InvokeAsync();
+        }
+        catch (Exception ex) { _workflowSuccess = false; _workflowMessage = $"Failed to upload file: {ex.Message}"; }
+        finally { _uploadingFile = false; }
+    }
+
+    private async Task MarkAsSent()
+    {
+        _processing = true; _workflowMessage = null; StateHasChanged();
+        try
+        {
+            await DocumentService.MarkAsSentAsync(Document.Id, _sentDate, _deliveryMethod, _sendNotes, CurrentUser);
+            _showSendForm = false;
+            _workflowSuccess = true;
+            _workflowMessage = "Document marked as sent.";
+            await OnDocumentChanged.InvokeAsync();
+        }
+        catch (Exception ex) { _workflowSuccess = false; _workflowMessage = $"Failed to mark as sent: {ex.Message}"; }
+        finally { _processing = false; }
+    }
+
+    private async Task RecordAction()
+    {
+        if (string.IsNullOrWhiteSpace(_actionTaken)) return;
+        _processing = true; _workflowMessage = null; StateHasChanged();
+        try
+        {
+            await DocumentService.RecordActionAsync(Document.Id, _actionTaken!, CurrentUser);
+            _actionTaken = null;
+            _workflowSuccess = true;
+            _workflowMessage = "Action recorded successfully.";
+            await OnDocumentChanged.InvokeAsync();
+        }
+        catch (Exception ex) { _workflowSuccess = false; _workflowMessage = $"Failed to record action: {ex.Message}"; }
+        finally { _processing = false; }
+    }
+
+    private async Task MarkAsDelivered()
+    {
+        if (string.IsNullOrWhiteSpace(_deliveredTo)) return;
+        _processing = true; _workflowMessage = null; StateHasChanged();
+        try
+        {
+            await DocumentService.MarkAsDeliveredAsync(Document.Id, _deliveredTo!, CurrentUser);
+            _deliveredTo = null;
+            _workflowSuccess = true;
+            _workflowMessage = "Document marked as delivered.";
+            await OnDocumentChanged.InvokeAsync();
+        }
+        catch (Exception ex) { _workflowSuccess = false; _workflowMessage = $"Failed to mark as delivered: {ex.Message}"; }
+        finally { _processing = false; }
+    }
+}
